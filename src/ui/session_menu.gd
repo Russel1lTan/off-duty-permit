@@ -31,11 +31,11 @@ func draw() -> void:
 		world.show_panel("下班许可证", status + ("
 " + notice if not notice.is_empty() else ""),
 			[world.option("新游戏", "menu_new"), {"text":"从备份继续" if saved.get("backup",false) else "继续游戏", "action":"menu_continue", "disabled":not saved.ok},
-			world.option("退出游戏", "menu_quit")], "title")
+			world.option("退出游戏", "menu_quit"), sound_option()], "title")
 	else:
 		world.show_panel("休息一下", "单个手动存档槽 · 读档时回到保存房间的安全入口。
 " + notice,
-			[world.option("继续探索", "menu_resume"), world.option("保存进度", "menu_save"), world.option("返回标题…", "menu_title")], "pause")
+			[world.option("继续探索", "menu_resume"), world.option("保存进度", "menu_save"), world.option("返回标题…", "menu_title"), sound_option()], "pause")
 
 func save_current() -> Dictionary:
 	if world.router.transitioning or world.model.quest_completed or mode == "title" or (world.modal.visible and world.modal.kind != "pause"):
@@ -72,6 +72,9 @@ func handle(action: String) -> bool:
 		"menu_title":
 			world.show_panel("返回标题？", "未保存的进度不会写入存档。返回前可取消并保存。",
 				[world.option("取消，回到暂停", "menu_back"),world.option("确认返回标题", "menu_confirm_title")], "return_title")
+		"menu_sound":
+			world.sound.toggle()
+			draw()
 		"menu_back": draw()
 		"menu_confirm_title": open_title()
 		"menu_quit": world.get_tree().quit()
@@ -90,3 +93,6 @@ func cancel() -> void:
 		handle("menu_resume")
 	else:
 		draw()
+
+func sound_option() -> Dictionary:
+	return world.option("音效：关闭 · 点击开启" if world.sound.muted else "音效：开启 · 点击静音", "menu_sound")

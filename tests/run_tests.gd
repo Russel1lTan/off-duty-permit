@@ -54,8 +54,10 @@ func run() -> void:
 		await preload("res://tests/navigation_tests.gd").new().run(self, check)
 	if "--feature=F01" not in OS.get_cmdline_user_args() and "--feature=F02" not in OS.get_cmdline_user_args():
 		await preload("res://tests/quest_tests.gd").new().run(self, check)
-	if "--feature=F04" in OS.get_cmdline_user_args():
+	if "--feature=F04" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
 		await preload("res://tests/save_tests.gd").new().run(self, check)
+	if "--feature=F05" in OS.get_cmdline_user_args():
+		await preload("res://tests/release_tests.gd").new().run(self, check)
 	print("SUMMARY passed=", passed, " failed=", failed)
 	quit(1 if failed > 0 or passed == 0 else 0)
 

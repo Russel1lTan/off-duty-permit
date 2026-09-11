@@ -3,6 +3,8 @@ const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const Quest = preload("res://src/world/quest_interactions.gd")
+const GameAudio = preload("res://src/audio/game_audio.gd")
+var sound: Node
 const SessionMenu = preload("res://src/ui/session_menu.gd")
 @export var start_with_title: bool = true
 var save_directory: String = "user://save"
@@ -24,6 +26,9 @@ var quest: RefCounted
 @onready var room: Node2D = $Rooms/Tavern
 
 func _ready() -> void:
+	DisplayServer.window_set_title("下班许可证")
+	if "--portable" in OS.get_cmdline_user_args():
+		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
 	model = get_node("/root/GameState").model
 	items = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
 	for npc in ["barkeep", "clerk", "gatekeeper"]:
@@ -31,6 +36,9 @@ func _ready() -> void:
 	dialogue = dialogues["barkeep"]
 	router = get_node("/root/SceneRouter")
 	router.configure(self)
+	sound = GameAudio.new()
+	add_child(sound)
+	sound.observe(model, true)
 	selector = Selector.new()
 	add_child(selector)
 	var canvas := CanvasLayer.new()
@@ -64,6 +72,7 @@ func _ready() -> void:
 func make_theme() -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = 20
+	theme.default_font = preload("res://assets/fonts/GameFont.tres")
 	for type in ["Label", "Button"]:
 		theme.set_color("font_color", type, Color("242424"))
 		theme.set_color("font_hover_color", type, Color.BLACK)
@@ -83,6 +92,8 @@ func make_theme() -> Theme:
 	return theme
 
 func refresh() -> void:
+	if sound != null:
+		sound.observe(model, router.transitioning)
 	hud.refresh(model)
 	room.queue_redraw()
 
@@ -156,6 +167,7 @@ func show_dialogue(id: String, npc: String = "") -> void:
 	show_panel(node.speaker, node.text, options)
 
 func interact(id: String) -> void:
+	sound.play("interact")
 	if quest.interact(id):
 		return
 	match id:

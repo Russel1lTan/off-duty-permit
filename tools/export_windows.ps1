@@ -1,0 +1,27 @@
+param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe')
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$logs=Join-Path $root 'artifacts/F05'
+$output=Join-Path $root 'builds/F05'
+New-Item -ItemType Directory -Force $logs,$output | Out-Null
+$info=[Diagnostics.ProcessStartInfo]::new()
+$info.FileName=$GodotPath
+$info.WorkingDirectory=$root
+$info.UseShellExecute=$false
+$info.CreateNoWindow=$true
+$info.RedirectStandardOutput=$true
+$info.RedirectStandardError=$true
+foreach($arg in @('--headless','--path',$root,'--export-release','Windows Desktop',(Join-Path $output 'OffDutyPermit.exe'))) {$info.ArgumentList.Add($arg)}
+$process=[Diagnostics.Process]::Start($info)
+$stdout=$process.StandardOutput.ReadToEndAsync()
+$stderr=$process.StandardError.ReadToEndAsync()
+$timeout=-not $process.WaitForExit(180000)
+if($timeout){$process.Kill($true);$process.WaitForExit()}
+$text=$stdout.GetAwaiter().GetResult()+$stderr.GetAwaiter().GetResult()
+$text | Set-Content (Join-Path $logs 'export.log')
+$result=@{exit_code=$process.ExitCode;timed_out=$timeout;exe=(Join-Path $output 'OffDutyPermit.exe')}
+$result | ConvertTo-Json | Set-Content (Join-Path $logs 'export-summary.json')
+if($timeout -or $process.ExitCode -ne 0 -or $text -match '(?im)(ERROR:|SCRIPT ERROR|Parse Error)'){throw "Export failed; see export.log"}
+Copy-Item (Join-Path $root 'licenses') $output -Recurse -Force
+Copy-Item (Join-Path $root "release/README.txt"),(Join-Path $root "release/Start-Portable.cmd") $output -Force
+Write-Output ($result | ConvertTo-Json -Compress)

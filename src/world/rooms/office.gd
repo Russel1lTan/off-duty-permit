@@ -7,7 +7,7 @@ func box(rect: Rect2) -> void:
 	draw_rect(rect,PAPER,true)
 	draw_rect(rect,INK,false,3)
 func words(text: String, point: Vector2, size: int = 22) -> void:
-	draw_string(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
+	draw_string(preload("res://assets/fonts/GameFont.tres"),point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
 func _draw() -> void:
 	box(Rect2(40,150,1200,390))
 	line(Vector2(40,620),Vector2(1240,620),2)

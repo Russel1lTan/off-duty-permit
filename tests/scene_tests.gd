@@ -70,6 +70,8 @@ func shot(name: String) -> void:
 	var feature := "F01" if "--feature=F01" in OS.get_cmdline_user_args() else ("F02" if "--feature=F02" in OS.get_cmdline_user_args() else "F03")
 	if "--feature=F04" in OS.get_cmdline_user_args():
 		feature = "F04"
+	if "--feature=F05" in OS.get_cmdline_user_args():
+		feature = "F05"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")

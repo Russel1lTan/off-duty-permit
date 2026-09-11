@@ -56,7 +56,7 @@ func _draw() -> void:
 	box(Rect2(1078, 281, 104, 232))
 	box(Rect2(1091, 296, 78, 77))
 	draw_circle(Vector2(1158, 414), 4, INK)
-	var font: Font = ThemeDB.fallback_font
-	draw_string(font, Vector2(282, 212), "LAST CALL", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, INK)
-	draw_string(font, Vector2(831, 281), "FORMS", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
-	draw_string(font, Vector2(1101, 341), "EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	var font: Font = preload("res://assets/fonts/GameFont.tres")
+	draw_string(font, Vector2(282, 212), "最后一杯", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, INK)
+	draw_string(font, Vector2(831, 281), "申请表", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
+	draw_string(font, Vector2(1101, 341), "街道", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
