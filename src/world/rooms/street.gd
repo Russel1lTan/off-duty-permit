@@ -48,17 +48,26 @@ func _draw() -> void:
 		line(Vector2(982,421),Vector2(1009,448),4)
 		words("守门人",Vector2(949,338),19)
 	else:
-		box(Rect2(934,402,104,61))
-		words("今日停业",Vector2(944,438),20)
-		line(Vector2(985,463),Vector2(985,514))
-		words("守门人已下班",Vector2(924,338),18)
+		box(Rect2(934,330,104,61))
+		words("今日停业",Vector2(944,366),20)
+		line(Vector2(985,391),Vector2(985,514))
+		words("守门人已下班",Vector2(924,307),18)
 	box(Rect2(1101,270,105,245))
 	words("镇外",Vector2(1126,309),23)
 	for x in ([] if model != null and model.gate_resolved else [1114,1138,1162,1186]):
 		line(Vector2(x,333),Vector2(x,514),3)
 	if model != null and model.gate_resolved:
-		words("通路开放",Vector2(1111,407),20)
+		words("通路开放",Vector2(1111,355),20)
 	else:
 		line(Vector2(1091,407),Vector2(1216,407),5)
 	words("下班请出示许可证",Vector2(894,235),19)
 	draw_arc(Vector2(543,226),28,0,TAU,40,INK,2,true)
+
+func bind_state(state: GameStateModel) -> void:
+	super.bind_state(state)
+	state.changed.connect(refresh_labels)
+	refresh_labels()
+
+func refresh_labels() -> void:
+	get_node("gatekeeper").display_name = "停业牌 · 已下班岗位" if model.gate_method == "closed_sign" else "守门人 · 老关"
+	get_node("town_exit").display_name = "小镇出口 · 已开放" if model.gate_resolved else "小镇出口"

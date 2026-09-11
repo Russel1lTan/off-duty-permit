@@ -76,6 +76,7 @@ func sign_route() -> void:
 	await choose("hang_sign")
 	report.call(world.model.gate_method == "closed_sign" and not world.model.has_item("closed_sign") and not world.model.has_item("blank_form") and not world.model.clerk_briefed and not world.model.quest_completed,"F03-03 actual sign route without form briefing or auto-ending")
 	await choose("close")
+	report.call(world.room.get_node("gatekeeper").display_name.contains("停业牌"),"F03 departed guard prompt matches sign")
 	await shot("F03-gate-closed-sign")
 	await travel(750,"go_office","office","from_street")
 	await travel(145,"go_street","street","from_office")
