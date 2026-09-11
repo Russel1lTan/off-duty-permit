@@ -48,7 +48,7 @@ func _draw() -> void:
 		line(Vector2(627, 431), Vector2(637, 438), 4)
 	box(Rect2(805, 302, 140, 210))
 	if model != null and model.cabinet_open:
-		box(Rect2(814, 312, 122, 188), true)
+		draw_rect(Rect2(814, 312, 122, 188), Color("dedbd2"), true)
 		box(Rect2(945, 307, 42, 203))
 		if not model.cabinet_loot_taken:
 			box(Rect2(843, 357, 60, 47))
