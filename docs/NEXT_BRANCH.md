@@ -1,66 +1,67 @@
-# 下一任务：F03 — 两条主任务路线与结尾
+# 下一任务：F04 — 开始、保存与继续
 
-状态：**READY**，尚未启动。目标分支：`feature/f03-two-route-quest`。
-玩家收益：从新游戏出发，可以办理许可证或挂停业牌离开小镇，看到对应结尾并重新开始。
-本轮边界：完成主任务双解法，不做持久存档、标题/暂停系统、战斗、发布包或第四张地图。
+状态：READY，尚未启动。唯一目标分支：feature/f04-save-and-resume。
+玩家收益：能从标题开始或继续，在探索中暂停、保存、退出进程后恢复进度并通关。
+边界：单个手动 JSON 存档槽；不做云存档、多槽、战斗、新地图、音效整理或发行包。
 
-## 真实基线与依赖
+## 基线和依赖
 
-- 从 `feature/f02-three-room-exploration` 最终交接 HEAD 串行派生。
-- 已测试实现提交：`64ad8fa794802eaa5050b719cbd38402c5691d1d`；后续仅文档提交。
-- 开始前核对 git status、实际 HEAD 与 `git merge-base --is-ancestor 64ad8fa794802eaa5050b719cbd38402c5691d1d HEAD`。工作区有未知变更先保护，不 stash、不重建。
-- 必要时用命令级 `git -c safe.directory='D:/Game/Godot Games/MatchstickRPG' ...`，不改全局 Git 配置。
-- F02 VERIFIED，279 自动 / 294 图形检查通过；F01 已回归。图形已观察；人工试玩 NOT_RUN；发布 NOT_READY，匹配模板/字体分发待 F05。
+从 feature/f03-two-route-quest 的最终实际 HEAD 串行派生；受测代码 aaa938a1815086bc8c401ace4c7d4837c793e8f4，随后只有文档提交。
+开始核对 git status、branch、HEAD 和 merge-base --is-ancestor aaa938a1815086bc8c401ace4c7d4837c793e8f4 HEAD。若已在未完成 F04，则继续而不重建。
+F03 VERIFIED：468 自动 / 496 GPU / 35 独立退出；独立 git archive 副本亦通过所有 verify 阶段。图形观察通过，人工试玩 NOT_RUN，发行 NOT_READY；字体与导出模板留 F05。
 
-## 读取与文件清单
+已知用户 project.godot 编辑器规范化差异，SHA256 F1DFDDC9007150DBA10BC99F9B79254F676F2F07F1D62027FAA5850F92151503，备份 artifacts/F03-user-project.godot。保留不覆盖、不自动 stash、不直接整文件暂存。若 F04 需改主场景/InputMap，分别保存原始文件和明确本轮变更，仅提交可归属修改块；验证受测提交副本。发现新增未知改动先保护，不能假设它属于本轮。
+必要时仅命令级 -c safe.directory='D:/Game/Godot Games/MatchstickRPG'；不推送、不合并 main。
 
-读取 AGENTS、PROJECT_STATE、F02/F03 任务卡与 F02 报告；总规划 2.2/2.3、4.3/4.4、F03 与验收协议。
-读取 src/core/game_state_model.gd、scene_router.gd、world/world.gd、三房间、HUD、dialogue_panel.gd、content/items.json 与三 NPC JSON、tests/run_tests.gd、scene_tests.gd、navigation_tests.gd、tools/verify.ps1。
+## 读取、创建和接口
 
-具体增改：
-- 模型：新增 gate_resolved、quest_completed、gate_method；重置纳入全部状态。新增 issue_permit()、resolve_gate(method)、complete_game() 事务。
-- items.json 添加 stamped_permit 与 closed_sign，保持总计 5 件任务物品、每件上限 1。grant_item_once 增加来源白名单 noticeboard_sign→closed_sign；许可证仅由办理事务生成。
-- world.gd 与 clerk/gatekeeper JSON：把 F02 暂未开放文本换成真实条件选项与事务反馈。对话仍是原生面板和动作白名单；如世界协调代码职责过多，局部拆出任务交互控制器，不建大型框架。
-- street.gd：备用停业牌可取走；挂牌后在守门人附近可见、守门人离岗；出口开放状态可辨识，按模型刷新，不保留重复事实。
-- office.gd：反映已发许可证的窗口状态。HUD 按模型推导下一目标，支持无表直接挂牌路线。
-- 创建 src/ui/ending_screen.gd（必要时配 tscn）：按首个 gate_method 显示不同结尾，原生“再玩一次”“退出”按钮均可用；结尾锁世界输入，再玩一次通过既有路由成功准备酒馆后清空状态。
-- 创建 tests/quest_tests.gd；扩展 runner/verify 支持 F03，保留 F01/F02 回归。新增内容验证覆盖物品/动作/跳转；更新受 F03 授权改变的旧“未放行”断言为真实新行为，保留原安全检查目的。
+先读 AGENTS.md、PROJECT_STATE、F03/F04 卡、F03 报告、总规划 F04/存档/验收/交接条款。
+读取 src/core/game_state_model.gd、game_state.gd、scene_router.gd、src/world/world.gd、quest_interactions.gd、src/ui/dialogue_panel.gd、ending_screen.gd、hud.gd、project.godot、tests/run_tests.gd、navigation_tests.gd、quest_tests.gd、exit_tests.gd、tools/verify.ps1。
 
-## 事务契约
+增改：
+- src/core/save_service.gd：普通服务，不增加第三个 Autoload。注入存档目录；save/load/valid-save 检查返回明确结果与错误，不直接修改 UI。
+- GameStateModel.to_save_dict()/load_from_dict()：版本 1、物品稳定 ID、领取来源、全部 flags、开柜/放行方式、scene_id/spawn_id。先验证完整候选字典，再一次应用到同一模型并发出一次 changed；失败无副作用。
+- SceneRouter 增加读档恢复准备路径：先验证场景及入口/实例化成功，再提交模型与房间；不先清空再加载。保存稳定入口 ID，不存任意坐标、Node 或 Resource。
+- 标题 UI（新游戏/继续/退出）和暂停 UI（继续/保存/返回标题），原生按钮统一焦点；沿用单一世界输入锁。若使用 SceneTree.paused，菜单和保存须有可工作的 process_mode。
+- world/main 启动协调；更新 HUD/菜单反馈和实际需要的 InputMap。结尾重玩保持直接完整新局。
+- tests/save_tests.gd、版本/损坏等 fixtures、跨进程测试入口；tools/verify.ps1 添加 F04 阶段并保留 F01–F03。
 
-1. issue_permit：持 blank_form 且尚无 stamped_permit，原子移除表/加入许可证；重复或条件不足无副作用。不强制 clerk_briefed 前置。
-2. resolve_gate("permit")：必须持许可证，许可证保留；resolve_gate("closed_sign")：必须持停业牌，成功时移除牌并标记挂牌/离岗。任何首次成功设置 gate_method；之后两种重复调用均不改方法、不消费物品。
-3. 停业路线不要求先取表/办事指引/许可证，不能线性卡关。
-4. complete_game：仅 gate_resolved 后主动互动出口才设置 quest_completed 并显示结尾，放行本身不自动结束；重复出口不能创建多个结尾。
-5. 新游戏仍更新同一个 GameStateModel，清空所有五物品、来源、柜子、指引、出口/结尾和场景入口状态；切换失败不丢当前进度。
+## 行为契约
+
+1. 无有效存档时继续不可用并有清楚状态。新游戏不偷偷读旧档；是否保留旧槽由明确设计记录，不能无提示删除。
+2. 仅稳定探索或暂停时的稳定快照允许保存；对话、切换、结尾转换期间禁止并反馈原因。
+3. 写临时文件→读回验证→替换，保留上次可用备份。正常写入/替换失败保留有效旧槽与当前游戏；不要承诺断电绝对原子性。
+4. 校验版本、必需字段、类型、白名单物品/来源/方式/场景/入口及状态一致性。损坏、未知版本或权限失败清楚反馈，不能静默删除文件或半应用。
+5. 读档场景准备失败不改变当前状态/房间，菜单仍能操作。保留原来模型引用。
+6. 两条主路线、柜子状态、已发奖励与首个放行方式恢复后不重复/不丢失。
+7. 测试目录使用注入的唯一命名空间；绝不写正式 user:// 槽。清理只限自己创建且已验证绝对路径的目录。
 
 ## 内部顺序
 
-1. 验证并记录实际基线，创建 F03 状态与功能分支。
-2. 先写失败的交易/幂等/路线互斥测试，实现三项模型事务。
-3. 完成取表→办证→出示→主动出口→结尾的真实输入闭环。
-4. 完成无表→取牌→挂牌→主动出口→另一结尾；更新物品/场景可见状态。
-5. 接入结尾重玩与退出、所有无条件提示、可用选项与 HUD。
-6. 统一回归、修复并全量重测；实际渲染两结尾与关键场景，检查三档窗口。
-7. 提交实现并对真实提交验收；更新状态、决策与报告，准备完整 F04 任务卡。保留 F03 试玩，不启动 F04。
+1. 记录实际基线、保护用户配置，运行 F03 基线验收后创建分支与 IN_PROGRESS 检查点。
+2. 写快照验证/无副作用失败测试，再实现序列化和 SaveService 临时/备份写入。
+3. 完成事务式读档场景恢复，接入标题和暂停，形成保存退出再继续完整闭环。
+4. 实现损坏/版本/权限/目标加载失败反馈；完善模态/暂停/结尾的单一输入锁。
+5. 集成全部回归与跨进程验收；局部检查，集成后统一测、修复、重测。
+6. 提交源码并验收真实提交；图形查看菜单和错误状态/三档分辨率，人工状态如实记录。
+7. 更新状态、决策、报告、README，准备 F05 完整卡；保留 F04，不开始 F05。
 
-## 逐项验收
+## 必测标准和入口
 
-- [ ] F03-01 新游戏：钥匙→表→许可证→放行→主动离开→办证结尾；真实 InputMap 集成。
-- [ ] F03-02 新游戏：撬棍→表→许可证→放行→同路线结尾，不要求钥匙。
-- [ ] F03-03 新游戏无表无指引：取牌→挂牌→主动离开→停业结尾；真实 InputMap 集成。
-- [ ] F03-04 同时持许可证/停业牌，任一先成功后重复另一方法，首次 gate_method 不变、奖励/消耗不重复。
-- [ ] F03-05 没表不可办证、没许可证不可出示放行、没牌不可挂牌；失败不产生部分副作用。
-- [ ] F03-06 重复办证、挂牌、放行、出口连按，表/牌消耗正确，许可证保留，结尾只出现一次。
-- [ ] F03-07 跨三地图后柜子/物品/指引/放行状态持续正确；两路线均可完成。
-- [ ] F03-08 结尾锁输入；再玩一次清空状态并可改走另一条路线；退出按钮由独立测试进程验证真实退出。
-- [ ] F03-09 图形可见停业牌取走/挂出、守门人离岗、出口开放和两种结尾；布局无已知裁切。
-- [ ] F03-10 导入、全部内容/模型/场景回归、冒烟通过；测试注入释放、每例清理与超时机制保留。
+已有命令：tools/verify.ps1 -GodotPath <实际引擎路径> -BranchId F03；图形命令见 F03 报告。
+扩展 F04 runner，覆盖：
 
-已有命令：PowerShell 7 下 `pwsh -File ./tools/verify.ps1 -GodotPath '<已验证引擎路径>' -BranchId F02`。下一轮扩展为 F03；GPU `--script res://tests/run_tests.gd -- --capture --feature=F03` 输出 artifacts/F03/visual（需要扩展当前截图目录分支选择）。
+- F04-01：无存档标题按钮状态正确，新游戏从零开始；真实按钮退出成功。
+- F04-02：暂停停止移动/互动，继续恢复，保存/返回标题按钮可用且键盘焦点正常。
+- F04-03：开柜前、已开未取表、已取表、已办证、已挂牌、已放行未离开，逐个保存恢复；模型/物品/房间/安全入口/可见表现一致。
+- F04-04：进程 A 保存并退出，进程 B 独立启动点击继续；至少许可证与挂牌路线分别恢复后通关，不能只测试同进程重建。
+- F04-05：损坏 JSON、错误类型、无效物品/来源/场景/入口、未知版本、矛盾状态拒绝且当前状态不变。
+- F04-06：临时写/验证/替换失败、权限或不可写路径、加载房间失败，保留旧有效档和当前状态；UI 提供可恢复操作。
+- F04-07：有效备份保留且损坏主槽有明确处理；无存档/损坏存档不误启用继续、不静默删除。
+- F04-08：对话/切换/结尾禁止保存，稳定暂停允许；无输入穿透与重复菜单实例。
+- F04-09：F01–F03 全回归；真实标题/暂停/错误 UI 截图，960×540、1280×720、1920×1080。
+- F04-10：所有测试文件路径确认为专用目录，正式存档未写；完整导入/冒烟/退出码和故障日志保存 artifacts/F04。
 
 ## 下一轮启动 Prompt
 
-```text
-继续下一分支 F03。先读取 AGENTS.md、docs/PROJECT_STATE.md、docs/NEXT_BRANCH.md、docs/branches/F03.md 和最新 F02 测试报告，核对工作区与实际 HEAD 包含 tested_code_commit。若 F02 有新必测失败先修复，否则从 feature/f02-three-room-exploration 最终 HEAD 派生 feature/f03-two-route-quest。自主完成办证与停业两种主任务解法、主动出口、对应结尾、重玩与退出；停业路线必须允许无表直接完成。本轮不做存档/战斗/发布。开发中局部检查，集成后统一验收、修复重测，提交真实代码与文档，准备完整 F04 任务卡并保留 F03 试玩，不自动开始下一分支。
-```
+读取根目录 AGENTS.md、docs/PROJECT_STATE.md、docs/NEXT_BRANCH.md、F03/F04 任务卡及最新报告。按本卡执行 F04：完成标题、暂停、单槽可靠保存与跨进程继续，两种路线可恢复通关。已有 F04 进度则续做；从 F03 最终实际 HEAD 继承，保护已知 project.godot 用户差异。一个完整分支内自主实施、局部检查，集成后统一测试修复重测。完成后提交可归属代码、更新全部交接文档、准备 F05 完整任务卡，保留 F04 试玩；不要提前启动 F05。
