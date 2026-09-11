@@ -20,6 +20,7 @@ environment/defaults/default_clear_color=Color(0.965, 0.957, 0.929, 1)
 
 [autoload]
 GameState="*res://src/core/game_state.gd"
+SceneRouter="*res://src/core/scene_router.gd"
 
 [input]
 move_left={

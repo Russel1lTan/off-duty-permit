@@ -1,6 +1,6 @@
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateSet('F01')][string]$BranchId = 'F01',
+    [ValidateSet('F01','F02')][string]$BranchId = 'F02',
     [int]$TimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,7 @@ $logDir = Join-Path $projectRoot "artifacts/$BranchId"
 New-Item $logDir -ItemType Directory -Force | Out-Null
 $stages = @(
     @{Name='import'; Args=@('--headless','--path',$projectRoot,'--import')},
-    @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd')},
+    @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd','--',"--feature=$BranchId")},
     @{Name='smoke'; Args=@('--headless','--path',$projectRoot,'--quit-after','180')}
 )
 $results = @()

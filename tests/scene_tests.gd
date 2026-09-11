@@ -66,7 +66,10 @@ func shot(name: String) -> void:
 	await frames(4)
 	await RenderingServer.frame_post_draw
 	var img: Image = tree.root.get_texture().get_image()
-	var result := img.save_png("res://artifacts/" + name + ".png")
+	var feature := "F01" if "--feature=F01" in OS.get_cmdline_user_args() else "F02"
+	var directory: String = "res://artifacts/" + feature + "/visual"
+	DirAccess.make_dir_recursive_absolute(directory)
+	var result := img.save_png(directory + "/" + name + ".png")
 	report.call(result == OK and not img.is_empty(), "viewport capture " + name)
 
 func start() -> void:
@@ -175,7 +178,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await route("crowbar")
 	await walk_to(1130)
 	await tap(KEY_E)
-	report.call(world.modal.heading.text.contains("尚未开放") and is_instance_valid(world.room), "exit gives safe scope feedback")
+	report.call(world.modal.heading.text == "前往街道" and world.modal.options_box.get_child(0).get_meta("action") == "go_street" and is_instance_valid(world.room), "F01 door still offers safe interaction; F02 travel is separate")
 	await choose("close")
 	await key(KEY_D, true)
 	await frames(90)

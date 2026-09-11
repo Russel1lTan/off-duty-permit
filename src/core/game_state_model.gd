@@ -6,8 +6,14 @@ var applied_effect_ids: Dictionary = {}
 var cabinet_open: bool = false
 var cabinet_loot_taken: bool = false
 var cabinet_method: String = ""
+var scene_id: String = "tavern"
+var spawn_id: String = "default"
+var clerk_briefed: bool = false
 
 func reset() -> void:
+	scene_id = "tavern"
+	spawn_id = "default"
+	clerk_briefed = false
 	inventory.clear()
 	applied_effect_ids.clear()
 	cabinet_open = false
@@ -44,5 +50,20 @@ func collect_form() -> bool:
 	inventory["blank_form"] = 1
 	cabinet_loot_taken = true
 	applied_effect_ids["cabinet_form"] = true
+	changed.emit()
+	return true
+
+func brief_clerk() -> bool:
+	if clerk_briefed:
+		return false
+	clerk_briefed = true
+	changed.emit()
+	return true
+
+func set_location(new_scene_id: String, new_spawn_id: String) -> bool:
+	if new_scene_id not in ["tavern", "street", "office"] or new_spawn_id.is_empty():
+		return false
+	scene_id = new_scene_id
+	spawn_id = new_spawn_id
 	changed.emit()
 	return true

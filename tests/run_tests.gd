@@ -50,6 +50,8 @@ func run() -> void:
 	both_tools_tests()
 	content_tests()
 	await preload("res://tests/scene_tests.gd").new().run(self, check)
+	if "--feature=F01" not in OS.get_cmdline_user_args():
+		await preload("res://tests/navigation_tests.gd").new().run(self, check)
 	print("SUMMARY passed=", passed, " failed=", failed)
 	quit(1 if failed > 0 or passed == 0 else 0)
 

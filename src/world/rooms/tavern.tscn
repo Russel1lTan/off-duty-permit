@@ -23,3 +23,9 @@ position = Vector2(1130, 514)
 script = ExtResource("2")
 interaction_id = "exit"
 display_name = "通往街道的门"
+
+[node name="Entrances" type="Node2D" parent="."]
+[node name="default" type="Marker2D" parent="Entrances"]
+position = Vector2(150, 514)
+[node name="from_street" type="Marker2D" parent="Entrances"]
+position = Vector2(1020, 514)

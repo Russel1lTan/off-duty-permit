@@ -1,0 +1,95 @@
+extends Node
+signal transition_finished(success: bool)
+const ROOMS: Dictionary = {
+	"tavern": "res://src/world/rooms/tavern.tscn",
+	"street": "res://src/world/rooms/street.tscn",
+	"office": "res://src/world/rooms/office.tscn"
+}
+var world: Node2D
+var transitioning: bool = false
+var last_error: String = ""
+var last_warning: String = ""
+
+func configure(owner_world: Node2D) -> void:
+	world = owner_world
+	transitioning = false
+	last_error = ""
+	last_warning = ""
+
+func request_transition(scene_id: String, spawn_id: String) -> bool:
+	return _request(scene_id, spawn_id, false)
+
+func request_restart() -> bool:
+	return _request("tavern", "default", true)
+
+func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
+	if not is_instance_valid(world) or transitioning or world.modal.visible:
+		return false
+	last_error = ""
+	last_warning = ""
+	if not ROOMS.has(scene_id):
+		_fail("无法前往未知地点。你仍在原来的房间。")
+		return false
+	transitioning = true
+	world.sync_input_lock()
+	_perform.call_deferred(scene_id, spawn_id, restart)
+	return true
+
+func _instantiate_room(scene_id: String) -> Node2D:
+	var path: String = ROOMS[scene_id]
+	if not ResourceLoader.exists(path, "PackedScene"):
+		return null
+	var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
+	if packed == null:
+		return null
+	return packed.instantiate() as Node2D
+
+func _perform(scene_id: String, spawn_id: String, restart: bool) -> void:
+	if not is_instance_valid(world):
+		transitioning = false
+		return
+	var candidate: Node2D = _instantiate_room(scene_id)
+	if candidate == null:
+		_fail("目的地暂时无法加载。你仍在原来的房间。")
+		return
+	if not candidate.has_method("find_spawn") or not candidate.has_method("bind_state"):
+		candidate.free()
+		_fail("目的地缺少有效房间入口。你仍在原来的房间。")
+		return
+	var spawn: Marker2D = candidate.find_spawn(spawn_id)
+	if spawn == null:
+		spawn = candidate.find_spawn("default")
+		if spawn != null:
+			last_warning = "入口 %s 不可用，已改用 %s/default。" % [spawn_id, scene_id]
+			print("ROUTE_FALLBACK ", last_warning)
+	if spawn == null:
+		candidate.free()
+		_fail("目的地没有安全入口。你仍在原来的房间。")
+		return
+	var spawn_position: Vector2 = spawn.position
+	var resolved_spawn: String = spawn.name
+	# Validate everything before touching the current room or persistent state.
+	var old_room: Node2D = world.room
+	world.room_container.remove_child(old_room)
+	world.room = candidate
+	world.room_container.add_child(candidate)
+	candidate.bind_state(world.model)
+	world.player.position = spawn_position
+	if restart:
+		world.model.reset()
+	world.model.set_location(scene_id, resolved_spawn)
+	old_room.queue_free()
+	await get_tree().process_frame
+	transitioning = false
+	if is_instance_valid(world):
+		world.sync_input_lock()
+		world.refresh()
+	transition_finished.emit(true)
+
+func _fail(message: String) -> void:
+	last_error = message
+	transitioning = false
+	if is_instance_valid(world):
+		world.sync_input_lock()
+		world.show_panel("暂时无法通行", message, [world.option("返回探索", "close")])
+	transition_finished.emit(false)

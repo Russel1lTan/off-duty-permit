@@ -1,0 +1,5 @@
+{
+  "start": {"speaker":"守门人 · 老关","text":"想离开小镇，先出示盖章许可证。办事处就在左边。\n我也想下班，可没人通知我今天停业。","options":[{"text":"怎样取得许可证？","action":"goto","next":"permit"},{"text":"如果今天停业呢？","action":"goto","next":"closed"},{"text":"我去看看","action":"close"}]},
+  "permit": {"speaker":"守门人 · 老关","text":"老板保管空白申请表，办事员负责盖章。\n这一轮先去问清办事指引，放行办理还没有开放。","options":[{"text":"再问一件事","action":"goto","next":"start"},{"text":"知道了","action":"close"}]},
+  "closed": {"speaker":"守门人 · 老关","text":"如果挂了“今日停业”，那我今天来干什么？\n告示牌那边有块备用牌。现在先别拆，挂牌功能还没开放。","options":[{"text":"我记住这个办法了","action":"close"}]}
+}

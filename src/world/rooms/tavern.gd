@@ -1,11 +1,6 @@
-extends Node2D
-var model: GameStateModel
+extends "res://src/world/rooms/room_base.gd"
 const INK = Color("292929")
 const PAPER = Color("f6f4ed")
-func bind_state(state: GameStateModel) -> void:
-	model = state
-	model.changed.connect(queue_redraw)
-	queue_redraw()
 func line(a: Vector2, b: Vector2, width: float = 3.0) -> void:
 	draw_line(a, b, INK, width, true)
 func box(rect: Rect2, filled: bool = false) -> void:
