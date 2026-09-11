@@ -69,10 +69,11 @@ func make_theme() -> Theme:
 		theme.set_color("font_hover_color", type, Color.BLACK)
 		theme.set_color("font_focus_color", type, Color.BLACK)
 		theme.set_color("font_pressed_color", type, Color.BLACK)
-	for style in ["panel", "normal", "hover", "pressed", "focus"]:
+	theme.set_color("font_disabled_color", "Button", Color("686868"))
+	for style in ["panel", "normal", "hover", "pressed", "focus", "disabled"]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("dedbd2") if style in ["hover", "pressed"] else Color("f6f4ed")
-		box.border_color = Color("292929")
+		box.border_color = Color("99958e") if style == "disabled" else Color("292929")
 		box.set_border_width_all(3 if style == "focus" else 2)
 		box.content_margin_left = 12
 		box.content_margin_right = 12
