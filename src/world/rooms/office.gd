@@ -33,9 +33,9 @@ func _draw() -> void:
 	box(Rect2(906,399,38,18))
 	box(Rect2(918,385,13,14))
 	words("办事员 · 阿章",Vector2(747,474),22)
-	if model != null and model.clerk_briefed:
+	if model != null and (model.clerk_briefed or model.has_item("stamped_permit")):
 		box(Rect2(708,389,55,26))
-		words("已说明",Vector2(711,408),16)
+		words("已办证" if model.has_item("stamped_permit") else "已说明",Vector2(711,408),16)
 	else:
 		box(Rect2(708,402,55,13))
 	box(Rect2(1110,288,73,226))

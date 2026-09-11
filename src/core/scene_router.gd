@@ -25,6 +25,8 @@ func request_restart() -> bool:
 func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
 	if not is_instance_valid(world) or transitioning or world.modal.visible:
 		return false
+	if world.model.quest_completed and not restart:
+		return false
 	last_error = ""
 	last_warning = ""
 	if not ROOMS.has(scene_id):

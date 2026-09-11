@@ -1,6 +1,8 @@
 extends Node2D
 const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
+const Ending = preload("res://src/ui/ending_screen.gd")
+const Quest = preload("res://src/world/quest_interactions.gd")
 const Hud = preload("res://src/ui/hud.gd")
 var model: GameStateModel
 var selector: Node
@@ -11,6 +13,8 @@ var items: Dictionary
 var dialogue: Dictionary
 var dialogues: Dictionary = {}
 var router: Node
+var ending: PanelContainer
+var quest: RefCounted
 @onready var room_container: Node2D = $Rooms
 @onready var player: CharacterBody2D = $Player
 @onready var room: Node2D = $Rooms/Tavern
@@ -39,6 +43,10 @@ func _ready() -> void:
 	ui.add_child(shade)
 	modal = ModalPanel.new()
 	ui.add_child(modal)
+	ending = Ending.new()
+	ui.add_child(ending)
+	ending.action_selected.connect(on_action)
+	quest = Quest.new(self)
 	modal.action_selected.connect(on_action)
 	modal.closed.connect(sync_input_lock)
 	model.changed.connect(refresh)
@@ -73,12 +81,16 @@ func _physics_process(_delta: float) -> void:
 	update_target()
 
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible or router.transitioning)
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible or router.transitioning or model.quest_completed)
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
-	player.lock_input(modal.visible or router.transitioning)
-	shade.visible = modal.visible
+	player.lock_input(modal.visible or router.transitioning or model.quest_completed)
+	var was_visible: bool = ending.visible
+	ending.visible = model.quest_completed and not modal.visible
+	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
+		ending.options_box.get_child(0).grab_focus()
+	shade.visible = modal.visible or ending.visible
 	update_target()
 
 func show_panel(title: String, text: String, options: Array, kind: String = "dialogue") -> void:
@@ -86,7 +98,7 @@ func show_panel(title: String, text: String, options: Array, kind: String = "dia
 	sync_input_lock()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if router.transitioning:
+	if router.transitioning or (model.quest_completed and not modal.visible):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") and modal.visible:
@@ -109,9 +121,16 @@ func show_dialogue(id: String, npc: String = "") -> void:
 	if not npc.is_empty():
 		dialogue = dialogues[npc]
 	var node: Dictionary = dialogue[id]
-	show_panel(node.speaker, node.text, node.options)
+	var options: Array = []
+	var conditions: Dictionary = {"has_blank_form":"blank_form", "has_stamped_permit":"stamped_permit", "has_closed_sign":"closed_sign"}
+	for opt in node.options:
+		if not opt.has("condition") or (conditions.has(opt.condition) and model.has_item(conditions[opt.condition])):
+			options.append(opt)
+	show_panel(node.speaker, node.text, options)
 
 func interact(id: String) -> void:
+	if quest.interact(id):
+		return
 	match id:
 		"barkeep": show_dialogue("start", "barkeep")
 		"toolbox":
@@ -124,11 +143,7 @@ func interact(id: String) -> void:
 		"to_tavern": show_panel("返回酒馆", "老板和柜子都还在那里。", [option("进入酒馆", "go_tavern"), option("留在街道", "close")])
 		"to_office": show_panel("进入办事处", "进去向办事员询问领证规则。", [option("进入办事处", "go_office"), option("留在街道", "close")])
 		"to_street": show_panel("返回街道", "回到告示牌与守门人所在的街道。", [option("走到街道", "go_street"), option("留在办事处", "close")])
-		"clerk": show_dialogue("reminder" if model.clerk_briefed else "start", "clerk")
-		"gatekeeper": show_dialogue("start", "gatekeeper")
-		"noticeboard": show_panel("小镇告示牌", "下班须持盖章许可证。详细流程请询问办事处。\n下面挂着一块“今日停业”备用牌；也许能让守门人放下工作。\n本轮可阅读线索，拿牌与挂牌将在下一分支开放。", [option("记下线索", "close")])
 		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close")])
-		"town_exit": show_panel("小镇出口 · 尚未放行", "守门人还在值班，需要盖章许可证才能离开。\n先到办事处了解指引。办证与停业两种放行方式将在下一分支开放。", [option("留在街道", "close")])
 
 func option(text: String, action: String) -> Dictionary:
 	return {"text": text, "action": action}
@@ -157,7 +172,13 @@ func show_inventory() -> void:
 	show_panel("随身物品", text, [option("返回探索", "close"), option("从酒馆重新开始…", "confirm_reset")], "inventory")
 
 func on_action(action: String, next_id: String) -> void:
+	if router.transitioning or (model.quest_completed and action not in ["restart_ending", "quit_game", "close"]):
+		return
+	if quest.perform(action):
+		return
 	match action:
+		"restart_ending": router.request_restart()
+		"quit_game": get_tree().quit()
 		"close": modal.close_panel()
 		"goto": show_dialogue(next_id)
 		"borrow_key":

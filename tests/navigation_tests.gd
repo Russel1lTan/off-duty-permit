@@ -56,7 +56,9 @@ func content_contracts() -> void:
 			var node: Dictionary = nodes[id]
 			valid = valid and not node.speaker.is_empty() and not node.text.is_empty() and not node.options.is_empty()
 			for opt in node.options:
-				valid = valid and opt.action in ["goto","close","brief_clerk"] and not opt.text.is_empty()
+				valid = valid and opt.action in ["goto","close","brief_clerk","issue_permit","show_permit","hang_sign"] and not opt.text.is_empty()
+				if opt.has("condition"):
+					valid = valid and opt.condition in ["has_blank_form","has_stamped_permit","has_closed_sign"]
 				if opt.has("next"):
 					valid = valid and nodes.has(opt.next)
 		report.call(valid,"F02 dialogue content references " + npc)
@@ -123,7 +125,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await shot("F02-street")
 	await walk_to(425)
 	await tap(KEY_E)
-	report.call(world.modal.body.text.contains("今日停业") and world.modal.options_box.get_child_count() == 1,"F02-09 noticeboard clue without premature item reward")
+	report.call(world.modal.body.text.contains("今日停业") and world.modal.options_box.get_child(0).get_meta("action") == "take_sign" and not world.model.has_item("closed_sign"),"F02-09 noticeboard clue and explicit F03 pickup choice")
 	await choose("close")
 	await walk_to(980)
 	await tap(KEY_E)
@@ -144,7 +146,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await walk_to(825)
 	await tap(KEY_E)
 	await choose("brief_clerk")
-	report.call(world.model.clerk_briefed and world.hud.objective.text.contains("本轮目标完成") and world.model.has_item("blank_form"),"F02-08 real briefing complete without consuming form")
+	report.call(world.model.clerk_briefed and world.hud.objective.text.contains("指引完成") and world.model.has_item("blank_form"),"F02-08 real briefing complete without consuming form")
 	await shot("F02-briefing")
 	var pos: Vector2 = world.player.position
 	report.call(not world.router.request_transition("street","from_office"),"F02-05 dialogue blocks direct travel")
@@ -191,6 +193,6 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await choose("close")
 	await travel(145,"go_street","street","from_office")
 	await travel(145,"go_tavern","tavern","from_street")
-	report.call(world.model.clerk_briefed and world.hud.objective.text.contains("本轮目标完成"),"F02 briefing persists after return to tavern")
+	report.call(world.model.clerk_briefed and world.hud.objective.text.contains("指引完成"),"F02 briefing persists after return to tavern")
 	await shot("F02-returned-tavern")
 	await stop()

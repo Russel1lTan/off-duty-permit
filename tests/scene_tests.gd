@@ -24,8 +24,9 @@ func tap(code: int) -> void:
 	await key(code, false)
 
 func choose(action: String, mouse: bool = false) -> void:
+	var panel: PanelContainer = world.ending if world.ending.visible else world.modal
 	var found: Button = null
-	for button in world.modal.options_box.get_children():
+	for button in panel.options_box.get_children():
 		if button.get_meta("action") == action:
 			found = button
 	if found == null:
@@ -43,7 +44,7 @@ func choose(action: String, mouse: bool = false) -> void:
 			await frames(2)
 	else:
 		# Navigate the real focused native Buttons using the default InputMap.
-		for i in world.modal.options_box.get_child_count() + 1:
+		for i in panel.options_box.get_child_count() + 1:
 			if found.has_focus():
 				break
 			await tap(KEY_DOWN)
@@ -66,7 +67,7 @@ func shot(name: String) -> void:
 	await frames(4)
 	await RenderingServer.frame_post_draw
 	var img: Image = tree.root.get_texture().get_image()
-	var feature := "F01" if "--feature=F01" in OS.get_cmdline_user_args() else "F02"
+	var feature := "F01" if "--feature=F01" in OS.get_cmdline_user_args() else ("F02" if "--feature=F02" in OS.get_cmdline_user_args() else "F03")
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")

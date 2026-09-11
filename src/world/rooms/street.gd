@@ -31,22 +31,34 @@ func _draw() -> void:
 	box(Rect2(351,299,147,127))
 	words("小镇告示",Vector2(367,328),21)
 	line(Vector2(369,344),Vector2(479,344),1)
-	words("今日停业",Vector2(371,380),22)
+	if model == null or not model.applied_effect_ids.has("noticeboard_sign"):
+		words("今日停业",Vector2(371,380),22)
+	else:
+		words("已取走",Vector2(383,380),22)
 	words("备用牌",Vector2(396,409),15)
 	# Original watchman, fixed at his post.
-	draw_arc(Vector2(982,389),18,0,TAU,32,INK,4,true)
-	line(Vector2(958,376),Vector2(1007,376),4)
-	box(Rect2(969,357,25,19))
-	line(Vector2(982,407),Vector2(982,463),4)
-	line(Vector2(982,463),Vector2(963,513),4)
-	line(Vector2(982,463),Vector2(1001,513),4)
-	line(Vector2(982,421),Vector2(955,448),4)
-	line(Vector2(982,421),Vector2(1009,448),4)
-	words("守门人",Vector2(949,338),19)
+	if model == null or model.gate_method != "closed_sign":
+		draw_arc(Vector2(982,389),18,0,TAU,32,INK,4,true)
+		line(Vector2(958,376),Vector2(1007,376),4)
+		box(Rect2(969,357,25,19))
+		line(Vector2(982,407),Vector2(982,463),4)
+		line(Vector2(982,463),Vector2(963,513),4)
+		line(Vector2(982,463),Vector2(1001,513),4)
+		line(Vector2(982,421),Vector2(955,448),4)
+		line(Vector2(982,421),Vector2(1009,448),4)
+		words("守门人",Vector2(949,338),19)
+	else:
+		box(Rect2(934,402,104,61))
+		words("今日停业",Vector2(944,438),20)
+		line(Vector2(985,463),Vector2(985,514))
+		words("守门人已下班",Vector2(924,338),18)
 	box(Rect2(1101,270,105,245))
 	words("镇外",Vector2(1126,309),23)
-	for x in [1114,1138,1162,1186]:
+	for x in ([] if model != null and model.gate_resolved else [1114,1138,1162,1186]):
 		line(Vector2(x,333),Vector2(x,514),3)
-	line(Vector2(1091,407),Vector2(1216,407),5)
+	if model != null and model.gate_resolved:
+		words("通路开放",Vector2(1111,407),20)
+	else:
+		line(Vector2(1091,407),Vector2(1216,407),5)
 	words("下班请出示许可证",Vector2(894,235),19)
 	draw_arc(Vector2(543,226),28,0,TAU,40,INK,2,true)

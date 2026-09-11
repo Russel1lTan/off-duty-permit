@@ -23,8 +23,16 @@ func _ready() -> void:
 	make_label("选项：↑ ↓ + Enter / 鼠标    Esc 关闭", Vector2(770, 665), 16)
 func refresh(model: GameStateModel) -> void:
 	room_label.text = {"tavern": "第一幕 / 最后一杯酒馆", "street": "第二幕 / 下班大道", "office": "第二幕 / 下班许可办事处"}[model.scene_id]
-	if model.clerk_briefed:
-		objective.text = "✓ 办事指引已取得 · 本轮目标完成"
+	if model.quest_completed:
+		objective.text = "✓ 已离开小镇 · 下班了"
+	elif model.gate_resolved:
+		objective.text = "目标 / 通路已开放，前往小镇出口"
+	elif model.has_item("stamped_permit"):
+		objective.text = "目标 / 向街道守门人出示许可证"
+	elif model.has_item("closed_sign"):
+		objective.text = "目标 / 在守门人旁挂上停业牌"
+	elif model.clerk_briefed:
+		objective.text = "指引完成 / 取表办证，或从告示牌取牌"
 	elif model.scene_id != "tavern":
 		objective.text = "目标 / 到办事处询问领证规则"
 	elif model.cabinet_loot_taken:
@@ -35,4 +43,4 @@ func refresh(model: GameStateModel) -> void:
 		objective.text = "目标 / 用工具打开右侧柜子"
 	else:
 		objective.text = "目标 / 找老板借钥匙，或搜索工具箱"
-	bag.text = "随身物品 %d / 3    ·    按 I 查看用途与重玩" % model.inventory.size()
+	bag.text = "随身物品 %d / 5    ·    按 I 查看用途与重玩" % model.inventory.size()
