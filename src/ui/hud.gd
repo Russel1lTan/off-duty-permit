@@ -17,6 +17,9 @@ func _ready() -> void:
 	objective = make_label("", Vector2(680, 32), 21)
 	bag = make_label("", Vector2(680, 68), 16)
 	prompt = make_label("", Vector2(0, 560), 22)
+	var hint_background := StyleBoxFlat.new()
+	hint_background.bg_color = Color("f6f4ed")
+	prompt.add_theme_stylebox_override("normal", hint_background)
 	prompt.size.x = 1280
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	make_label("A D / ← → 走动     E 互动     I 背包", Vector2(48, 665), 18)
