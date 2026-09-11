@@ -36,6 +36,7 @@ func open_panel(title: String, text: String, options: Array, panel_kind: String 
 	for option in options:
 		var button := Button.new()
 		button.text = option.text
+		button.disabled = option.get("disabled", false)
 		button.custom_minimum_size.y = 40
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.set_meta("action", option.action)

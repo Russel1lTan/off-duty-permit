@@ -100,3 +100,75 @@ func complete_game() -> bool:
 	quest_completed = true
 	changed.emit()
 	return true
+
+const SAVE_FIELDS = ["cabinet_open", "cabinet_loot_taken", "clerk_briefed", "gate_resolved", "quest_completed"]
+const SAVE_SPAWNS = {"tavern":["default","from_street"], "street":["default","from_tavern","from_office"], "office":["default","from_street"]}
+const SAVE_SOURCES = {"barkeep_key":"cabinet_key","toolbox_crowbar":"crowbar","cabinet_form":"blank_form","clerk_permit":"stamped_permit","noticeboard_sign":"closed_sign"}
+
+func to_save_dict() -> Dictionary:
+	var result := {"version":1, "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
+		"scene_id":scene_id, "spawn_id":spawn_id, "cabinet_method":cabinet_method, "gate_method":gate_method}
+	for field in SAVE_FIELDS:
+		result[field] = get(field)
+	return result
+
+static func validate_save(data: Variant) -> String:
+	if not data is Dictionary:
+		return "存档内容不是对象。"
+	if typeof(data.get("version")) not in [TYPE_INT,TYPE_FLOAT] or data.get("version") != 1:
+		return "不支持的存档版本。"
+	for field in SAVE_FIELDS:
+		if not data.get(field) is bool:
+			return "存档状态类型错误：" + field
+	for field in ["scene_id","spawn_id","cabinet_method","gate_method"]:
+		if not data.get(field) is String:
+			return "存档标识类型错误：" + field
+	if not SAVE_SPAWNS.has(data.scene_id) or data.spawn_id not in SAVE_SPAWNS[data.scene_id]:
+		return "存档地点或入口无效。"
+	if not data.get("inventory") is Dictionary or not data.get("applied_effect_ids") is Dictionary:
+		return "存档物品或领取记录类型错误。"
+	var inv: Dictionary = data.inventory
+	var effects: Dictionary = data.applied_effect_ids
+	for item in inv:
+		if item not in SAVE_SOURCES.values() or typeof(inv[item]) not in [TYPE_INT,TYPE_FLOAT] or inv[item] != 1:
+			return "存档含无效物品或数量。"
+	for source in effects:
+		if not SAVE_SOURCES.has(source) or not effects[source] is bool or effects[source] != true:
+			return "存档含无效领取来源。"
+	if data.cabinet_method not in ["","key","crowbar"] or data.gate_method not in ["","permit","closed_sign"]:
+		return "存档解法无效。"
+	if data.cabinet_open != (data.cabinet_method != "") or (data.cabinet_loot_taken and not data.cabinet_open):
+		return "柜子状态矛盾。"
+	if data.cabinet_open and not inv.has("cabinet_key" if data.cabinet_method == "key" else "crowbar"):
+		return "开柜工具记录缺失。"
+	if inv.has("cabinet_key") != effects.has("barkeep_key") or inv.has("crowbar") != effects.has("toolbox_crowbar"):
+		return "工具领取记录矛盾。"
+	if data.cabinet_loot_taken != effects.has("cabinet_form") or inv.has("stamped_permit") != effects.has("clerk_permit"):
+		return "申请表或许可证记录矛盾。"
+	if inv.has("blank_form") != (data.cabinet_loot_taken and not effects.has("clerk_permit")) or (effects.has("clerk_permit") and not data.cabinet_loot_taken):
+		return "办证消费记录矛盾。"
+	if data.gate_resolved != (data.gate_method != "") or (data.quest_completed and not data.gate_resolved):
+		return "出口状态矛盾。"
+	if data.gate_method == "permit" and not inv.has("stamped_permit"):
+		return "放行许可证缺失。"
+	if data.gate_method == "closed_sign" and not effects.has("noticeboard_sign"):
+		return "挂牌领取记录缺失。"
+	if inv.has("closed_sign") != (effects.has("noticeboard_sign") and data.gate_method != "closed_sign"):
+		return "停业牌消费记录矛盾。"
+	return ""
+
+func load_from_dict(data: Variant) -> bool:
+	if not validate_save(data).is_empty():
+		return false
+	inventory = {}
+	for item in data.inventory:
+		inventory[item] = 1
+	applied_effect_ids = data.applied_effect_ids.duplicate(true)
+	scene_id = data.scene_id
+	spawn_id = data.spawn_id
+	cabinet_method = data.cabinet_method
+	gate_method = data.gate_method
+	for field in SAVE_FIELDS:
+		set(field, data[field])
+	changed.emit()
+	return true

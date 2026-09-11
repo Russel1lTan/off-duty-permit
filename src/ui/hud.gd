@@ -3,6 +3,7 @@ var objective: Label
 var prompt: Label
 var bag: Label
 var room_label: Label
+var save_status: Label
 func make_label(text: String, pos: Vector2, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -16,13 +17,14 @@ func _ready() -> void:
 	room_label = make_label("", Vector2(49, 70), 16)
 	objective = make_label("", Vector2(680, 32), 21)
 	bag = make_label("", Vector2(680, 68), 16)
+	save_status = make_label("", Vector2(680, 98), 16)
 	prompt = make_label("", Vector2(0, 560), 22)
 	var hint_background := StyleBoxFlat.new()
 	hint_background.bg_color = Color("f6f4ed")
 	prompt.add_theme_stylebox_override("normal", hint_background)
 	prompt.size.x = 1280
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	make_label("A D / ← → 走动     E 互动     I 背包", Vector2(48, 665), 18)
+	make_label("A D / ← → 走动     E 互动     I 背包     Esc 暂停", Vector2(48, 665), 18)
 	make_label("选项：↑ ↓ + Enter / 鼠标    Esc 关闭", Vector2(770, 665), 16)
 func refresh(model: GameStateModel) -> void:
 	room_label.text = {"tavern": "第一幕 / 最后一杯酒馆", "street": "第二幕 / 下班大道", "office": "第二幕 / 下班许可办事处"}[model.scene_id]

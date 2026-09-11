@@ -68,6 +68,8 @@ func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = tree.root.get_texture().get_image()
 	var feature := "F01" if "--feature=F01" in OS.get_cmdline_user_args() else ("F02" if "--feature=F02" in OS.get_cmdline_user_args() else "F03")
+	if "--feature=F04" in OS.get_cmdline_user_args():
+		feature = "F04"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")
@@ -76,6 +78,8 @@ func shot(name: String) -> void:
 func start() -> void:
 	tree.root.get_node("GameState").model.reset()
 	world = World.instantiate()
+	world.start_with_title = false
+	world.save_directory = "res://artifacts/unused-regression-save"
 	tree.root.add_child(world)
 	await frames()
 	report.call(world.room.model == world.model and world.player.position == Vector2(150, 514), "actual world instantiation and shared state")

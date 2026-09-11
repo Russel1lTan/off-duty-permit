@@ -1,6 +1,6 @@
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateSet('F01','F02','F03')][string]$BranchId = 'F03',
+    [ValidateSet('F01','F02','F03','F04')][string]$BranchId = 'F04',
     [int]$TimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
@@ -14,7 +14,16 @@ $stages = @(
     @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd','--',"--feature=$BranchId")},
     @{Name='smoke'; Args=@('--headless','--path',$projectRoot,'--quit-after','180')}
 )
-if ($BranchId -eq 'F03') { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
+if ($BranchId -in @('F03','F04')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
+if ($BranchId -eq 'F04') {
+    $testScope = "res://artifacts/F04/cross-$([Guid]::NewGuid().ToString('N'))"
+    foreach ($checkpoint in @('before','open','form','permit','sign','gate')) {
+        foreach ($phase in @('write','read')) {
+            $stages += @{Name="cross-$checkpoint-$phase";Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/save_process.gd','--',$phase,$checkpoint,"$testScope/$checkpoint")}
+        }
+    }
+    $stages += @{Name='cross-title-exit';Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/save_process.gd','--','title_exit','before',"$testScope/empty")}
+}
 $results = @()
 foreach ($stage in $stages) {
     $info = [System.Diagnostics.ProcessStartInfo]::new()
@@ -36,6 +45,7 @@ foreach ($stage in $stages) {
     $output = $stdout.GetAwaiter().GetResult() + $stderr.GetAwaiter().GetResult()
     $output | Set-Content (Join-Path $logDir ($stage.Name + '.log')) -Encoding utf8
     $ok = -not $timedOut -and $code -eq 0 -and $output -notmatch '(?im)(SCRIPT ERROR|ERROR:|Parse Error|FAIL |WARNING:.*leak)'
+    if ($stage.Name -like 'cross-*' -and $output -notmatch 'CROSS_EXIT_ARMED') { $ok = $false }
     if ($stage.Name -eq 'exit' -and $output -notmatch 'EXIT_BUTTON_ARMED') { $ok = $false }
     if ($stage.Name -eq 'tests' -and $output -notmatch 'SUMMARY passed=[1-9][0-9]* failed=0') { $ok = $false }
     $results += [pscustomobject]@{stage=$stage.Name; exit_code=$code; timed_out=$timedOut; status=$(if($ok){'PASS'}else{'FAIL'}); command=($stage.Args -join ' ')}

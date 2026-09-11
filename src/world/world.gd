@@ -3,6 +3,10 @@ const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const Quest = preload("res://src/world/quest_interactions.gd")
+const SessionMenu = preload("res://src/ui/session_menu.gd")
+@export var start_with_title: bool = true
+var save_directory: String = "user://save"
+var menu: RefCounted
 const Hud = preload("res://src/ui/hud.gd")
 var model: GameStateModel
 var selector: Node
@@ -47,11 +51,15 @@ func _ready() -> void:
 	ui.add_child(ending)
 	ending.action_selected.connect(on_action)
 	quest = Quest.new(self)
+	menu = SessionMenu.new(self, save_directory)
+	router.transition_finished.connect(menu.transition_done)
 	modal.action_selected.connect(on_action)
 	modal.closed.connect(sync_input_lock)
 	model.changed.connect(refresh)
 	room.bind_state(model)
 	refresh()
+	if start_with_title:
+		menu.open_title()
 
 func make_theme() -> Theme:
 	var theme := Theme.new()
@@ -81,11 +89,20 @@ func _physics_process(_delta: float) -> void:
 	update_target()
 
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible or router.transitioning or model.quest_completed)
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
-	player.lock_input(modal.visible or router.transitioning or model.quest_completed)
+	hud.visible = menu == null or menu.mode != "title"
+	if router.transitioning:
+		hud.save_status.text = "正在切换场景 · 暂时不能保存"
+	elif model.quest_completed:
+		hud.save_status.text = "已到结尾 · 不能保存，可重新开始"
+	elif modal.visible and modal.kind != "pause":
+		hud.save_status.text = "对话或面板打开中 · 暂时不能保存"
+	else:
+		hud.save_status.text = "Esc 暂停 · 可手动保存进度"
+	player.lock_input(modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	var was_visible: bool = ending.visible
 	ending.visible = model.quest_completed and not modal.visible
 	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
@@ -98,6 +115,15 @@ func show_panel(title: String, text: String, options: Array, kind: String = "dia
 	sync_input_lock()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if menu.mode != "" and not router.transitioning:
+		if event.is_action_pressed("ui_cancel"):
+			menu.cancel()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") and not modal.visible and not router.transitioning and not model.quest_completed:
+		menu.open_pause()
+		get_viewport().set_input_as_handled()
+		return
 	if router.transitioning or (model.quest_completed and not modal.visible):
 		get_viewport().set_input_as_handled()
 		return
@@ -172,6 +198,8 @@ func show_inventory() -> void:
 	show_panel("随身物品", text, [option("返回探索", "close"), option("从酒馆重新开始…", "confirm_reset")], "inventory")
 
 func on_action(action: String, next_id: String) -> void:
+	if menu.handle(action):
+		return
 	if router.transitioning or (model.quest_completed and action not in ["restart_ending", "quit_game", "close"]):
 		return
 	if quest.perform(action):
@@ -205,3 +233,7 @@ func on_action(action: String, next_id: String) -> void:
 			var entry: String = "from_" + model.scene_id
 			modal.close_panel()
 			router.request_transition(target, entry)
+
+func _exit_tree() -> void:
+	if is_instance_valid(router) and menu != null and router.transition_finished.is_connected(menu.transition_done):
+		router.transition_finished.disconnect(menu.transition_done)

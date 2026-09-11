@@ -25,7 +25,7 @@ func request_restart() -> bool:
 func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
 	if not is_instance_valid(world) or transitioning or world.modal.visible:
 		return false
-	if world.model.quest_completed and not restart:
+	if (world.model.quest_completed or (world.menu != null and world.menu.mode != "")) and not restart:
 		return false
 	last_error = ""
 	last_warning = ""
@@ -46,7 +46,7 @@ func _instantiate_room(scene_id: String) -> Node2D:
 		return null
 	return packed.instantiate() as Node2D
 
-func _perform(scene_id: String, spawn_id: String, restart: bool) -> void:
+func _perform(scene_id: String, spawn_id: String, restart: bool, snapshot: Dictionary = {}) -> void:
 	if not is_instance_valid(world):
 		transitioning = false
 		return
@@ -59,7 +59,7 @@ func _perform(scene_id: String, spawn_id: String, restart: bool) -> void:
 		_fail("目的地缺少有效房间入口。你仍在原来的房间。")
 		return
 	var spawn: Marker2D = candidate.find_spawn(spawn_id)
-	if spawn == null:
+	if spawn == null and snapshot.is_empty():
 		spawn = candidate.find_spawn("default")
 		if spawn != null:
 			last_warning = "入口 %s 不可用，已改用 %s/default。" % [spawn_id, scene_id]
@@ -77,9 +77,12 @@ func _perform(scene_id: String, spawn_id: String, restart: bool) -> void:
 	world.room_container.add_child(candidate)
 	candidate.bind_state(world.model)
 	world.player.position = spawn_position
-	if restart:
-		world.model.reset()
-	world.model.set_location(scene_id, resolved_spawn)
+	if not snapshot.is_empty():
+		world.model.load_from_dict(snapshot)
+	else:
+		if restart:
+			world.model.reset()
+		world.model.set_location(scene_id, resolved_spawn)
 	old_room.queue_free()
 	await get_tree().process_frame
 	transitioning = false
@@ -95,3 +98,16 @@ func _fail(message: String) -> void:
 		world.sync_input_lock()
 		world.show_panel("暂时无法通行", message, [world.option("返回探索", "close")])
 	transition_finished.emit(false)
+
+func request_restore(snapshot: Dictionary) -> bool:
+	if not is_instance_valid(world) or transitioning or world.modal.visible:
+		return false
+	if not GameStateModel.validate_save(snapshot).is_empty() or snapshot.get("quest_completed",false):
+		_fail("存档快照无效，当前进度保留。")
+		return false
+	last_error = ""
+	last_warning = ""
+	transitioning = true
+	world.sync_input_lock()
+	_perform.call_deferred(snapshot.scene_id, snapshot.spawn_id, false, snapshot.duplicate(true))
+	return true
