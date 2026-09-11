@@ -1,0 +1,159 @@
+extends Node2D
+const Selector = preload("res://src/interaction/interaction_controller.gd")
+const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
+const Hud = preload("res://src/ui/hud.gd")
+var model: GameStateModel
+var selector: Node
+var modal: PanelContainer
+var hud: Control
+var shade: ColorRect
+var items: Dictionary
+var dialogue: Dictionary
+@onready var player: CharacterBody2D = $Player
+@onready var room: Node2D = $Tavern
+
+func _ready() -> void:
+	model = get_node("/root/GameState").model
+	items = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
+	dialogue = JSON.parse_string(FileAccess.get_file_as_string("res://content/dialogues/barkeep.json"))
+	selector = Selector.new()
+	add_child(selector)
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	var ui := Control.new()
+	ui.theme = make_theme()
+	canvas.add_child(ui)
+	hud = Hud.new()
+	ui.add_child(hud)
+	shade = ColorRect.new()
+	shade.size = Vector2(1280, 720)
+	shade.color = Color(0, 0, 0, 0.28)
+	shade.hide()
+	ui.add_child(shade)
+	modal = ModalPanel.new()
+	ui.add_child(modal)
+	modal.action_selected.connect(on_action)
+	modal.closed.connect(func(): set_locked(false))
+	model.changed.connect(refresh)
+	room.bind_state(model)
+	refresh()
+
+func make_theme() -> Theme:
+	var theme := Theme.new()
+	theme.default_font_size = 20
+	for type in ["Label", "Button"]:
+		theme.set_color("font_color", type, Color("242424"))
+		theme.set_color("font_hover_color", type, Color.BLACK)
+		theme.set_color("font_focus_color", type, Color.BLACK)
+		theme.set_color("font_pressed_color", type, Color.BLACK)
+	for style in ["panel", "normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("dedbd2") if style in ["hover", "pressed"] else Color("f6f4ed")
+		box.border_color = Color("292929")
+		box.set_border_width_all(3 if style == "focus" else 2)
+		box.content_margin_left = 12
+		box.content_margin_right = 12
+		if style == "focus":
+			box.bg_color = Color(0, 0, 0, 0)
+		theme.set_stylebox(style, "PanelContainer" if style == "panel" else "Button", box)
+	return theme
+
+func refresh() -> void:
+	hud.refresh(model)
+	room.queue_redraw()
+
+func _physics_process(_delta: float) -> void:
+	update_target()
+
+func update_target() -> void:
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible)
+	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
+
+func set_locked(locked: bool) -> void:
+	player.lock_input(locked)
+	shade.visible = locked
+	update_target()
+
+func show_panel(title: String, text: String, options: Array, kind: String = "dialogue") -> void:
+	modal.open_panel(title, text, options, kind)
+	set_locked(true)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and modal.visible:
+		modal.close_panel()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("inventory") and not event.is_echo():
+		if not modal.visible:
+			show_inventory()
+		elif modal.kind == "inventory":
+			modal.close_panel()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and not event.is_echo():
+		if not modal.visible:
+			update_target()
+			if is_instance_valid(selector.target):
+				interact(selector.target.interaction_id)
+		get_viewport().set_input_as_handled()
+
+func show_dialogue(id: String) -> void:
+	var node: Dictionary = dialogue[id]
+	show_panel(node.speaker, node.text, node.options)
+
+func interact(id: String) -> void:
+	match id:
+		"barkeep": show_dialogue("start")
+		"toolbox":
+			if model.has_item("crowbar"):
+				show_panel("工具箱", "箱子空了。撬棍已经在你的背包里。", [option("关上箱子", "close")])
+			else:
+				show_panel("工具箱", "一根撬棍躺在里面。它擅长解决不开门的问题。", [option("拿走撬棍", "take_crowbar"), option("先不拿", "close")])
+		"cabinet": show_cabinet()
+		"exit": show_panel("街道尚未开放", "这里通往街道，将在下一分支开放。\n本轮可在酒馆取得申请表；按 I 可重新试玩另一种开柜方式。", [option("留在酒馆", "close")])
+
+func option(text: String, action: String) -> Dictionary:
+	return {"text": text, "action": action}
+
+func show_cabinet() -> void:
+	if model.cabinet_loot_taken:
+		show_panel("空柜子", "申请表已收好。柜子终于获准空着上班。", [option("关上对话", "close")])
+	elif model.cabinet_open:
+		show_panel("柜子打开了", "里面有一张空白申请表，尚未领取。", [option("取走申请表", "collect_form"), option("稍后再取", "close")])
+	else:
+		var options: Array = []
+		if model.has_item("cabinet_key"):
+			options.append(option("用钥匙开柜", "open_key"))
+		if model.has_item("crowbar"):
+			options.append(option("用撬棍开柜", "open_crowbar"))
+		var hint := "选择开柜方式。" if not options.is_empty() else "锁住了。找左边老板借钥匙，或搜索旁边的工具箱。"
+		options.append(option("先离开", "close"))
+		show_panel("申请表柜 · 上锁", hint, options)
+
+func show_inventory() -> void:
+	var lines: PackedStringArray = []
+	for id in items:
+		if model.has_item(id):
+			lines.append(items[id].name + " ×1\n" + items[id].use)
+	var text := "背包还是空的。先找老板聊聊，或看看工具箱。" if lines.is_empty() else "\n\n".join(lines)
+	show_panel("随身物品", text, [option("返回酒馆", "close"), option("重新试玩本房间…", "confirm_reset")], "inventory")
+
+func on_action(action: String, next_id: String) -> void:
+	match action:
+		"close": modal.close_panel()
+		"goto": show_dialogue(next_id)
+		"borrow_key":
+			model.grant_item_once("cabinet_key", "barkeep_key")
+			show_dialogue(next_id)
+		"take_crowbar":
+			model.grant_item_once("crowbar", "toolbox_crowbar")
+			show_panel("获得撬棍", "撬棍已放进背包。去右边柜子试试；按 I 可看用途。", [option("去开柜子", "close")])
+		"open_key", "open_crowbar":
+			model.try_open_cabinet("key" if action == "open_key" else "crowbar")
+			show_cabinet()
+		"collect_form":
+			model.collect_form()
+			show_panel("✓ 申请表已取得", "本轮目标完成！申请表已放入背包。\n街道与办事处将在后续分支开放。你可以继续探索，或按 I 重新试玩另一种开柜方式。", [option("继续在酒馆看看", "close")])
+		"confirm_reset": show_panel("重新试玩？", "将清空本房间进度与背包，回到入场位置。", [option("取消，保留进度", "close"), option("确认重新开始", "reset")])
+		"reset":
+			model.reset()
+			player.position = Vector2(150, 514)
+			modal.close_panel()
