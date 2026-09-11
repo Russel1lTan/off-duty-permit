@@ -88,7 +88,7 @@ try {
  $log=$outTask.GetAwaiter().GetResult()+$errTask.GetAwaiter().GetResult()
  $log | Set-Content (Join-Path $root "artifacts/F05/native-$Phase.log")
  if($proc.ExitCode -ne 0 -or $log -match '(?im)(ERROR:|SCRIPT ERROR|WARNING:.*leak)'){throw 'Exported runtime reported an error'}
- @{phase=$Phase;exit_code=$proc.ExitCode;native_keyboard=$true;exe=$info.FileName;exe_sha256=(Get-FileHash $info.FileName).Hash;save=$save} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $root "artifacts/F05/native-$Phase.json")
+ @{phase=$Phase;exit_code=$proc.ExitCode;native_keyboard=$true;exe=$info.FileName;exe_sha256=(Get-FileHash $info.FileName).Hash;pck_sha256=(Get-FileHash (Join-Path $bundle "OffDutyPermit.pck")).Hash;save=$save} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $root "artifacts/F05/native-$Phase.json")
  Write-Output "PASS native exported $Phase"
 } finally {
  if(-not $proc.HasExited){$proc.Kill($true);$proc.WaitForExit()}

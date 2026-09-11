@@ -26,7 +26,7 @@ var quest: RefCounted
 @onready var room: Node2D = $Rooms/Tavern
 
 func _ready() -> void:
-	DisplayServer.window_set_title("下班许可证")
+	get_window().title = "下班许可证"
 	if "--portable" in OS.get_cmdline_user_args():
 		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
 	model = get_node("/root/GameState").model
