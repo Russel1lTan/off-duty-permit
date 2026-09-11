@@ -8,37 +8,40 @@ engine_version: 4.6.1.stable.official.14d19694e
 engine_path: D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe
 os: Windows
 renderer: Compatibility / OpenGL 3.3 / NVIDIA GeForce RTX 5070 Ti Laptop GPU
-current_feature: F01
+current_feature: F02
 feature_status: VERIFIED
-actual_git_branch: feature/f01-tavern-slice
-last_verified_feature: F01
-tested_code_commit: 1c4856c806d10afcffdae1f7576447d778896e9e
+actual_git_branch: feature/f02-three-room-exploration
+branch_base_commit: c342ed46b3c5a0976838cc9be995f6f8c18d9b07
+last_verified_feature: F02
+tested_code_commit: 64ad8fa794802eaa5050b719cbd38402c5691d1d
 visual_status: PASS_VIEWPORT_OBSERVED
 human_playtest_status: NOT_RUN
 export_status: NOT_APPLICABLE
-export_templates: matching 4.6.1.stable not found in default APPDATA/Godot/export_templates
+export_templates: matching 4.6.1.stable not found during F01; not rechecked in F02
 release_status: NOT_READY
-next_feature: F02
+next_feature: F03
 next_status: READY
 ```
 
-已完成：单间酒馆、玩家站立/走路、边界、唯一近距 E 提示、老板对话、工具领取、两种开柜方法、独立取表、幂等奖励、背包用途、模态阻断、完成反馈、未开放出口说明、房间重玩。
+当前功能：酒馆/街道/办事处自由往返；老板、守门人和办事员对话；告示牌/办事须知；不要求先拿表的办事指引目标与持久到换场景的反馈；F01 两种开柜方式与独立取表；任意房间重玩。
 
-基线：开始时目录为空，未处于上层 Git 仓库，无用户已有改动。将用户指定 Downloads 的三份入口文档复制到根目录，没有覆盖文件。已完成本地实现提交与修复提交；最终交接提交只包含文档。无远程推送或 main 合并。
+路由：第二个 Autoload SceneRouter；预验证目标与安全 Marker 再替换房间。拒绝重复切换，未知目标或加载/入口失败保留旧房间与状态。缺失指定入口仅回退经过验证的 default。模态与切换统一锁定输入。
 
-检查点：
-1. 读取规则、规划与实际 Godot --version/--help；初始化功能分支。
-2. 先运行模型测试：7 PASS / 12 FAIL，保留 red 日志；实现事务后断言通过。
-3. 工程导入修复 Panel 原生类名冲突；导入后全局类型注册正常。
-4. 集成首次 85 PASS / 3 FAIL，根因为 headless 64×64 窗口鼠标坐标未变换；修正测试输入坐标后全部通过。
-5. 补齐同时持有两工具、开柜后离开再取表、最近目标覆盖；统一测试 98 PASS。
-6. GPU 截图发现黑柜内使人物不清楚；修为浅灰，提交 1c4856c 并全量重测，98/98 与图形 106/106 通过。
-7. 实际观察三档背包截图、房间与开柜状态；无已知必测缺项。F02 任务卡已准备，尚未启动。
+F02 基线：开始时 F01 工作区干净，重新验证 98 项 F01 检查及导入/冒烟通过；从真实 c342ed4 HEAD 创建本分支，无覆盖用户改动。F01 分支保持 c342ed4，未推送或合并 main。
 
-证据：`docs/test_reports/F01.md`；`artifacts/F01/summary.json`、`artifacts/F01/tests.log`、`artifacts/F01-visual.log` 及 PNG。后续 F03–F05 为 PLANNED；F06 为 OPTIONAL_NOT_AUTHORIZED。
+实施检查点：
+1. 读取交接、规划条款、实际源码、引擎版本与 Git 祖先关系；建立 F02 分支。
+2. 缺失办事指引与路由契约的失败检查为 2 FAIL，证据 artifacts/F02-red.log。
+3. 实现模型、三房间/入口、事务式路由、旅行对话与新 NPC；局部导入/启动通过。
+4. 首轮完整集成 279 PASS，图形 294 PASS；覆盖三种柜子状态往返、模态、防重入、故障恢复、重玩与指引。
+5. 实际观察新增地图和三档指引面板；修订继承的过期道具说明，并将图形证据按分支隔离。
+6. 提交 64ad8fa 后重新完整验收：导入/测试/冒烟退出码均为 0；自动 279/279、GPU 294/294；复查最终目录截图。
+7. 更新文档、准备 F03 完整任务卡；本轮结束，不自动启动 F03。
 
-环境注意：普通沙箱进程/文件辅助程序本轮出现 setup refresh 错误，已通过执行审批完成本地操作；未绕过拒绝。沙箱初始化的 .git 所有者与本地账户不同，Git 使用仅本次命令有效的 `-c safe.directory='D:/Game/Godot Games/MatchstickRPG'`，没有改全局配置。后续会话必要时沿用此精确目录参数。
+最新报告：docs/test_reports/F02.md；日志与截图：artifacts/F02/。F01 历史记录保留；早期图形回归使用过旧截图文件名，现已改为分支目录，并从不可变 F01 基线重新生成其根目录截图（artifacts/F01-baseline-recapture.log，106 PASS）。
 
-遗留：没有已知 F01 必测缺项；人工试玩、完整故事、存档与导出属待做/未来范围。字体只验证本机回退，不保证其他电脑字形；F05 需分发字体与真实包验收。
+环境注意：默认沙箱辅助进程仍有 setup refresh 错误，本地操作通过实际执行审批完成。Git 所有者不同，必要时使用命令级 `-c safe.directory='D:/Game/Godot Games/MatchstickRPG'`；无全局配置更改。
 
-恢复第一步：读取本文件、NEXT_BRANCH、F01/F02 任务卡和最新报告，核对实际工作区与分支 HEAD 包含 tested_code_commit。若出现新改动先保护改动；只有用户启动下一轮时才创建 F02。
+遗留：无已知 F02 必测缺项。人工试玩未执行；最终盖章/挂牌/结局在 F03，存档 F04，发布 F05。字体仅验证本机回退。F04–F05 PLANNED；F06 OPTIONAL_NOT_AUTHORIZED。
+
+恢复第一步：读 AGENTS、此文件、NEXT_BRANCH、F02/F03 任务卡和 F02 报告；核对实际工作区及 HEAD 包含 tested_code_commit，若有新失败先修复。收到下一轮指令后才开始 F03。
