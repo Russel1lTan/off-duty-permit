@@ -1,46 +1,39 @@
-# 下班许可证 · F04 保存与继续
+# 下班许可证 · Windows 试玩样章
 
-Godot 4.6.1 / GDScript / Windows 单机。三个房间、三名 NPC、五种任务物品、办证与挂牌两种结尾；支持标题、暂停、手动保存与退出后继续。
+F01–F05 已完成，F05 状态 **RELEASE_READY**。三个房间、三名 NPC、五种任务物品，两种结尾，支持手动保存、备份继续和音效开关。
 
-## 启动
+## 直接试玩
 
-用 Godot 4.6.1 导入本目录 project.godot，按 **F5**。本机 PowerShell：
+解压 builds/OffDutyPermit-Windows-F05.zip，双击其中 F05/OffDutyPermit.exe，无需安装 Godot。
+EXE 和同名 PCK 必须保持同一目录；中文说明和许可证随包。
+便携模式双击 Start-Portable.cmd，存档保存在包目录 save；普通启动使用 Godot 用户数据目录。两种模式存档独立。
+
+- A/D 或左右方向键移动，靠近目标 E，I 背包。
+- 方向键 + Enter/Space 或鼠标操作；Esc 关闭面板，探索中 Esc 暂停。
+- 暂停菜单保存、继续或返回标题；没有自动存档。重启后从标题继续。
+- 标题和暂停菜单均有音效开关，设置在当前进程有效。
+- 办证：借钥匙或拿撬棍 → 开柜后取表 → 办事处换许可证 → 给守门人看。
+- 停业：街道告示牌取备用牌 → 向守门人挂牌，无需取表。
+- 放行后走到最右出口主动离开，看到对应结尾，可重玩或退出。
+
+存档版本 1，单槽 slot.json 与上一有效 slot.bak。对话/切换/结尾不能保存；新游戏保留旧槽直至手动保存覆盖。恢复回到保存房间的安全入口。损坏主槽而备份有效时明确显示“从备份继续”。
+
+## 工程与验证
+
+Godot 4.6.1 打开 project.godot 按 F5；本机：
 
 ```powershell
 & 'D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe' --path 'D:/Game/Godot Games/MatchstickRPG'
+& ./tools/verify.ps1 -GodotPath 'D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe' -BranchId F05
 ```
 
-其他电脑替换引擎路径。无需网络、账户或插件。当前交付工程，独立 Windows 包在 F05。
+671 自动断言、720 图形/混音断言、17 验收阶段通过；实际导出 EXE 两路线均通过原生键盘操作、保存退出和重启继续。详情 docs/test_reports/F05.md，证据 artifacts/F05/。
+使用官方匹配模板放 artifacts/templates，tools/export_windows.ps1 可重新导出；tools/download_templates.py 提供官方条目下载（需要 Python requests）。包原生验证 tools/verify_package.ps1 的四个 Phase 见报告，运行时不要同时操作测试窗口；测试存档隔离在 artifacts/F05/native-*。
 
-## 操作与流程
+受测代码 ecfdcf84580f55ce52e2f2f6e8016f6223144190，实际分支 feature/f05-playable-release。正式包从精确提交独立副本导出。
+ZIP SHA256：98F800133DE8BD7A1CFB6C5C3AA14590F85317C5221267F1E71FBAAC4206B4A3。
+包内 MANIFEST.json 记录 EXE/PCK 与许可证文件校验值。
 
-- 标题选新游戏或有效存档的继续；方向键和 Enter/Space 或鼠标操作。
-- A/D 或左右方向键移动，靠近按 E，I 看背包。Esc 关闭对话；探索中按 Esc 暂停。
-- 暂停菜单可继续、保存、返回标题。返回前提示未保存进度；标题和结尾都有退出按钮。
-- 办证：向老板借钥匙或从工具箱拿撬棍，开柜后单独取表，到办事处换许可证，向街道守门人出示。
-- 挂牌：直接从街道告示牌取停业牌，向守门人选择挂牌，无需先取表。
-- 放行后走到右侧出口，主动离开进入对应结尾，可重玩或退出。
-
-## 保存规则
-
-仅一个手动槽，无自动保存。探索中 Esc → 保存进度；对话、场景切换、结尾不可保存，界面会说明状态。
-退出并重新运行，在标题继续；恢复所有物品/任务状态和房间，人物回到保存房间的安全入口。
-新游戏保留旧存档，直到下次手动保存覆盖；结尾重玩也不自动覆盖旧槽。
-
-正式文件：Godot 用户数据目录下 save/slot.json，备份 save/slot.bak（引擎路径 user://save）。可在 Godot 菜单“项目 → 打开用户数据文件夹”定位。
-主档损坏而备份有效时明确显示“从备份继续”；无有效档时继续禁用并说明原因。不要手动编辑正在使用的存档。
-正常写入失败会提示并保留原有效档；不承诺断电下绝对原子性。
-
-## 验证和状态
-
-PowerShell 7，在根目录：
-
-```powershell
-pwsh -File ./tools/verify.ps1 -GodotPath 'D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe' -BranchId F04
-```
-
-651 自动检查、696 GPU 检查，17 个验收阶段全部通过，包括六组独立进程保存/恢复通关。图形菜单已观察；测试使用独立 artifacts 目录，不写正式存档槽。
-详细命令和证据：docs/test_reports/F04.md、artifacts/F04/。计数为断言数，图形集合包含自动回归。
-
-当前分支 feature/f04-save-and-resume，受测实现 6fc67ec3b80ef9968e0a010ae0ad184fe30e816d；原有 project.godot 编辑器规范化差异原样未提交，纯提交副本也通过。F01–F03 分支保留，无推送或合并 main。
-无已知 F04 必测缺项；人工试玩 NOT_RUN，字体仅验证本机回退；音效/可分发字体与 Windows 包属于 F05。F05 READY，完整卡 docs/NEXT_BRANCH.md，尚未启动；F06 未授权。
+无已知必测缺项。实际验证环境为 Windows x64 / OpenGL 3.3 / RTX 5070 Ti Laptop GPU；未代码签名，未覆盖所有系统/显卡。人工试玩 NOT_RUN，10–20 分钟设计目标未人工计时确认；不承诺断电下绝对原子存档。
+用户原 project.godot 规范化修改原样未提交，旧 F01–F04 分支保留，无远程推送或合并。
+默认范围结束，docs/NEXT_BRANCH.md 已记录；F06 战斗未授权。
