@@ -117,7 +117,7 @@ func update_target() -> void:
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
-	hud.visible = menu == null or menu.mode != "title"
+	hud.visible = not battle_active() and (menu == null or menu.mode != "title")
 	if battle_active():
 		hud.save_status.text = "战斗中 · 返回探索后可保存"
 	elif router.transitioning:

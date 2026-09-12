@@ -1,9 +1,9 @@
-param([ValidateSet('victory-write','victory-read','defeat-write','defeat-read')][string]$Phase='victory-write')
+param([ValidateSet('victory-write','victory-read','defeat-write','defeat-read')][string]$Phase='victory-write', [ValidateSet('F06','F07')][string]$BranchId='F07')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$bundle=Join-Path $root "artifacts/F06/native-$($Phase.Split('-')[0])"
+$bundle=Join-Path $root "artifacts/$BranchId/native-$($Phase.Split('-')[0])"
 New-Item -ItemType Directory -Force $bundle | Out-Null
-Copy-Item (Join-Path $root 'builds/F06/OffDutyPermit.exe'),(Join-Path $root 'builds/F06/OffDutyPermit.pck') $bundle -Force
+Copy-Item (Join-Path $root "builds/$BranchId/OffDutyPermit.exe"),(Join-Path $root "builds/$BranchId/OffDutyPermit.pck") $bundle -Force
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System;
@@ -48,7 +48,7 @@ function Shot([string]$name) {
  $bmp=[Drawing.Bitmap]::new($rect.Right-$rect.Left,$rect.Bottom-$rect.Top)
  $g=[Drawing.Graphics]::FromImage($bmp)
  $g.CopyFromScreen($rect.Left,$rect.Top,0,0,$bmp.Size)
- $bmp.Save((Join-Path $root "artifacts/F06/package-$Phase-$name.png"))
+ $bmp.Save((Join-Path $root "artifacts/$BranchId/package-$Phase-$name.png"))
  $g.Dispose();$bmp.Dispose()
 }
 try {
@@ -86,9 +86,9 @@ try {
  Key 40;Key 40;Enter
  if(-not $proc.WaitForExit(5000)){throw 'Native exit button did not quit'}
  $log=$outTask.GetAwaiter().GetResult()+$errTask.GetAwaiter().GetResult()
- $log | Set-Content (Join-Path $root "artifacts/F06/native-$Phase.log")
+ $log | Set-Content (Join-Path $root "artifacts/$BranchId/native-$Phase.log")
  if($proc.ExitCode -ne 0 -or $log -match '(?im)(ERROR:|SCRIPT ERROR|WARNING:.*leak)'){throw 'Exported runtime reported an error'}
- @{phase=$Phase;exit_code=$proc.ExitCode;native_keyboard=$true;exe=$info.FileName;exe_sha256=(Get-FileHash $info.FileName).Hash;pck_sha256=(Get-FileHash (Join-Path $bundle "OffDutyPermit.pck")).Hash;save=$save} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $root "artifacts/F06/native-$Phase.json")
+ @{phase=$Phase;exit_code=$proc.ExitCode;native_keyboard=$true;exe=$info.FileName;exe_sha256=(Get-FileHash $info.FileName).Hash;pck_sha256=(Get-FileHash (Join-Path $bundle "OffDutyPermit.pck")).Hash;save=$save} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $root "artifacts/$BranchId/native-$Phase.json")
  Write-Output "PASS native exported $Phase"
 } finally {
  if(-not $proc.HasExited){$proc.Kill($true);$proc.WaitForExit()}

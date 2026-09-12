@@ -17,7 +17,7 @@ func start() -> bool:
 	state = State.new()
 	active = true
 	busy = false
-	ui.log_label.text = "催办柜：你的下班申请正在被催办。\n玩家先行动，敌人每次反击 7 点；技能和凉茶各一次。"
+	ui.log_label.text = "催办柜发出挑战。你先行动；敌人反击 7 点，技能和凉茶各一次。"
 	ui.show()
 	ui.refresh(state,busy)
 	world.sync_input_lock()
@@ -36,10 +36,11 @@ func request_action(action: String) -> bool:
 	if event.is_empty():
 		return false
 	busy = true
+	event["action"] = action
 	present(event)
 	return true
 func present(event: Dictionary) -> void:
-	remaining = 0.45
+	remaining = 0.55
 	ui.show_event(event)
 	world.sound.play("pickup" if event.heal else "open")
 	ui.refresh(state,true)
@@ -54,7 +55,9 @@ func _process(delta: float) -> void:
 		busy = false
 		ui.refresh(state,false)
 	elif state.phase == "enemy":
-		present(state.enemy_act())
+		var event: Dictionary = state.enemy_act()
+		event["action"] = "enemy"
+		present(event)
 	else:
 		state.next_turn()
 		busy = false
