@@ -6,34 +6,33 @@ project_root: D:/Game/Godot Games/MatchstickRPG
 engine_version: 4.6.1.stable.official.14d19694e
 engine_path: D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe
 renderer: Compatibility / OpenGL 3.3 / NVIDIA GeForce RTX 5070 Ti Laptop GPU
-current_feature: F06
+current_feature: F07
 feature_status: VERIFIED
-actual_git_branch: feature/f06-minimal-turn-based-combat
-branch_base_commit: 95c2796888b906f180b9191ea2d9123caf417d4c
-last_verified_feature: F06
-tested_code_commit: 75ffab37b8ac1ddd16a2491619b4a289a505af91
-native_test_fix_commit: 51438d3
+actual_git_branch: feature/f07-combat-usability
+branch_base_commit: 2a902d16828647dee3bca298023a8013daae5f64
+last_verified_feature: F07
+tested_code_commit: 2299ae10608b34b213c36cdbf689080fbddec230
 visual_status: PASS_GODOT_AND_EXPORTED_WINDOW_OBSERVED
 export_status: PASS_EXPORTED_VICTORY_DEFEAT_SAVE_RESTART
 human_playtest_status: NOT_RUN
 release_status: RELEASE_READY
-next_feature: F07
+next_feature: F08
 next_status: CANDIDATE_NOT_STARTED
 ```
 
-完成能力：F01–F05 三场景、三 NPC、五件任务物品、两条非战斗主线、标题/暂停、单槽保存与备份继续、音效和便携 Windows 包。F06 加入办事处催办柜独立可选战斗：一玩家一敌人、HP、攻击/一次技能/一份凉茶、敌人固定反击、受击抖动与数字、音效、胜败返回与结果保存恢复。无等级、EXP、装备或其他扩展系统。
+现有能力：三个探索房间、三名 NPC、五件任务物品、钥匙/撬棍取表、办证/挂牌非战斗结尾、标题/暂停/手动保存与备份继续、音效开关；F06 可选催办柜战斗、胜败返回与结果保存。
+F07：全屏原创办事处战斗场景、上班族与催办柜线稿、脚下 HP 条、拳头/文书/茶杯图标栏、三行动动画与受击反馈、鼠标/键盘详情及不可用原因。战斗数值和 v1 存档规则未改，战斗仍非主线必经。
 
 本轮检查点全部完成：
-1. 读取规划、状态、决策及 F01–F05 报告并确认真实 Git 基线；创建用户指定 F06 分支。
-2. 战斗数据/状态/解析/控制器/UI 分离并接入 GameState。旧 v1 存档可读，结果幂等，探索和存档操作有战斗锁。
-3. 自动 803 PASS / 0 FAIL，21 个阶段 PASS；独立提交副本再验收通过。
-4. Godot 实际图形 873 PASS / 0 FAIL；三分辨率和伤害/胜败画面观察完成；真实音效混音非零。
-5. 导出 EXE 原生键盘胜利/失败/保存退出/重启继续四阶段 PASS，检查实际截图与相同 PCK 哈希。
-6. 交付 builds/F06 和 builds/OffDutyPermit-Windows-F06.zip；ZIP CRC 与文件哈希验证通过。F05 包保留。
-7. F07 候选卡已准备，未创建 F07 分支，未启动开发。
+1. 读取状态/规则/候选与 F06 报告，按用户参考图扩展 F07 表现范围，真实串行创建分支。
+2. 实现 BattleStage 与图标按钮；局部导入和场景测试通过。
+3. 修复悬停说明被焦点覆盖、说明截断和可见行绑定遗漏；新回归先失败再通过。
+4. 自动 843/0，21 阶段通过；实际 Godot 图形 922/0，三分辨率与可见说明截图观察通过。
+5. 精确提交副本再验收通过并导出；实际 Windows EXE 胜利/失败、保存退出、重启继续四阶段通过。用户中断后的原生流程重新执行，未推断未完成结果。
+6. builds/F07、builds/OffDutyPermit-Windows-F07.zip 和清单生成；ZIP 9 文件 CRC 通过；测试 EXE/PCK 与交付哈希一致，正式目录不带测试存档。F06 ZIP 哈希与原交付一致。
+7. 报告/决策/实施卡/README/F08 候选卡更新；没有启动 F08。
 
-证据：docs/test_reports/F06.md、artifacts/F06/evidence.json、artifacts/F06/summary.json；完整提交副本证据在 artifacts/F06-final-source/artifacts/F06。
-Git：实现 75ffab37b8ac1ddd16a2491619b4a289a505af91，原生测试修正 51438d3；后续交接只修改文档。F01–F05 历史分支未移动；无 push / merge main。
-用户原 project.godot 仍未提交，SHA256 F1DFDDC9007150DBA10BC99F9B79254F676F2F07F1D62027FAA5850F92151503，完全保留。
-
-真实限制：人工试玩和人类时长评估 NOT_RUN；只在本机 Windows/GPU 验证，未签名。未发现本轮必测项缺口；战斗中不支持存档是有意设计，结束返回后可保存。
+证据：docs/test_reports/F07.md、artifacts/F07/evidence.json、summary.json、graphical.log、native-*.json；提交副本证据 artifacts/F07-final-source/artifacts/F07。
+Git：初版 5d677ae，最终受测实现 2299ae10608b34b213c36cdbf689080fbddec230，之后仅交接文档；F01–F06 历史分支保留，无 push/merge main。
+用户 project.godot 修改仍未提交，SHA256 F1DFDDC9007150DBA10BC99F9B79254F676F2F07F1D62027FAA5850F92151503，完全保留。
+真实限制：人工试玩/人类时长评估 NOT_RUN，仅本机 Windows/GPU 验证，包未签名。未发现当前必测阻塞。
