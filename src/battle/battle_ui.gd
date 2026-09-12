@@ -124,6 +124,11 @@ func show_details(action: String) -> void:
 	if action != "return":
 		details.text += "
 " + availability(action)
+	var lines := details.text.split("
+")
+	for i in 3:
+		detail_rows[i].text = lines[i] if i < lines.size() else ""
+
 func refresh(battle: RefCounted,is_busy: bool) -> void:
 	state = battle
 	busy = is_busy
