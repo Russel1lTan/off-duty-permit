@@ -62,7 +62,7 @@ try {
   if($Phase.StartsWith('victory')) {
    Enter; Start-Sleep -Milliseconds 1000
    Key 40; Enter; Start-Sleep -Milliseconds 1000
-   Key 40; Enter; Start-Sleep -Milliseconds 1000
+   Key 40; Key 40; Enter; Start-Sleep -Milliseconds 1000
    Enter; Start-Sleep -Milliseconds 1000
    Enter; Start-Sleep -Milliseconds 1000
   } else {
