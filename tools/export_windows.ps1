@@ -1,8 +1,8 @@
-param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe')
+param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06')][string]$BranchId='F06')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$logs=Join-Path $root 'artifacts/F05'
-$output=Join-Path $root 'builds/F05'
+$logs=Join-Path $root "artifacts/$BranchId"
+$output=Join-Path $root "builds/$BranchId"
 New-Item -ItemType Directory -Force $logs,$output | Out-Null
 $info=[Diagnostics.ProcessStartInfo]::new()
 $info.FileName=$GodotPath

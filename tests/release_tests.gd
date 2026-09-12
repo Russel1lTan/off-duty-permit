@@ -41,7 +41,9 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 		for cue in ["interact","pickup","open"]:
 			effect.clear_buffer()
 			world.sound.play(cue)
-			await tree.create_timer(0.35).timeout
+			var deadline: int = Time.get_ticks_msec() + 350
+			while Time.get_ticks_msec() < deadline:
+				await tree.process_frame
 			var samples: PackedVector2Array = effect.get_buffer(effect.get_frames_available())
 			var peak := 0.0
 			for sample in samples:

@@ -42,3 +42,6 @@ func _draw() -> void:
 	for y in [334,382,430]:
 		line(Vector2(1112,y),Vector2(1181,y),2)
 		line(Vector2(1136,y-17),Vector2(1158,y-17),2)
+
+	words("催办柜",Vector2(1100,253),22)
+	words("已结束" if model != null and model.battle_results.has("office_deadline") else "可选挑战",Vector2(1100,278),18)

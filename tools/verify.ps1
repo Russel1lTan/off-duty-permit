@@ -1,6 +1,6 @@
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateSet('F01','F02','F03','F04','F05')][string]$BranchId = 'F05',
+    [ValidateSet('F01','F02','F03','F04','F05','F06')][string]$BranchId = 'F06',
     [int]$TimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
@@ -14,8 +14,8 @@ $stages = @(
     @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd','--',"--feature=$BranchId")},
     @{Name='smoke'; Args=@('--headless','--path',$projectRoot,'--quit-after','180')}
 )
-if ($BranchId -in @('F03','F04','F05')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
-if ($BranchId -in @('F04','F05')) {
+if ($BranchId -in @('F03','F04','F05','F06')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
+if ($BranchId -in @('F04','F05','F06')) {
     $testScope = "res://artifacts/F04/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('before','open','form','permit','sign','gate')) {
         foreach ($phase in @('write','read')) {
@@ -23,6 +23,14 @@ if ($BranchId -in @('F04','F05')) {
         }
     }
     $stages += @{Name='cross-title-exit';Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/save_process.gd','--','title_exit','before',"$testScope/empty")}
+}
+if ($BranchId -eq 'F06') {
+    $battleScope = "res://artifacts/F06/cross-$([Guid]::NewGuid().ToString('N'))"
+    foreach ($outcome in @('victory','defeat')) {
+        foreach ($phase in @('write','read')) {
+            $stages += @{Name="cross-battle-$outcome-$phase";Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/battle_process.gd','--',$phase,$outcome,"$battleScope/$outcome")}
+        }
+    }
 }
 $results = @()
 foreach ($stage in $stages) {

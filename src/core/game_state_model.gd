@@ -1,6 +1,7 @@
 class_name GameStateModel
 extends RefCounted
 signal changed
+var battle_results: Dictionary = {}
 var inventory: Dictionary = {}
 var applied_effect_ids: Dictionary = {}
 var cabinet_open: bool = false
@@ -14,6 +15,7 @@ var gate_method: String = ""
 var quest_completed: bool = false
 
 func reset() -> void:
+	battle_results.clear()
 	gate_resolved = false
 	gate_method = ""
 	quest_completed = false
@@ -26,6 +28,13 @@ func reset() -> void:
 	cabinet_loot_taken = false
 	cabinet_method = ""
 	changed.emit()
+
+func record_battle_result(encounter: String, outcome: String) -> bool:
+	if encounter != "office_deadline" or outcome not in ["victory","defeat"] or battle_results.has(encounter):
+		return false
+	battle_results[encounter] = outcome
+	changed.emit()
+	return true
 
 func has_item(item_id: String) -> bool:
 	return inventory.get(item_id, 0) == 1
@@ -106,7 +115,7 @@ const SAVE_SPAWNS = {"tavern":["default","from_street"], "street":["default","fr
 const SAVE_SOURCES = {"barkeep_key":"cabinet_key","toolbox_crowbar":"crowbar","cabinet_form":"blank_form","clerk_permit":"stamped_permit","noticeboard_sign":"closed_sign"}
 
 func to_save_dict() -> Dictionary:
-	var result := {"version":1, "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
+	var result := {"version":1, "battle_results":battle_results.duplicate(), "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
 		"scene_id":scene_id, "spawn_id":spawn_id, "cabinet_method":cabinet_method, "gate_method":gate_method}
 	for field in SAVE_FIELDS:
 		result[field] = get(field)
@@ -117,6 +126,12 @@ static func validate_save(data: Variant) -> String:
 		return "存档内容不是对象。"
 	if typeof(data.get("version")) not in [TYPE_INT,TYPE_FLOAT] or data.get("version") != 1:
 		return "不支持的存档版本。"
+	var battles: Variant = data.get("battle_results",{})
+	if not battles is Dictionary:
+		return "战斗记录类型错误。"
+	for encounter in battles:
+		if encounter != "office_deadline" or battles[encounter] not in ["victory","defeat"]:
+			return "战斗记录无效。"
 	for field in SAVE_FIELDS:
 		if not data.get(field) is bool:
 			return "存档状态类型错误：" + field
@@ -160,6 +175,7 @@ static func validate_save(data: Variant) -> String:
 func load_from_dict(data: Variant) -> bool:
 	if not validate_save(data).is_empty():
 		return false
+	battle_results = data.get("battle_results",{}).duplicate()
 	inventory = {}
 	for item in data.inventory:
 		inventory[item] = 1

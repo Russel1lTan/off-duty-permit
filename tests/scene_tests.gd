@@ -24,7 +24,7 @@ func tap(code: int) -> void:
 	await key(code, false)
 
 func choose(action: String, mouse: bool = false) -> void:
-	var panel: PanelContainer = world.ending if world.ending.visible else world.modal
+	var panel: PanelContainer = world.battle_panel if world.battle_active() else (world.ending if world.ending.visible else world.modal)
 	var found: Button = null
 	for button in panel.options_box.get_children():
 		if button.get_meta("action") == action:
@@ -72,6 +72,8 @@ func shot(name: String) -> void:
 		feature = "F04"
 	if "--feature=F05" in OS.get_cmdline_user_args():
 		feature = "F05"
+	if "--feature=F06" in OS.get_cmdline_user_args():
+		feature = "F06"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")

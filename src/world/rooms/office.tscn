@@ -26,3 +26,9 @@ display_name = "办事员 · 阿章"
 position = Vector2(270, 514)
 [node name="from_street" type="Marker2D" parent="Entrances"]
 position = Vector2(270, 514)
+
+[node name="deadline_cabinet" type="Node2D" parent="."]
+position = Vector2(1145,514)
+script = ExtResource("2")
+interaction_id = "deadline_cabinet"
+display_name = "催办柜 · 可选遭遇"

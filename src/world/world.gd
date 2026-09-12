@@ -4,6 +4,10 @@ const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
+const BattleController = preload("res://src/battle/battle_controller.gd")
+const BattleUI = preload("res://src/battle/battle_ui.gd")
+var battle: Node
+var battle_panel: PanelContainer
 var sound: Node
 const SessionMenu = preload("res://src/ui/session_menu.gd")
 @export var start_with_title: bool = true
@@ -58,6 +62,11 @@ func _ready() -> void:
 	ending = Ending.new()
 	ui.add_child(ending)
 	ending.action_selected.connect(on_action)
+	battle_panel = BattleUI.new()
+	ui.add_child(battle_panel)
+	battle = BattleController.new()
+	add_child(battle)
+	battle.configure(self,battle_panel)
 	quest = Quest.new(self)
 	menu = SessionMenu.new(self, save_directory)
 	router.transition_finished.connect(menu.transition_done)
@@ -100,13 +109,18 @@ func refresh() -> void:
 func _physics_process(_delta: float) -> void:
 	update_target()
 
+func battle_active() -> bool:
+	return battle != null and battle.active
+
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
 	hud.visible = menu == null or menu.mode != "title"
-	if router.transitioning:
+	if battle_active():
+		hud.save_status.text = "战斗中 · 返回探索后可保存"
+	elif router.transitioning:
 		hud.save_status.text = "正在切换场景 · 暂时不能保存"
 	elif model.quest_completed:
 		hud.save_status.text = "已到结尾 · 不能保存，可重新开始"
@@ -114,12 +128,12 @@ func sync_input_lock() -> void:
 		hud.save_status.text = "对话或面板打开中 · 暂时不能保存"
 	else:
 		hud.save_status.text = "Esc 暂停 · 可手动保存进度"
-	player.lock_input(modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	player.lock_input(battle_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	var was_visible: bool = ending.visible
 	ending.visible = model.quest_completed and not modal.visible
 	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
 		ending.options_box.get_child(0).grab_focus()
-	shade.visible = modal.visible or ending.visible
+	shade.visible = battle_active() or modal.visible or ending.visible
 	update_target()
 
 func show_panel(title: String, text: String, options: Array, kind: String = "dialogue") -> void:
@@ -127,6 +141,9 @@ func show_panel(title: String, text: String, options: Array, kind: String = "dia
 	sync_input_lock()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if battle_active():
+		get_viewport().set_input_as_handled()
+		return
 	if menu.mode != "" and not router.transitioning:
 		if event.is_action_pressed("ui_cancel"):
 			menu.cancel()
@@ -167,10 +184,17 @@ func show_dialogue(id: String, npc: String = "") -> void:
 	show_panel(node.speaker, node.text, options)
 
 func interact(id: String) -> void:
+	if battle_active():
+		return
 	sound.play("interact")
 	if quest.interact(id):
 		return
 	match id:
+		"deadline_cabinet":
+			if model.battle_results.has("office_deadline"):
+				show_panel("催办柜 · 已结束", "这个遭遇已经结束。你可以继续办理下班手续。", [option("返回探索","close")])
+			else:
+				show_panel("催办柜 · 可选挑战", "自动催办装置正在催你加班。挑战完全自愿，离开也能照常通关。\n攻击、据理力争和凉茶可用于战斗；胜败都不损失主线物品。", [option("挑战催办柜","start_battle"),option("直接离开","close")])
 		"barkeep": show_dialogue("start", "barkeep")
 		"toolbox":
 			if model.has_item("crowbar"):
@@ -211,6 +235,8 @@ func show_inventory() -> void:
 	show_panel("随身物品", text, [option("返回探索", "close"), option("从酒馆重新开始…", "confirm_reset")], "inventory")
 
 func on_action(action: String, next_id: String) -> void:
+	if battle_active():
+		return
 	if menu.handle(action):
 		return
 	if router.transitioning or (model.quest_completed and action not in ["restart_ending", "quit_game", "close"]):
@@ -218,6 +244,9 @@ func on_action(action: String, next_id: String) -> void:
 	if quest.perform(action):
 		return
 	match action:
+		"start_battle":
+			modal.close_panel()
+			battle.start()
 		"restart_ending": router.request_restart()
 		"quit_game": get_tree().quit()
 		"close": modal.close_panel()
