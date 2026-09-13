@@ -789,3 +789,7 @@ Git：实际分支、是否提交、是否有用户原有改动；不虚构哈�
   https://learn.chatgpt.com/docs/agent-approvals-security
 
 资料核对日期：2026-09-11。上面的 stable 链接可能随官网更新指向新版本；实现时优先选择与已锁定引擎版本一致的文档，不自动升级项目来追随文档。
+
+
+## 已授权扩展入口（2026-09-13）
+F08–F13 按 CODEX_RPG_EXPANSION_F08_F13.md 和 docs/rpg_expansion 详细规格执行；在对应分支内覆盖原 EXP/装备/技能/Buff 的排除，一次仍只交付一个分支，保护既有主线及用户修改。旧 F08 视觉候选已归档 SUPERSEDED。
