@@ -117,7 +117,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 		await travel(750,"go_office","office","from_street")
 		await walk_to(1145)
 		await tap(KEY_E)
-		report.call(world.modal.heading.text.contains("已结束") and world.modal.options_box.get_child_count() == 1 and not world.battle.start(), "F06 room reentry cannot repeat completed encounter")
+		report.call(world.modal.heading.text.contains("已结束") and world.modal.options_box.get_child_count() == 2 and not world.battle.start(), "F10 room reentry offers only no-reward practice, not repeat reward encounter")
 		await choose("close")
 		report.call(world.router.request_restore(loaded.data), "F06 restore saved result into scene")
 		await frames(5)

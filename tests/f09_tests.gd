@@ -58,6 +58,8 @@ func unit_cases() -> void:
 		report.call(loaded.load_from_dict(raw),"F09-M01 actual F08 fixture " + path)
 		for id in raw.inventory:
 			raw.inventory[id] = int(raw.inventory[id])
+		if raw.gate_resolved:
+			raw.rpg.reward_ledger[loaded.GATE_SOURCE] = {"status":"legacy_settled","items":{},"xp":0}
 		for receipt in raw.rpg.reward_ledger.values():
 			receipt.xp = int(receipt.xp)
 			for id in receipt.items:
@@ -71,7 +73,7 @@ func unit_cases() -> void:
 			"wrong": bad.rpg.equipment.weapon = "work_apron"
 			"unknown": bad.rpg.equipment.weapon = "fake"
 			"fraction": bad.rpg.player.base_attributes.body = 2.5
-			"future": bad.version = 4
+			"future": bad.version = 5
 			"slot": bad.rpg.equipment["hat"] = ""
 		report.call(not m.load_from_dict(bad) and m.to_save_dict() == before,"F09-M03 atomic invalid " + mode)
 	m.try_equip("padded_coat","outfit","restcoat")

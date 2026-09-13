@@ -50,6 +50,15 @@ func choose_item(id: String, mouse: bool = false) -> void:
 	report.call(false,"item picker contains " + id)
 
 func choose(action: String, mouse: bool = false) -> void:
+	if action == "skill" and world.battle_active():
+		await activate(world.battle_panel.options_box.get_node("skill"),mouse)
+		for button in world.skills_panel.list.get_children():
+			if button.get_meta("skill_id","") == "reasoned_appeal":
+				await activate(button,mouse)
+				await activate(world.skills_panel.action_button,mouse)
+				return
+		report.call(false,"default learned skill available")
+		return
 	if world.inventory_active():
 		if action in ["close","confirm_reset"]:
 			await activate(world.item_picker.close_button if action == "close" else world.item_picker.reset_button,mouse)
@@ -110,6 +119,8 @@ func shot(name: String) -> void:
 		feature = "F08"
 	if "--feature=F09" in OS.get_cmdline_user_args():
 		feature = "F09"
+	if "--feature=F10" in OS.get_cmdline_user_args():
+		feature = "F10"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")
