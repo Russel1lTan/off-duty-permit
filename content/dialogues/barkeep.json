@@ -25,6 +25,10 @@
       {
         "text": "歇一会儿（免费恢复 HP）",
         "action": "rest"
+      },
+      {
+        "text": "领旧工作装备",
+        "action": "work_kit"
       }
     ]
   },

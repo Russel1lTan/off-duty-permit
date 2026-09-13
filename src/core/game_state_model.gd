@@ -1,6 +1,13 @@
 class_name GameStateModel
 extends RefCounted
 signal changed
+const Stats = preload("res://src/rpg/stat_calculator.gd")
+const SLOTS = ["weapon","outfit","trinket"]
+const KIT_SOURCE = "source:work_kit:v1"
+const COAT_SOURCE = "source:padded_coat:v1"
+var base_attributes := {"body":2,"wits":2,"will":2}
+var equipment := {"weapon":"","outfit":"","trinket":""}
+var equipment_locked: bool = false
 const Registry = preload("res://src/rpg/content_registry.gd")
 const Rewards = preload("res://src/rpg/reward_service.gd")
 const Fighter = preload("res://src/battle/combatant.gd")
@@ -31,6 +38,10 @@ var gate_method: String = ""
 var quest_completed: bool = false
 
 func reset() -> void:
+	base_attributes = {"body":2,"wits":2,"will":2}
+	equipment = {"weapon":"","outfit":"","trinket":""}
+	equipment_locked = false
+	refresh_stats()
 	player.hp = player.max_hp
 	xp_total = 0
 	var rng := RandomNumberGenerator.new()
@@ -54,6 +65,86 @@ func reset() -> void:
 	cabinet_loot_taken = false
 	cabinet_method = ""
 	changed.emit()
+
+static func equipment_modifiers(slots: Dictionary, definitions: Dictionary) -> Array:
+	var result: Array = []
+	for slot in SLOTS:
+		var id: String = slots.get(slot,"")
+		if id.is_empty():
+			continue
+		for modifier in definitions[id].equipment.modifiers:
+			var source: Dictionary = modifier.duplicate(true)
+			source.source_id = "equipment:" + id
+			result.append(source)
+	return result
+
+func get_effective_stats() -> Dictionary:
+	return Stats.calculate(base_attributes,{},[],equipment_modifiers(equipment,registry.items),[])
+
+func refresh_stats() -> void:
+	var stats: Dictionary = get_effective_stats().derived
+	for id in stats:
+		player.set(id,stats[id])
+	player.hp = clampi(player.hp,0,player.max_hp)
+
+func preview_equip(id: String, slot: String) -> Dictionary:
+	if slot not in SLOTS:
+		return command_result("SLOT_MISMATCH","未知装备槽位。")
+	if not id.is_empty():
+		var definition: Dictionary = registry.item(id)
+		if definition.is_empty() or definition.category != "equipment":
+			return command_result("INVALID_DATA","只有装备可以穿戴。")
+		if definition.equipment.slot != slot:
+			return command_result("SLOT_MISMATCH","这件装备不适合此槽位。")
+		if not Registry.integer(inventory.get(id),1,Registry.MAX_COUNT):
+			return command_result("NOT_OWNED","你尚未拥有这件装备。")
+	var before := get_effective_stats()
+	var proposed := equipment.duplicate()
+	proposed[slot] = id
+	var after: Dictionary = Stats.calculate(base_attributes,{},[],equipment_modifiers(proposed,registry.items),[])
+	var diff: Dictionary = {}
+	for field in Stats.STATS:
+		var group := "effective" if field in Stats.ATTRIBUTES else "derived"
+		diff[field] = after[group][field] - before[group][field]
+	var result := command_result("OK","确认后更新装备；持有数量不变，HP 不恢复。",true)
+	result.merge({"before":before,"after":after,"diff":diff})
+	if _battle != null or equipment_locked or quest_completed:
+		result.ok = false
+		result.code = "WRONG_PHASE"
+		result.message = "当前仅可查看；战斗、对话、转换或结算中不能换装。"
+	elif equipment[slot] == id:
+		result.ok = false
+		result.code = "NO_EFFECT"
+		result.message = "已经穿戴。" if not id.is_empty() else "此槽位已经空着。"
+	return result
+
+func try_equip(id: String, slot: String, command_id: String) -> Dictionary:
+	if command_id.is_empty() or _commands.has(command_id):
+		return command_result("ALREADY_APPLIED","此命令已经处理。")
+	var result := preview_equip(id,slot)
+	if not result.ok:
+		return result
+	equipment[slot] = id
+	refresh_stats()
+	_commands[command_id] = true
+	if _commands.size() > 128:
+		_commands.erase(_commands.keys()[0])
+	result.changed = true
+	result.events = [{"type":"equipment_changed","slot":slot,"item_id":id}]
+	result.message = "装备已更新。HP 不会因换装恢复。"
+	changed.emit()
+	return result
+
+func try_unequip(slot: String, command_id: String) -> Dictionary:
+	return try_equip("",slot,command_id)
+
+func grant_equipment(source: String) -> Dictionary:
+	if source not in [KIT_SOURCE,COAT_SOURCE]:
+		return command_result("INVALID_DATA","未知装备来源。")
+	if reward_ledger.has(source):
+		return command_result("ALREADY_APPLIED","这份装备已经领走了。")
+	var receipt: Dictionary = rewards.calculate(registry.rewards[source],registry.items,run_seed,source)
+	return apply_reward_once(source,receipt.receipt) if receipt.ok else command_result("INVALID_DATA",receipt.error)
 
 func get_item_count(id: String) -> int:
 	return int(inventory.get(id,0))
@@ -131,7 +222,7 @@ func rest() -> Dictionary:
 		return command_result("NO_EFFECT","你已经精神饱满。")
 	player.hp = player.max_hp
 	changed.emit()
-	var result := command_result("OK","歇了一会儿，HP 已恢复至 24。",true)
+	var result := command_result("OK","歇了一会儿，HP 已恢复至 %d。" % player.max_hp,true)
 	result.changed = true
 	return result
 
@@ -291,7 +382,7 @@ const SAVE_SPAWNS = {"tavern":["default","from_street"], "street":["default","fr
 const SAVE_SOURCES = {"barkeep_key":"cabinet_key","toolbox_crowbar":"crowbar","cabinet_form":"blank_form","clerk_permit":"stamped_permit","noticeboard_sign":"closed_sign"}
 
 func to_save_dict() -> Dictionary:
-	var result := {"version":2, "rpg_schema_version":1, "rpg":{"run_seed":run_seed,"player":{"hp":player.hp,"xp_total":xp_total},"reward_ledger":reward_ledger.duplicate(true)}, "battle_results":battle_results.duplicate(), "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
+	var result := {"version":3, "rpg_schema_version":2, "rpg":{"run_seed":run_seed,"player":{"hp":player.hp,"xp_total":xp_total,"base_attributes":base_attributes.duplicate()}, "equipment":equipment.duplicate(),"reward_ledger":reward_ledger.duplicate(true)}, "battle_results":battle_results.duplicate(), "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
 		"scene_id":scene_id, "spawn_id":spawn_id, "cabinet_method":cabinet_method, "gate_method":gate_method}
 	for field in SAVE_FIELDS:
 		result[field] = get(field)
@@ -300,7 +391,7 @@ func to_save_dict() -> Dictionary:
 static func validate_world(data: Variant, legacy: bool) -> String:
 	if not data is Dictionary:
 		return "存档内容不是对象。"
-	if not Registry.integer(data.get("version"),1,2):
+	if not Registry.integer(data.get("version"),1,3):
 		return "不支持的存档版本。"
 	var battles: Variant = data.get("battle_results",{})
 	if not battles is Dictionary:
@@ -356,6 +447,10 @@ func load_from_dict(raw: Variant) -> bool:
 	var data: Dictionary = normalized.data
 	run_seed = int(data.rpg.run_seed)
 	player.hp = int(data.rpg.player.hp)
+	base_attributes = data.rpg.player.base_attributes.duplicate()
+	equipment = data.rpg.equipment.duplicate()
+	equipment_locked = false
+	refresh_stats()
 	xp_total = int(data.rpg.player.xp_total)
 	reward_ledger = data.rpg.reward_ledger.duplicate(true)
 	_commands.clear()
@@ -381,13 +476,14 @@ static func validate_save(raw: Variant) -> String:
 
 static func normalize_save(raw: Variant) -> Dictionary:
 	var failure := {"ok":false,"error":"存档 RPG 数据、版本或账本无效。"}
-	if not raw is Dictionary or not Registry.integer(raw.get("version"),1,2):
+	if not raw is Dictionary or not Registry.integer(raw.get("version"),1,3):
 		return failure
 	var data: Dictionary = raw.duplicate(true)
 	var legacy: bool = data.version == 1
+	var old: bool = data.version < 3
 	if legacy and (data.has("rpg") or data.has("rpg_schema_version")):
 		return failure
-	if not legacy and (not Registry.integer(data.get("rpg_schema_version"),1,1) or not data.get("rpg") is Dictionary):
+	if not legacy and (not Registry.integer(data.get("rpg_schema_version"),int(data.version)-1,int(data.version)-1) or not data.get("rpg") is Dictionary):
 		return failure
 	var definitions: Dictionary = Registry.new().items
 	if not legacy and data.get("inventory") is Dictionary:
@@ -405,20 +501,45 @@ static func normalize_save(raw: Variant) -> Dictionary:
 		data["rpg_schema_version"] = 1
 		data.version = 2
 	var rpg: Dictionary = data.rpg
+	if old:
+		if rpg.has("equipment") or not rpg.get("player") is Dictionary or rpg.player.has("base_attributes"):
+			return failure
+		for id in data.inventory:
+			if definitions[id].category == "equipment":
+				return failure
+		if not Registry.integer(rpg.player.get("hp"),1,24):
+			return failure
+		rpg.player.base_attributes = {"body":2,"wits":2,"will":2}
+		rpg.equipment = {"weapon":"","outfit":"","trinket":""}
+		data.version = 3
+		data.rpg_schema_version = 2
 	if not Registry.integer(rpg.get("run_seed"),0,4294967295) or not rpg.get("player") is Dictionary or not rpg.get("reward_ledger") is Dictionary:
 		return failure
-	if not Registry.integer(rpg.player.get("hp"),1,24) or not Registry.integer(rpg.player.get("xp_total"),0,Registry.MAX_XP):
+	if not rpg.player.get("base_attributes") is Dictionary or rpg.player.base_attributes.size() != 3 or not rpg.get("equipment") is Dictionary or rpg.equipment.size() != 3:
+		return failure
+	for id in Stats.ATTRIBUTES:
+		if not Registry.integer(rpg.player.base_attributes.get(id),0,99):
+			return failure
+		rpg.player.base_attributes[id] = int(rpg.player.base_attributes[id])
+	for slot in SLOTS:
+		if not rpg.equipment.get(slot) is String:
+			return failure
+		var item_id: String = rpg.equipment[slot]
+		if not item_id.is_empty() and (not definitions.has(item_id) or definitions[item_id].category != "equipment" or definitions[item_id].equipment.slot != slot or data.inventory.get(item_id,0) < 1):
+			return failure
+	var maximum: int = Stats.calculate(rpg.player.base_attributes,{},[],equipment_modifiers(rpg.equipment,definitions),[]).derived.max_hp
+	if not Registry.integer(rpg.player.get("hp"),1,maximum) or not Registry.integer(rpg.player.get("xp_total"),0,Registry.MAX_XP):
 		return failure
 	var ledger_xp: int = 0
 	for source in rpg.reward_ledger:
-		if source not in [SUPPLIES_SOURCE,ENCOUNTER_SOURCE]:
+		if source not in ([SUPPLIES_SOURCE,ENCOUNTER_SOURCE] if old else [SUPPLIES_SOURCE,ENCOUNTER_SOURCE,KIT_SOURCE,COAT_SOURCE]):
 			return failure
 		var receipt: Variant = rpg.reward_ledger[source]
 		if not receipt is Dictionary or receipt.get("status") not in ["granted","legacy_settled","defeat"] or not receipt.get("items") is Dictionary or not Registry.integer(receipt.get("xp"),0,Registry.MAX_XP):
 			return failure
 		if receipt.status != "granted" and (not receipt.items.is_empty() or receipt.xp != 0):
 			return failure
-		if source == SUPPLIES_SOURCE and (receipt.status != "granted" or receipt.xp != 0):
+		if source != ENCOUNTER_SOURCE and (receipt.status != "granted" or receipt.xp != 0):
 			return failure
 		for id in receipt.items:
 			if not definitions.has(id) or not Registry.integer(receipt.items[id],1,1 if definitions[id].unique else Registry.MAX_COUNT):

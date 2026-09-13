@@ -2,6 +2,9 @@ extends RefCounted
 var id: String
 var display_name: String
 var max_hp: int
+var attack_power: int = 6
+var skill_power: int = 8
+var defense: int = 0
 var hp: int
 func _init(data: Dictionary) -> void:
 	id = data.id

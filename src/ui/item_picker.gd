@@ -1,12 +1,18 @@
 extends PanelContainer
 signal use_requested(id: String)
 signal dismissed
+signal character_requested(id: String)
+var character_button: Button
 signal reset_requested
 const ICONS = {
 	"document":preload("res://assets/items/document.svg"),
 	"cup":preload("res://assets/items/cup.svg"),
 	"tonic":preload("res://assets/items/tonic.svg"),
 	"sandwich":preload("res://assets/items/sandwich.svg"),
+	"stamp":preload("res://assets/items/stamp.svg"),
+	"apron":preload("res://assets/items/apron.svg"),
+	"glasses":preload("res://assets/items/glasses.svg"),
+	"coat":preload("res://assets/items/coat.svg"),
 	"staples":preload("res://assets/items/staples.svg")
 }
 var model: RefCounted
@@ -33,12 +39,16 @@ func _ready() -> void:
 	root.add_child(heading)
 	tabs = HBoxContainer.new()
 	root.add_child(tabs)
-	for pair in [["all","全部"],["food","食品"],["consumable","药水"],["quest","任务"],["material","材料"]]:
+	for pair in [["all","全部"],["food","食品"],["consumable","药水"],["quest","任务"],["material","材料"],["equipment","装备"]]:
 		var button := Button.new()
 		button.text = pair[1]
 		button.set_meta("category",pair[0])
 		button.pressed.connect(filter_by.bind(pair[0]))
 		tabs.add_child(button)
+	character_button = Button.new()
+	character_button.text = "人物 / C"
+	character_button.pressed.connect(func(): character_requested.emit(""))
+	tabs.add_child(character_button)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",20)
@@ -69,7 +79,7 @@ func _ready() -> void:
 	use_button = Button.new()
 	use_button.text = "确认使用 1 件 / →"
 	use_button.custom_minimum_size.x = 210
-	use_button.pressed.connect(func(): use_requested.emit(selected_id))
+	use_button.pressed.connect(request_selected)
 	buttons.add_child(use_button)
 	reset_button = Button.new()
 	reset_button.text = "从酒馆重新开始…"
@@ -89,6 +99,7 @@ func open(owner_model: RefCounted, use_context: String) -> void:
 	category = "all"
 	position = Vector2(24,500) if context == "battle" else Vector2(110,110)
 	size = Vector2(1232,210) if context == "battle" else Vector2(1060,520)
+	character_button.visible = context == "exploration"
 	reset_button.visible = context == "exploration"
 	close_button.text = "取消 / Esc" if context == "battle" else "返回探索 / Esc"
 	show()
@@ -118,7 +129,7 @@ func rebuild() -> void:
 	for id in ids:
 		var definition: Dictionary = model.registry.item(id)
 		var button := Button.new()
-		button.text = "%s ×%d" % [definition.name,model.get_item_count(id)]
+		button.text = "%s%s ×%d" % ["✓ " if id in model.equipment.values() else "",definition.name,model.get_item_count(id)]
 		button.icon = ICONS[definition.icon_id]
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width",32)
@@ -164,6 +175,12 @@ func select_item(id: String) -> void:
 			use_button.focus_neighbor_left = use_button.get_path_to(button)
 	use_button.visible = not definition.usable_contexts.is_empty()
 	use_button.disabled = not preview.ok
+	use_button.text = "确认使用 1 件 / →"
+	if definition.category == "equipment":
+		use_button.visible = context == "exploration"
+		use_button.disabled = false
+		use_button.text = "比较 / 穿戴 →"
+		status_label.text = "前往人物页比较装备。"
 	use_button.tooltip_text = preview.message
 
 func show_result(result: Dictionary) -> void:
@@ -182,3 +199,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") or (context == "exploration" and event.is_action_pressed("inventory")):
 		close()
 		get_viewport().set_input_as_handled()
+
+func request_selected() -> void:
+	if model.registry.item(selected_id).get("category") == "equipment":
+		character_requested.emit(selected_id)
+	else:
+		use_requested.emit(selected_id)

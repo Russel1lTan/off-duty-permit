@@ -138,5 +138,93 @@
     "consume_on_success": false,
     "unique": false,
     "effects": []
+  },
+  "rubber_stamp": {
+    "id": "rubber_stamp",
+    "name": "橡皮公章",
+    "description": "盖章有力，普通攻击 +2。",
+    "use": "在人物页比较并穿戴。",
+    "category": "equipment",
+    "icon_id": "stamp",
+    "target": "self",
+    "unique": true,
+    "consume_on_success": false,
+    "effects": [],
+    "usable_contexts": [],
+    "equipment": {
+      "slot": "weapon",
+      "modifiers": [
+        {
+          "stat_id": "attack_power",
+          "add": 2
+        }
+      ]
+    }
+  },
+  "work_apron": {
+    "id": "work_apron",
+    "name": "工作围裙",
+    "description": "抵挡一点催办压力，防御 +1。",
+    "use": "在人物页比较并穿戴。",
+    "category": "equipment",
+    "icon_id": "apron",
+    "target": "self",
+    "unique": true,
+    "consume_on_success": false,
+    "effects": [],
+    "usable_contexts": [],
+    "equipment": {
+      "slot": "outfit",
+      "modifiers": [
+        {
+          "stat_id": "defense",
+          "add": 1
+        }
+      ]
+    }
+  },
+  "reading_glasses": {
+    "id": "reading_glasses",
+    "name": "老花镜",
+    "description": "机敏 +1。机敏每满 2 点影响防御；2→3 时防御不变。",
+    "use": "在人物页比较并穿戴。",
+    "category": "equipment",
+    "icon_id": "glasses",
+    "target": "self",
+    "unique": true,
+    "consume_on_success": false,
+    "effects": [],
+    "usable_contexts": [],
+    "equipment": {
+      "slot": "trinket",
+      "modifiers": [
+        {
+          "stat_id": "wits",
+          "add": 1
+        }
+      ]
+    }
+  },
+  "padded_coat": {
+    "id": "padded_coat",
+    "name": "加厚外套",
+    "description": "最大 HP +4；穿上不恢复 HP。",
+    "use": "在人物页比较并穿戴。",
+    "category": "equipment",
+    "icon_id": "coat",
+    "target": "self",
+    "unique": true,
+    "consume_on_success": false,
+    "effects": [],
+    "usable_contexts": [],
+    "equipment": {
+      "slot": "outfit",
+      "modifiers": [
+        {
+          "stat_id": "max_hp",
+          "add": 4
+        }
+      ]
+    }
   }
 }

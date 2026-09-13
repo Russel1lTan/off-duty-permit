@@ -52,7 +52,7 @@ func _ready() -> void:
 	hp_label = label_at(surface,"",Vector2(0,0),18)
 	hp_label.hide()
 	label_at(surface,"行动",Vector2(45,533),19)
-	hint = label_at(surface,"方向键选择 · Enter 确认 / 鼠标点击",Vector2(115,536),16)
+	hint = label_at(surface,"方向键选择 · Enter 确认 · C 人物",Vector2(115,536),16)
 	options_box = Control.new()
 	options_box.position = Vector2(43,566)
 	options_box.size = Vector2(524,130)
@@ -114,9 +114,9 @@ func show_details(action: String) -> void:
 		return
 	var descriptions := {
 		"attack":"敲柜门 / 普通攻击
-目标：催办柜 · 伤害 6 · 不限次数",
+目标：催办柜 · 伤害 %d · 不限次数" % maxi(1,state.player.attack_power-state.enemy.defense),
 		"skill":"据理力争 / 特殊技能
-目标：催办柜 · 伤害 12 · 每场一次",
+目标：催办柜 · 伤害 %d · 每场一次" % maxi(1,state.player.skill_power-state.enemy.defense),
 		"item":"道具 / 共用背包
 目标：自己 · 确认使用才消耗数量和回合",
 		"return":"遭遇已结束
@@ -160,7 +160,7 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 		log_label.text = "催办柜停止催办。你保住了下班的权利。" if battle.outcome == "victory" else "你退后一步，决定把精力留给下班。"
 		hint.text = "Enter 返回 / 鼠标点击"
 	else:
-		hint.text = "结算中，请等待" if busy else "方向键选择 · Enter 确认 / 鼠标点击"
+		hint.text = "结算中，请等待" if busy else "方向键选择 · Enter 确认 · C 人物"
 	if not busy:
 		for button in options_box.get_children():
 			if button.visible and not button.disabled:

@@ -24,7 +24,7 @@ func _ready() -> void:
 	prompt.add_theme_stylebox_override("normal", hint_background)
 	prompt.size.x = 1280
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	make_label("A D / ← → 走动     E 互动     I 背包     Esc 暂停", Vector2(48, 665), 18)
+	make_label("A D / ← → 走动     E 互动     I 背包     C 人物     Esc 暂停", Vector2(48, 665), 18)
 	make_label("选项：↑ ↓ + Enter / 鼠标    Esc 关闭", Vector2(770, 665), 16)
 func refresh(model: GameStateModel) -> void:
 	room_label.text = {"tavern": "第一幕 / 最后一杯酒馆", "street": "第二幕 / 下班大道", "office": "第二幕 / 下班许可办事处"}[model.scene_id]
@@ -48,4 +48,4 @@ func refresh(model: GameStateModel) -> void:
 		objective.text = "目标 / 用工具打开右侧柜子"
 	else:
 		objective.text = "目标 / 找老板借钥匙，或搜索工具箱"
-	bag.text = "HP %d / 24 · 物品 %d 种 · 经验 %d · I 背包" % [model.player.hp,model.inventory.size(),model.xp_total]
+	bag.text = "HP %d / %d · 物品 %d 种 · 经验 %d · I 背包" % [model.player.hp,model.player.max_hp,model.inventory.size(),model.xp_total]

@@ -23,19 +23,28 @@ static func validate_tables(definitions: Variant,tables: Variant) -> String:
 		for field in ["id","name","description","use","category","icon_id","target"]:
 			if not d.get(field) is String or d[field].is_empty():
 				return "物品字段缺失：" + field
-		if d.id != id or d.category not in ["food","consumable","quest","material"] or d.icon_id not in ["document","cup","tonic","sandwich","staples"] or d.target != "self":
+		if d.id != id or d.category not in ["food","consumable","quest","material","equipment"] or d.icon_id not in ["document","cup","tonic","sandwich","staples","stamp","apron","glasses","coat"] or d.target != "self":
 			return "物品标识或类型无效。"
 		if not d.get("unique") is bool or not d.get("consume_on_success") is bool or not d.get("effects") is Array or not d.get("usable_contexts") is Array:
 			return "物品效果或上下文结构无效。"
 		for context in d.usable_contexts:
 			if context not in ["exploration","battle"]:
 				return "未知使用上下文。"
-		if d.category in ["quest","material"] and (not d.effects.is_empty() or not d.usable_contexts.is_empty() or d.consume_on_success):
+		if d.category in ["quest","material","equipment"] and (not d.effects.is_empty() or not d.usable_contexts.is_empty() or d.consume_on_success):
 			return "任务与材料不能通用使用。"
 		if d.category == "quest" and not d.unique:
 			return "任务物品必须唯一。"
 		if d.category in ["food","consumable"] and (d.effects.is_empty() or d.usable_contexts.is_empty() or not d.consume_on_success):
 			return "用品缺失效果。"
+		if d.category == "equipment":
+			var gear: Variant = d.get("equipment")
+			if not gear is Dictionary or gear.get("slot") not in ["weapon","outfit","trinket"] or not gear.get("modifiers") is Array or gear.modifiers.is_empty():
+				return "装备槽位或修正缺失。"
+			for modifier in gear.modifiers:
+				if not modifier is Dictionary or modifier.get("stat_id") not in ["body","wits","will","max_hp","attack_power","skill_power","defense"] or not integer(modifier.get("add"),-99,99):
+					return "装备修正无效。"
+		elif d.has("equipment"):
+			return "非装备不能带装备定义。"
 		for effect in d.effects:
 			if not effect is Dictionary or effect.get("op") != "heal_flat" or not integer(effect.get("amount"),1,MAX_COUNT):
 				return "未知或无效效果。"

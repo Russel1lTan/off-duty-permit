@@ -26,13 +26,13 @@ func start() -> bool:
 	ui.result_lines.clear()
 	active = true
 	busy = false
-	ui.log_label.text = "催办柜发出挑战。你先行动；敌人反击 7 点。道具来自背包，技能每场一次。"
+	ui.log_label.text = "催办柜发出挑战。你先行动；敌人攻击 7，减去你的防御（至少 1）。道具来自背包。"
 	ui.show()
 	ui.refresh(state,busy)
 	world.sync_input_lock()
 	return true
 func request_action(action: String) -> bool:
-	if not active or busy or world.inventory_active():
+	if not active or busy or world.character_active() or world.inventory_active():
 		return false
 	if action == "return":
 		if state.outcome.is_empty():
@@ -64,7 +64,7 @@ func present(event: Dictionary) -> void:
 	world.sound.play("pickup" if event.heal else "open")
 	ui.refresh(state,true)
 func _process(delta: float) -> void:
-	if not active or not busy:
+	if not active or not busy or world.character_active():
 		return
 	remaining -= delta
 	if remaining > 0:

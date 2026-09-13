@@ -32,3 +32,9 @@ position = Vector2(1145,514)
 script = ExtResource("2")
 interaction_id = "deadline_cabinet"
 display_name = "催办柜 · 可选遭遇"
+
+[node name="old_clothes_chest" type="Node2D" parent="."]
+position = Vector2(610,514)
+script = ExtResource("2")
+interaction_id = "old_clothes_chest"
+display_name = "旧衣箱"

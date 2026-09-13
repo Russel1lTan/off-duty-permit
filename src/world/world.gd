@@ -6,6 +6,9 @@ const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
 const BattleController = preload("res://src/battle/battle_controller.gd")
 const BattleUI = preload("res://src/battle/battle_ui.gd")
+const CharacterPanel = preload("res://src/ui/character_panel.gd")
+var character_panel: PanelContainer
+var character_from_inventory := false
 const ItemPicker = preload("res://src/ui/item_picker.gd")
 var item_picker: PanelContainer
 var item_command_serial: int = 0
@@ -33,6 +36,11 @@ var quest: RefCounted
 @onready var room: Node2D = $Rooms/Tavern
 
 func _ready() -> void:
+	if not InputMap.has_action("character"):
+		InputMap.add_action("character")
+		var binding := InputEventKey.new()
+		binding.physical_keycode = KEY_C
+		InputMap.action_add_event("character",binding)
 	get_window().title = "下班许可证"
 	if "--portable" in OS.get_cmdline_user_args():
 		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
@@ -75,6 +83,10 @@ func _ready() -> void:
 	item_picker.use_requested.connect(use_item)
 	item_picker.dismissed.connect(item_picker_closed)
 	item_picker.reset_requested.connect(func(): on_action("confirm_reset",""))
+	character_panel = CharacterPanel.new()
+	ui.add_child(character_panel)
+	character_panel.dismissed.connect(character_closed)
+	item_picker.character_requested.connect(show_character)
 	quest = Quest.new(self)
 	menu = SessionMenu.new(self, save_directory)
 	router.transition_finished.connect(menu.transition_done)
@@ -125,10 +137,11 @@ func battle_active() -> bool:
 	return battle != null and battle.active
 
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or character_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
+	model.equipment_locked = modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != "")
 	hud.visible = not battle_active() and (menu == null or menu.mode != "title")
 	if battle_active():
 		hud.save_status.text = "战斗中 · 返回探索后可保存"
@@ -140,12 +153,12 @@ func sync_input_lock() -> void:
 		hud.save_status.text = "对话或面板打开中 · 暂时不能保存"
 	else:
 		hud.save_status.text = "Esc 暂停 · 可手动保存进度"
-	player.lock_input(battle_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	player.lock_input(battle_active() or character_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	var was_visible: bool = ending.visible
 	ending.visible = model.quest_completed and not modal.visible
 	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
 		ending.options_box.get_child(0).grab_focus()
-	shade.visible = battle_active() or inventory_active() or modal.visible or ending.visible
+	shade.visible = battle_active() or character_active() or inventory_active() or modal.visible or ending.visible
 	update_target()
 
 func show_panel(title: String, text: String, options: Array, kind: String = "dialogue") -> void:
@@ -153,6 +166,13 @@ func show_panel(title: String, text: String, options: Array, kind: String = "dia
 	sync_input_lock()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("character") and not event.is_echo():
+		show_character()
+		get_viewport().set_input_as_handled()
+		return
+	if character_active():
+		get_viewport().set_input_as_handled()
+		return
 	if inventory_active():
 		get_viewport().set_input_as_handled()
 		return
@@ -199,12 +219,14 @@ func show_dialogue(id: String, npc: String = "") -> void:
 	show_panel(node.speaker, node.text, options)
 
 func interact(id: String) -> void:
-	if battle_active() or inventory_active():
+	if battle_active() or character_active() or inventory_active():
 		return
 	sound.play("interact")
 	if quest.interact(id):
 		return
 	match id:
+		"old_clothes_chest":
+			show_panel("旧衣箱","一件加厚外套。穿上只增加生命上限，不恢复 HP。",[option("拿走外套","padded_coat"),option("留在箱里","close")])
 		"deadline_cabinet":
 			if model.battle_results.has("office_deadline"):
 				show_panel("催办柜 · 已结束", "这个遭遇已经结束。你可以继续办理下班手续。", [option("返回探索","close")])
@@ -245,7 +267,7 @@ func inventory_active() -> bool:
 	return item_picker != null and item_picker.visible
 
 func show_inventory() -> void:
-	if battle_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
+	if battle_active() or character_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
 		return
 	item_picker.open(model,"exploration")
 	sync_input_lock()
@@ -268,7 +290,7 @@ func item_picker_closed() -> void:
 	sync_input_lock()
 
 func on_action(action: String, next_id: String) -> void:
-	if battle_active() or inventory_active():
+	if battle_active() or character_active() or inventory_active():
 		return
 	if menu.handle(action):
 		return
@@ -284,6 +306,9 @@ func on_action(action: String, next_id: String) -> void:
 		"quit_game": get_tree().quit()
 		"close": modal.close_panel()
 		"goto": show_dialogue(next_id)
+		"work_kit", "padded_coat":
+			var result := model.grant_equipment(model.KIT_SOURCE if action == "work_kit" else model.COAT_SOURCE)
+			show_panel("旧工作装备",result.message + "\n按 C 打开人物页，选择装备后确认穿戴。",[option("收好了","close")])
 		"supplies", "rest":
 			var result := model.grant_supplies() if action == "supplies" else model.rest()
 			show_panel("老板 · 老栓",result.message,[option("明白了","close")])
@@ -315,3 +340,25 @@ func on_action(action: String, next_id: String) -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(router) and menu != null and router.transition_finished.is_connected(menu.transition_done):
 		router.transition_finished.disconnect(menu.transition_done)
+
+func character_active() -> bool:
+	return character_panel != null and character_panel.visible
+
+func show_character(item_id: String = "") -> void:
+	if character_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
+		return
+	if inventory_active() and item_picker.context == "battle":
+		return
+	character_from_inventory = inventory_active()
+	item_picker.hide()
+	character_panel.open(model,battle_active(),item_id)
+	character_panel.close_button.grab_focus()
+	sync_input_lock()
+
+func character_closed() -> void:
+	if character_from_inventory:
+		item_picker.show()
+		item_picker.rebuild()
+	elif battle_active():
+		battle_panel.refresh(battle.state,battle.busy)
+	sync_input_lock()

@@ -44,5 +44,39 @@
         "chance_bp": 2500
       }
     ]
+  },
+  "source:work_kit:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "rubber_stamp",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "work_apron",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "reading_glasses",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
+  },
+  "source:padded_coat:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "padded_coat",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
   }
 }
