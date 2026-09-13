@@ -1,0 +1,80 @@
+{
+  "reasoned_appeal": {
+    "id": "reasoned_appeal",
+    "name": "据理力争",
+    "kind": "active",
+    "scale_stat": "skill_power",
+    "rank_offsets": [
+      0,
+      3,
+      6
+    ],
+    "rank_required_levels": [
+      1,
+      2,
+      3
+    ],
+    "rank_point_costs": [
+      0,
+      1,
+      1
+    ],
+    "uses_per_battle": 1,
+    "target": "enemy",
+    "icon_id": "document",
+    "unlock_flag": "",
+    "description": "每场一次；确认有效行动后才消耗次数。"
+  },
+  "heavy_stamp": {
+    "id": "heavy_stamp",
+    "name": "重重盖章",
+    "kind": "active",
+    "scale_stat": "attack_power",
+    "rank_offsets": [
+      4,
+      6,
+      8
+    ],
+    "rank_required_levels": [
+      2,
+      3,
+      4
+    ],
+    "rank_point_costs": [
+      1,
+      1,
+      1
+    ],
+    "uses_per_battle": 1,
+    "target": "enemy",
+    "icon_id": "stamp",
+    "unlock_flag": "",
+    "description": "每场一次；确认有效行动后才消耗次数。"
+  },
+  "careful_review": {
+    "id": "careful_review",
+    "name": "仔细核对",
+    "kind": "passive",
+    "scale_stat": "wits",
+    "rank_offsets": [
+      1,
+      2,
+      3
+    ],
+    "rank_required_levels": [
+      2,
+      3,
+      4
+    ],
+    "rank_point_costs": [
+      1,
+      1,
+      1
+    ],
+    "uses_per_battle": 0,
+    "target": "self",
+    "icon_id": "glasses",
+    "unlock_flag": "",
+    "description": "永久机敏加成，不占用战斗行动。"
+  }
+}

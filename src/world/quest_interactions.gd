@@ -42,7 +42,7 @@ func perform(action: String) -> bool:
 		"show_permit", "hang_sign":
 			var method: String = "permit" if action == "show_permit" else "closed_sign"
 			if m.resolve_gate(method):
-				world.show_panel("通路已开放", "守门人：那我今天来干什么？\n他收好了帽子。往右走，主动离开小镇。" if method == "closed_sign" else "守门人检查了许可证，打开通路。\n往右走，从出口主动离开小镇。", [world.option("去出口", "close")])
+				world.show_panel("通路已开放", ("守门人：那我今天来干什么？\n他收好了帽子。往右走，主动离开小镇。" if method == "closed_sign" else "守门人检查了许可证，打开通路。\n往右走，从出口主动离开小镇。") + "\n经验 +12。" + m.progression_notice, [world.option("去出口", "close")])
 			else:
 				interact("gatekeeper")
 		"leave_town":

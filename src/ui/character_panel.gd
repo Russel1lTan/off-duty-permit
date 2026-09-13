@@ -18,6 +18,9 @@ var command_id := ""
 var serial := 0
 var notice := ""
 var readonly := false
+var allocating := ""
+var attribute_buttons: HBoxContainer
+var progress: ProgressBar
 
 func _ready() -> void:
 	position = Vector2(60,100)
@@ -27,6 +30,17 @@ func _ready() -> void:
 	add_child(root)
 	heading = Label.new()
 	root.add_child(heading)
+	progress = ProgressBar.new()
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 10
+	root.add_child(progress)
+	attribute_buttons = HBoxContainer.new()
+	root.add_child(attribute_buttons)
+	for id in Stats.ATTRIBUTES:
+		var button := Button.new()
+		button.text = "分配 " + NAMES[id] + " +1…"
+		button.pressed.connect(preview_attribute.bind(id))
+		attribute_buttons.add_child(button)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",16)
@@ -75,6 +89,7 @@ func text_panel(parent: Node, width: int) -> RichTextLabel:
 func open(owner_model: RefCounted, in_battle: bool, item_id: String = "") -> void:
 	model = owner_model
 	readonly = in_battle
+	allocating = ""
 	notice = ""
 	show()
 	rebuild()
@@ -116,15 +131,23 @@ func add_row(text: String, id: String, slot: String) -> void:
 func refresh_stats() -> void:
 	var stats: Dictionary = model.get_effective_stats()
 	heading.text = "人物 · 上班族  /  HP %d / %d  /  累计经验 %d%s" % [model.player.hp,model.player.max_hp,model.xp_total,"  /  战斗中仅查看" if readonly else ""]
+	var view: Dictionary = model.get_progression_view()
+	heading.text = "人物 · 等级%d · HP %d/%d · XP %d%s · 属性点%d / 技能点%d" % [view.level,model.player.hp,model.player.max_hp,model.xp_total,"（上限）" if view.at_cap else "/"+str(view.next_xp),view.attribute_points,view.skill_points] + (" · 战斗中仅查看" if readonly else "")
+	progress.value = view.progress*100
+	progress.tooltip_text = "当前等级上限" if view.at_cap else "距下一级还需 %d XP" % view.remaining_xp
+	for button in attribute_buttons.get_children():
+		button.disabled = readonly or view.attribute_points < 1
 	var text := "基础属性与来源\n"
 	for id in Stats.ATTRIBUTES:
-		text += "%s  %d  （基础 %d）\n" % [NAMES[id],stats.effective[id],model.base_attributes[id]]
+		text += "%s  %d  （基础%d + 分配%d）\n" % [NAMES[id],stats.effective[id],model.base_attributes[id],model.allocated_attributes[id]]
 	text += "\n最终数值\n"
 	for id in stats.derived:
 		text += "%s  %d\n" % [NAMES[id],stats.derived[id]]
 	text += "\n装备修正\n"
 	var found := false
 	for source in stats.sources:
+		if source.source_id.begins_with("skill:"):
+			text += "%s：%s %+d\n" % [model.registry.skill(source.source_id.trim_prefix("skill:")).name,NAMES[source.stat_id],source.add]
 		if source.source_id.begins_with("equipment:"):
 			found = true
 			text += "%s：%s %+d\n" % [model.registry.item(source.source_id.trim_prefix("equipment:")).name,NAMES[source.stat_id],source.add]
@@ -134,6 +157,7 @@ func refresh_stats() -> void:
 	stats_text.text = text
 
 func select_item(id: String, slot: String) -> void:
+	allocating = ""
 	selected_id = id
 	selected_slot = slot
 	serial += 1
@@ -160,11 +184,12 @@ func select_item(id: String, slot: String) -> void:
 func confirm() -> void:
 	if readonly or confirm_button.disabled:
 		return
-	var result: Dictionary = model.try_equip(selected_id,selected_slot,command_id)
+	var result: Dictionary = model.allocate_attribute(allocating,command_id) if not allocating.is_empty() else model.try_equip(selected_id,selected_slot,command_id)
 	notice = result.message
 	rebuild()
 	select_item(selected_id,selected_slot)
 	# Move focus away from confirm: a held key or double click cannot apply another command.
+	confirm_button.disabled = true
 	close_button.grab_focus()
 
 func close() -> void:
@@ -181,3 +206,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("inventory") or event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
+
+func preview_attribute(id: String) -> void:
+	allocating = id
+	serial += 1
+	command_id = "attribute:%d:%d" % [get_instance_id(),serial]
+	compare_text.text = "分配 " + NAMES[id] + " +1\n将花费 1 属性点。不能撤销。\n生命上限增加不治疗当前 HP。"
+	confirm_button.text = "确认花费 1 属性点"
+	confirm_button.disabled = readonly or model.get_progression_view().attribute_points < 1
+	confirm_button.grab_focus()

@@ -6,6 +6,8 @@ const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
 const BattleController = preload("res://src/battle/battle_controller.gd")
 const BattleUI = preload("res://src/battle/battle_ui.gd")
+const SkillsPanel = preload("res://src/ui/skills_panel.gd")
+var skills_panel: PanelContainer
 const CharacterPanel = preload("res://src/ui/character_panel.gd")
 var character_panel: PanelContainer
 var character_from_inventory := false
@@ -41,6 +43,11 @@ func _ready() -> void:
 		var binding := InputEventKey.new()
 		binding.physical_keycode = KEY_C
 		InputMap.action_add_event("character",binding)
+	if not InputMap.has_action("skills"):
+		InputMap.add_action("skills")
+		var binding := InputEventKey.new()
+		binding.physical_keycode = KEY_K
+		InputMap.action_add_event("skills",binding)
 	get_window().title = "下班许可证"
 	if "--portable" in OS.get_cmdline_user_args():
 		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
@@ -63,6 +70,7 @@ func _ready() -> void:
 	canvas.add_child(ui)
 	hud = Hud.new()
 	ui.add_child(hud)
+	hud.skills_requested.connect(show_skills)
 	shade = ColorRect.new()
 	shade.size = Vector2(1280, 720)
 	shade.color = Color(0, 0, 0, 0.28)
@@ -87,6 +95,10 @@ func _ready() -> void:
 	ui.add_child(character_panel)
 	character_panel.dismissed.connect(character_closed)
 	item_picker.character_requested.connect(show_character)
+	skills_panel = SkillsPanel.new()
+	ui.add_child(skills_panel)
+	skills_panel.dismissed.connect(skills_closed)
+	skills_panel.use_requested.connect(battle.request_skill)
 	quest = Quest.new(self)
 	menu = SessionMenu.new(self, save_directory)
 	router.transition_finished.connect(menu.transition_done)
@@ -137,7 +149,7 @@ func battle_active() -> bool:
 	return battle != null and battle.active
 
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or character_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
@@ -153,12 +165,12 @@ func sync_input_lock() -> void:
 		hud.save_status.text = "对话或面板打开中 · 暂时不能保存"
 	else:
 		hud.save_status.text = "Esc 暂停 · 可手动保存进度"
-	player.lock_input(battle_active() or character_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	player.lock_input(battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
 	var was_visible: bool = ending.visible
 	ending.visible = model.quest_completed and not modal.visible
 	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
 		ending.options_box.get_child(0).grab_focus()
-	shade.visible = battle_active() or character_active() or inventory_active() or modal.visible or ending.visible
+	shade.visible = battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or ending.visible
 	update_target()
 
 func show_panel(title: String, text: String, options: Array, kind: String = "dialogue") -> void:
@@ -166,11 +178,15 @@ func show_panel(title: String, text: String, options: Array, kind: String = "dia
 	sync_input_lock()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("skills") and not event.is_echo():
+		show_skills()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("character") and not event.is_echo():
 		show_character()
 		get_viewport().set_input_as_handled()
 		return
-	if character_active():
+	if character_active() or skills_active():
 		get_viewport().set_input_as_handled()
 		return
 	if inventory_active():
@@ -219,7 +235,7 @@ func show_dialogue(id: String, npc: String = "") -> void:
 	show_panel(node.speaker, node.text, options)
 
 func interact(id: String) -> void:
-	if battle_active() or character_active() or inventory_active():
+	if battle_active() or character_active() or skills_active() or inventory_active():
 		return
 	sound.play("interact")
 	if quest.interact(id):
@@ -229,7 +245,7 @@ func interact(id: String) -> void:
 			show_panel("旧衣箱","一件加厚外套。穿上只增加生命上限，不恢复 HP。",[option("拿走外套","padded_coat"),option("留在箱里","close")])
 		"deadline_cabinet":
 			if model.battle_results.has("office_deadline"):
-				show_panel("催办柜 · 已结束", "这个遭遇已经结束。你可以继续办理下班手续。", [option("返回探索","close")])
+				show_panel("催办柜 · 已结束", "这个遭遇已经结束。你可以继续办理下班手续。", [option("返回探索","close"),option("演练（无战利品与经验）","practice_battle")])
 			else:
 				show_panel("催办柜 · 可选挑战", "自动催办装置正在催你加班。挑战完全自愿，离开也能照常通关。\n攻击、据理力争和凉茶可用于战斗；胜败都不损失主线物品。", [option("挑战催办柜","start_battle"),option("直接离开","close")])
 		"barkeep": show_dialogue("start", "barkeep")
@@ -243,7 +259,7 @@ func interact(id: String) -> void:
 		"to_tavern": show_panel("返回酒馆", "老板和柜子都还在那里。", [option("进入酒馆", "go_tavern"), option("留在街道", "close")])
 		"to_office": show_panel("进入办事处", "进去向办事员询问领证规则。", [option("进入办事处", "go_office"), option("留在街道", "close")])
 		"to_street": show_panel("返回街道", "回到告示牌与守门人所在的街道。", [option("走到街道", "go_street"), option("留在办事处", "close")])
-		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close")])
+		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close"),option("阅读工作手册","read_handbook")])
 
 func option(text: String, action: String) -> Dictionary:
 	return {"text": text, "action": action}
@@ -267,7 +283,7 @@ func inventory_active() -> bool:
 	return item_picker != null and item_picker.visible
 
 func show_inventory() -> void:
-	if battle_active() or character_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
+	if battle_active() or character_active() or skills_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
 		return
 	item_picker.open(model,"exploration")
 	sync_input_lock()
@@ -290,7 +306,7 @@ func item_picker_closed() -> void:
 	sync_input_lock()
 
 func on_action(action: String, next_id: String) -> void:
-	if battle_active() or character_active() or inventory_active():
+	if battle_active() or character_active() or skills_active() or inventory_active():
 		return
 	if menu.handle(action):
 		return
@@ -299,6 +315,9 @@ func on_action(action: String, next_id: String) -> void:
 	if quest.perform(action):
 		return
 	match action:
+		"practice_battle":
+			modal.close_panel()
+			battle.start(true)
 		"start_battle":
 			modal.close_panel()
 			battle.start()
@@ -306,6 +325,13 @@ func on_action(action: String, next_id: String) -> void:
 		"quit_game": get_tree().quit()
 		"close": modal.close_panel()
 		"goto": show_dialogue(next_id)
+		"organize_supplies":
+			show_panel("整理补给箱","你把茶、药水和三明治分开放好。老板终于不再把午饭当成急救用品。",[option("完成整理","finish_organize"),option("稍后再来","close")])
+		"read_handbook":
+			show_panel("工作手册","第一条：办理下班手续不代表放弃准时下班。第二条：遇到催办装置可以离开，领证和挂牌都无需战斗。",[option("读完并收好","finish_handbook"),option("暂时合上","close")])
+		"finish_organize", "finish_handbook":
+			var result := model.grant_progression_source(model.ORGANIZE_SOURCE if action == "finish_organize" else model.HANDBOOK_SOURCE)
+			show_panel("工作记录",result.message,[option("返回探索","close")])
 		"work_kit", "padded_coat":
 			var result := model.grant_equipment(model.KIT_SOURCE if action == "work_kit" else model.COAT_SOURCE)
 			show_panel("旧工作装备",result.message + "\n按 C 打开人物页，选择装备后确认穿戴。",[option("收好了","close")])
@@ -345,7 +371,7 @@ func character_active() -> bool:
 	return character_panel != null and character_panel.visible
 
 func show_character(item_id: String = "") -> void:
-	if character_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
+	if character_active() or skills_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
 		return
 	if inventory_active() and item_picker.context == "battle":
 		return
@@ -360,5 +386,21 @@ func character_closed() -> void:
 		item_picker.show()
 		item_picker.rebuild()
 	elif battle_active():
+		battle_panel.refresh(battle.state,battle.busy)
+	sync_input_lock()
+
+func skills_active() -> bool:
+	return skills_panel != null and skills_panel.visible
+
+func show_skills() -> void:
+	if skills_active() or character_active() or inventory_active() or modal.visible or router.transitioning or menu.mode != "" or model.quest_completed:
+		return
+	if battle_active() and (battle.busy or not battle.state.outcome.is_empty()):
+		return
+	skills_panel.open(model,battle.state if battle_active() else null)
+	sync_input_lock()
+
+func skills_closed() -> void:
+	if battle_active():
 		battle_panel.refresh(battle.state,battle.busy)
 	sync_input_lock()

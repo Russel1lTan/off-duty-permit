@@ -14,11 +14,11 @@ func configure(owner_world: Node2D, panel: PanelContainer) -> void:
 	world = owner_world
 	ui = panel
 	ui.action_selected.connect(request_action)
-func start() -> bool:
-	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or world.model.battle_results.has(Data.ENCOUNTER):
+func start(practice: bool = false) -> bool:
+	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or (world.model.battle_results.has(Data.ENCOUNTER) != practice):
 		return false
 	state = State.new()
-	state.player = world.model.player
+	state.configure(world.model,practice)
 	token = world.model.begin_battle(state)
 	if token == null:
 		return false
@@ -32,7 +32,7 @@ func start() -> bool:
 	world.sync_input_lock()
 	return true
 func request_action(action: String) -> bool:
-	if not active or busy or world.character_active() or world.inventory_active():
+	if not active or busy or world.character_active() or world.skills_active() or world.inventory_active():
 		return false
 	if action == "return":
 		if state.outcome.is_empty():
@@ -44,6 +44,11 @@ func request_action(action: String) -> bool:
 		active = false
 		ui.hide()
 		world.sync_input_lock()
+		return true
+	if action == "skill":
+		if not state.can_act("skill"):
+			return false
+		world.show_skills()
 		return true
 	if action == "item":
 		if not state.can_act("item"):
@@ -108,9 +113,12 @@ func finish() -> void:
 		ui.log_label.text = settlement.message
 		ui.options_box.get_child(3).text = "重试结算"
 		lines.append("奖励尚未提交；修复后可重试。")
+	elif state.practice:
+		ui.log_label.text = "演练结束：无战利品、无经验；已用道具不返还。"
+		lines.append("胜败都不改变原遭遇完成记录。")
 	elif state.outcome == "victory":
 		var receipt: Dictionary = world.model.reward_ledger[world.model.ENCOUNTER_SOURCE]
-		ui.log_label.text = "奖励已收入背包 · 经验 +%d · 返回探索后按 Esc 保存" % receipt.xp
+		ui.log_label.text = "奖励已收入背包 · 经验 +%d · %s" % [receipt.xp,world.model.progression_notice if not world.model.progression_notice.is_empty() else "返回探索后按 Esc 保存"]
 		for id in receipt.items:
 			lines.append("%s +%d" % [world.model.registry.item(id).name,receipt.items[id]])
 	else:
@@ -118,3 +126,17 @@ func finish() -> void:
 		lines.append("可向酒馆老板免费休息。")
 	ui.result_lines = lines
 	ui.show_details("return")
+
+
+func request_skill(id: String) -> bool:
+	if not active or busy or not world.skills_active() or not state.can_use_skill(id):
+		return false
+	var event: Dictionary = state.use_skill(id)
+	if event.is_empty():
+		return false
+	busy = true
+	world.skills_panel.hide()
+	world.sync_input_lock()
+	event.action = "skill"
+	present(event)
+	return true

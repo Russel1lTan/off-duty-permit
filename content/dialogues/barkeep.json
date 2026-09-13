@@ -29,6 +29,10 @@
       {
         "text": "领旧工作装备",
         "action": "work_kit"
+      },
+      {
+        "text": "帮忙整理补给箱",
+        "action": "organize_supplies"
       }
     ]
   },

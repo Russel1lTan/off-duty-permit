@@ -78,5 +78,17 @@
         "chance_bp": 10000
       }
     ]
+  },
+  "objective:read_handbook:v1": {
+    "xp": 12,
+    "drops": []
+  },
+  "objective:organize_supplies:v1": {
+    "xp": 8,
+    "drops": []
+  },
+  "milestone:gate_resolved:v1": {
+    "xp": 12,
+    "drops": []
   }
 }

@@ -1,6 +1,15 @@
 class_name GameStateModel
 extends RefCounted
 signal changed
+const Progression = preload("res://src/rpg/progression_service.gd")
+const HANDBOOK_SOURCE = "objective:read_handbook:v1"
+const ORGANIZE_SOURCE = "objective:organize_supplies:v1"
+const GATE_SOURCE = "milestone:gate_resolved:v1"
+var allocated_attributes := {"body":0,"wits":0,"will":0}
+var skills := {"reasoned_appeal":1}
+var content_flags: Dictionary = {}
+var progression_notice := ""
+var _committing := false
 const Stats = preload("res://src/rpg/stat_calculator.gd")
 const SLOTS = ["weapon","outfit","trinket"]
 const KIT_SOURCE = "source:work_kit:v1"
@@ -38,6 +47,10 @@ var gate_method: String = ""
 var quest_completed: bool = false
 
 func reset() -> void:
+	allocated_attributes = {"body":0,"wits":0,"will":0}
+	skills = {"reasoned_appeal":1}
+	content_flags = {}
+	progression_notice = ""
 	base_attributes = {"body":2,"wits":2,"will":2}
 	equipment = {"weapon":"","outfit":"","trinket":""}
 	equipment_locked = false
@@ -64,7 +77,91 @@ func reset() -> void:
 	cabinet_open = false
 	cabinet_loot_taken = false
 	cabinet_method = ""
-	changed.emit()
+	emit_change()
+
+func get_progression_view() -> Dictionary:
+	return Progression.view(xp_total,allocated_attributes,skills,registry.skills,registry.progression.get("thresholds",[0,12,32,62,102]))
+
+func progression_locked() -> bool:
+	return _committing or _battle != null or equipment_locked or quest_completed
+
+func remember_command(command_id: String) -> void:
+	_commands[command_id] = true
+	if _commands.size() > 128:
+		_commands.erase(_commands.keys()[0])
+
+func allocate_attribute(id: String, command_id: String) -> Dictionary:
+	if command_id.is_empty() or _commands.has(command_id):
+		return command_result("ALREADY_APPLIED","此确认已处理。")
+	if progression_locked():
+		return command_result("WRONG_PHASE","当前阶段仅可查看，不能加点。")
+	if id not in Stats.ATTRIBUTES:
+		return command_result("UNKNOWN_ID","未知属性。")
+	if get_progression_view().attribute_points < 1:
+		return command_result("INSUFFICIENT_POINTS","没有可用属性点。")
+	allocated_attributes[id] += 1
+	refresh_stats()
+	remember_command(command_id)
+	var result := command_result("OK","已分配 1 点。生命上限提高不会恢复当前 HP。",true)
+	result.changed = true
+	emit_change()
+	return result
+
+func preview_skill_purchase(id: String) -> Dictionary:
+	var definition: Dictionary = registry.skill(id)
+	if definition.is_empty():
+		return command_result("UNKNOWN_ID","未知技能。")
+	if progression_locked():
+		return command_result("WRONG_PHASE","当前仅可查看，战斗中不能学习或升级。")
+	var rank: int = skills.get(id,0)
+	if rank >= definition.rank_offsets.size():
+		return command_result("NO_EFFECT","已达到最高等级。")
+	var view := get_progression_view()
+	if view.level < definition.rank_required_levels[rank] or (not definition.unlock_flag.is_empty() and not content_flags.get(definition.unlock_flag,false)):
+		return command_result("REQUIREMENT_NOT_MET","需要角色等级 %d%s。" % [definition.rank_required_levels[rank],"，且先发现相关内容" if not definition.unlock_flag.is_empty() else ""])
+	if view.skill_points < definition.rank_point_costs[rank]:
+		return command_result("INSUFFICIENT_POINTS","技能点不足。需要 %d 点。" % definition.rank_point_costs[rank])
+	return command_result("OK","花费 %d 技能点，获得第 %d 级；不能撤销。" % [definition.rank_point_costs[rank],rank+1],true)
+
+func learn_or_upgrade_skill(id: String, command_id: String) -> Dictionary:
+	if command_id.is_empty() or _commands.has(command_id):
+		return command_result("ALREADY_APPLIED","此确认已处理。")
+	var result := preview_skill_purchase(id)
+	if not result.ok:
+		return result
+	skills[id] = int(skills.get(id,0))+1
+	refresh_stats()
+	remember_command(command_id)
+	result.changed = true
+	result.message = "%s 已达 %d 级。" % [registry.skill(id).name,skills[id]]
+	emit_change()
+	return result
+
+func set_content_flag(id: String, command_id: String) -> Dictionary:
+	if command_id.is_empty() or _commands.has(command_id):
+		return command_result("ALREADY_APPLIED","此确认已处理。")
+	if progression_locked():
+		return command_result("WRONG_PHASE","现在不能登记发现。")
+	if id not in registry.progression.content_flags:
+		return command_result("UNKNOWN_ID","未注册的内容旗标。")
+	if content_flags.has(id):
+		return command_result("NO_EFFECT","已记录。")
+	content_flags[id] = true
+	remember_command(command_id)
+	var result := command_result("OK","已记录发现。",true)
+	result.changed = true
+	emit_change()
+	return result
+
+func grant_progression_source(source: String) -> Dictionary:
+	if source not in [HANDBOOK_SOURCE,ORGANIZE_SOURCE]:
+		return command_result("UNKNOWN_ID","未知成长来源。")
+	if reward_ledger.has(source):
+		return command_result("ALREADY_APPLIED","这一项已经完成，不会重复获得经验。")
+	var rolled: Dictionary = rewards.calculate(registry.rewards[source],registry.items,run_seed,source)
+	if not rolled.ok:
+		return command_result("INVALID_DATA",rolled.error)
+	return apply_reward_once(source,rolled.receipt)
 
 static func equipment_modifiers(slots: Dictionary, definitions: Dictionary) -> Array:
 	var result: Array = []
@@ -79,7 +176,7 @@ static func equipment_modifiers(slots: Dictionary, definitions: Dictionary) -> A
 	return result
 
 func get_effective_stats() -> Dictionary:
-	return Stats.calculate(base_attributes,{},[],equipment_modifiers(equipment,registry.items),[])
+	return Stats.calculate(base_attributes,allocated_attributes,Progression.passive_modifiers(skills,registry.skills),equipment_modifiers(equipment,registry.items),[])
 
 func refresh_stats() -> void:
 	var stats: Dictionary = get_effective_stats().derived
@@ -101,14 +198,14 @@ func preview_equip(id: String, slot: String) -> Dictionary:
 	var before := get_effective_stats()
 	var proposed := equipment.duplicate()
 	proposed[slot] = id
-	var after: Dictionary = Stats.calculate(base_attributes,{},[],equipment_modifiers(proposed,registry.items),[])
+	var after: Dictionary = Stats.calculate(base_attributes,allocated_attributes,Progression.passive_modifiers(skills,registry.skills),equipment_modifiers(proposed,registry.items),[])
 	var diff: Dictionary = {}
 	for field in Stats.STATS:
 		var group := "effective" if field in Stats.ATTRIBUTES else "derived"
 		diff[field] = after[group][field] - before[group][field]
 	var result := command_result("OK","确认后更新装备；持有数量不变，HP 不恢复。",true)
 	result.merge({"before":before,"after":after,"diff":diff})
-	if _battle != null or equipment_locked or quest_completed:
+	if _committing or _battle != null or equipment_locked or quest_completed:
 		result.ok = false
 		result.code = "WRONG_PHASE"
 		result.message = "当前仅可查看；战斗、对话、转换或结算中不能换装。"
@@ -132,7 +229,7 @@ func try_equip(id: String, slot: String, command_id: String) -> Dictionary:
 	result.changed = true
 	result.events = [{"type":"equipment_changed","slot":slot,"item_id":id}]
 	result.message = "装备已更新。HP 不会因换装恢复。"
-	changed.emit()
+	emit_change()
 	return result
 
 func try_unequip(slot: String, command_id: String) -> Dictionary:
@@ -160,7 +257,7 @@ func add_item(id: String, quantity: Variant) -> Dictionary:
 	if get_item_count(id) + quantity > cap:
 		return command_result("INVALID_DATA","物品总量超出范围。")
 	inventory[id] = get_item_count(id) + int(quantity)
-	changed.emit()
+	emit_change()
 	var result := command_result("OK","物品已放入背包。",true)
 	result.changed = true
 	return result
@@ -212,7 +309,7 @@ func try_use_item(id: String, context: String, command_id: String, authority: Re
 	result.consumes_turn = context == "battle"
 	result["healed"] = healed
 	result.events.append({"kind":"item_used","item_id":id,"healed":healed})
-	changed.emit()
+	emit_change()
 	return result
 
 func rest() -> Dictionary:
@@ -221,13 +318,13 @@ func rest() -> Dictionary:
 	if player.hp == player.max_hp:
 		return command_result("NO_EFFECT","你已经精神饱满。")
 	player.hp = player.max_hp
-	changed.emit()
+	emit_change()
 	var result := command_result("OK","歇了一会儿，HP 已恢复至 %d。" % player.max_hp,true)
 	result.changed = true
 	return result
 
 func begin_battle(state: RefCounted) -> RefCounted:
-	if _battle != null or quest_completed or battle_results.has("office_deadline") or state.player != player:
+	if _battle != null or quest_completed or (battle_results.has("office_deadline") != state.practice) or state.player != player:
 		return null
 	_battle = state
 	_battle_token = RefCounted.new()
@@ -239,11 +336,13 @@ func end_battle() -> void:
 		player.hp = 1
 	_battle = null
 	_battle_token = null
-	changed.emit()
+	emit_change()
 
 func apply_reward_once(source: String, receipt: Dictionary, resolution: Dictionary = {}) -> Dictionary:
 	if reward_ledger.has(source):
 		return command_result("ALREADY_APPLIED","此来源已经结算。")
+	if source == GATE_SOURCE and not gate_resolved:
+		return command_result("WRONG_PHASE","尚未放行，不能领取放行经验。")
 	if not registry.rewards.has(source):
 		return command_result("INVALID_DATA","未知奖励来源。")
 	if source == ENCOUNTER_SOURCE:
@@ -265,13 +364,17 @@ func apply_reward_once(source: String, receipt: Dictionary, resolution: Dictiona
 		next_inventory[id] = int(next_inventory.get(id,0)) + int(qty)
 	if xp_total + receipt.xp > Registry.MAX_XP:
 		return command_result("INVALID_DATA","经验总量超出范围。")
+	var old_level: int = get_progression_view().level
 	inventory = next_inventory
 	xp_total += int(receipt.xp)
+	refresh_stats()
+	var new_level: int = get_progression_view().level
+	progression_notice = "升级：%d → %d级，获得 %d 属性点和 %d 技能点。" % [old_level,new_level,new_level-old_level,new_level-old_level] if new_level > old_level else ""
 	reward_ledger[source] = receipt.duplicate(true)
 	if source == ENCOUNTER_SOURCE:
 		battle_results["office_deadline"] = "victory"
-	changed.emit()
-	var result := command_result("OK","奖励已收入背包。",true)
+	emit_change()
+	var result := command_result("OK","奖励已到账。经验 +%d。%s" % [receipt.xp,progression_notice],true)
 	result.changed = true
 	result["receipt"] = receipt.duplicate(true)
 	return result
@@ -285,6 +388,10 @@ func grant_supplies() -> Dictionary:
 	return apply_reward_once(SUPPLIES_SOURCE,rolled.receipt)
 
 func settle_battle() -> Dictionary:
+	if _battle != null and _battle.practice:
+		if _battle.phase != "finished":
+			return command_result("WRONG_PHASE","演练尚未结束。")
+		return command_result("OK","演练结束，无战利品与经验；消耗品不返还。",true)
 	if reward_ledger.has(ENCOUNTER_SOURCE):
 		return command_result("ALREADY_APPLIED","遭遇已经结算。")
 	if _battle == null or _battle.phase != "finished":
@@ -292,7 +399,7 @@ func settle_battle() -> Dictionary:
 	if _battle.outcome == "defeat":
 		reward_ledger[ENCOUNTER_SOURCE] = {"status":"defeat","items":{},"xp":0}
 		battle_results["office_deadline"] = "defeat"
-		changed.emit()
+		emit_change()
 		var result := command_result("OK","败退：没有奖励，返回探索时保留 1 HP。",true)
 		result.changed = true
 		return result
@@ -314,7 +421,7 @@ func grant_item_once(item_id: String, source_id: String) -> bool:
 		return false
 	inventory[item_id] = 1
 	applied_effect_ids[source_id] = true
-	changed.emit()
+	emit_change()
 	return true
 
 func try_open_cabinet(method: String) -> bool:
@@ -323,7 +430,7 @@ func try_open_cabinet(method: String) -> bool:
 		return false
 	cabinet_open = true
 	cabinet_method = method
-	changed.emit()
+	emit_change()
 	return true
 
 func collect_form() -> bool:
@@ -332,14 +439,14 @@ func collect_form() -> bool:
 	inventory["blank_form"] = 1
 	cabinet_loot_taken = true
 	applied_effect_ids["cabinet_form"] = true
-	changed.emit()
+	emit_change()
 	return true
 
 func brief_clerk() -> bool:
 	if clerk_briefed:
 		return false
 	clerk_briefed = true
-	changed.emit()
+	emit_change()
 	return true
 
 func set_location(new_scene_id: String, new_spawn_id: String) -> bool:
@@ -347,7 +454,7 @@ func set_location(new_scene_id: String, new_spawn_id: String) -> bool:
 		return false
 	scene_id = new_scene_id
 	spawn_id = new_spawn_id
-	changed.emit()
+	emit_change()
 	return true
 
 func issue_permit() -> bool:
@@ -356,25 +463,32 @@ func issue_permit() -> bool:
 	inventory.erase("blank_form")
 	inventory["stamped_permit"] = 1
 	applied_effect_ids["clerk_permit"] = true
-	changed.emit()
+	emit_change()
 	return true
 
 func resolve_gate(method: String) -> bool:
 	var required: Dictionary = {"permit": "stamped_permit", "closed_sign": "closed_sign"}
 	if quest_completed or gate_resolved or not required.has(method) or not has_item(required[method]):
 		return false
+	var old_inventory := inventory.duplicate()
 	if method == "closed_sign":
 		inventory.erase("closed_sign")
 	gate_method = method
 	gate_resolved = true
-	changed.emit()
+	var rolled: Dictionary = rewards.calculate(registry.rewards[GATE_SOURCE],registry.items,run_seed,GATE_SOURCE)
+	var result: Dictionary = apply_reward_once(GATE_SOURCE,rolled.receipt) if rolled.ok else command_result("INVALID_DATA",rolled.error)
+	if not result.ok:
+		inventory = old_inventory
+		gate_method = ""
+		gate_resolved = false
+		return false
 	return true
 
 func complete_game() -> bool:
 	if not gate_resolved or quest_completed:
 		return false
 	quest_completed = true
-	changed.emit()
+	emit_change()
 	return true
 
 const SAVE_FIELDS = ["cabinet_open", "cabinet_loot_taken", "clerk_briefed", "gate_resolved", "quest_completed"]
@@ -382,7 +496,7 @@ const SAVE_SPAWNS = {"tavern":["default","from_street"], "street":["default","fr
 const SAVE_SOURCES = {"barkeep_key":"cabinet_key","toolbox_crowbar":"crowbar","cabinet_form":"blank_form","clerk_permit":"stamped_permit","noticeboard_sign":"closed_sign"}
 
 func to_save_dict() -> Dictionary:
-	var result := {"version":3, "rpg_schema_version":2, "rpg":{"run_seed":run_seed,"player":{"hp":player.hp,"xp_total":xp_total,"base_attributes":base_attributes.duplicate()}, "equipment":equipment.duplicate(),"reward_ledger":reward_ledger.duplicate(true)}, "battle_results":battle_results.duplicate(), "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
+	var result := {"version":4, "rpg_schema_version":3, "rpg":{"run_seed":run_seed,"player":{"hp":player.hp,"xp_total":xp_total,"base_attributes":base_attributes.duplicate(),"allocated_attributes":allocated_attributes.duplicate(),"skills":skills.duplicate()}, "equipment":equipment.duplicate(),"content_flags":content_flags.duplicate(),"reward_ledger":reward_ledger.duplicate(true)}, "battle_results":battle_results.duplicate(), "inventory":inventory.duplicate(true), "applied_effect_ids":applied_effect_ids.duplicate(true),
 		"scene_id":scene_id, "spawn_id":spawn_id, "cabinet_method":cabinet_method, "gate_method":gate_method}
 	for field in SAVE_FIELDS:
 		result[field] = get(field)
@@ -391,7 +505,7 @@ func to_save_dict() -> Dictionary:
 static func validate_world(data: Variant, legacy: bool) -> String:
 	if not data is Dictionary:
 		return "存档内容不是对象。"
-	if not Registry.integer(data.get("version"),1,3):
+	if not Registry.integer(data.get("version"),1,4):
 		return "不支持的存档版本。"
 	var battles: Variant = data.get("battle_results",{})
 	if not battles is Dictionary:
@@ -447,6 +561,10 @@ func load_from_dict(raw: Variant) -> bool:
 	var data: Dictionary = normalized.data
 	run_seed = int(data.rpg.run_seed)
 	player.hp = int(data.rpg.player.hp)
+	allocated_attributes = data.rpg.player.allocated_attributes.duplicate()
+	skills = data.rpg.player.skills.duplicate()
+	content_flags = data.rpg.content_flags.duplicate()
+	progression_notice = ""
 	base_attributes = data.rpg.player.base_attributes.duplicate()
 	equipment = data.rpg.equipment.duplicate()
 	equipment_locked = false
@@ -468,7 +586,7 @@ func load_from_dict(raw: Variant) -> bool:
 	gate_method = data.gate_method
 	for field in SAVE_FIELDS:
 		set(field, data[field])
-	changed.emit()
+	emit_change()
 	return true
 
 static func validate_save(raw: Variant) -> String:
@@ -476,11 +594,12 @@ static func validate_save(raw: Variant) -> String:
 
 static func normalize_save(raw: Variant) -> Dictionary:
 	var failure := {"ok":false,"error":"存档 RPG 数据、版本或账本无效。"}
-	if not raw is Dictionary or not Registry.integer(raw.get("version"),1,3):
+	if not raw is Dictionary or not Registry.integer(raw.get("version"),1,4):
 		return failure
 	var data: Dictionary = raw.duplicate(true)
 	var legacy: bool = data.version == 1
 	var old: bool = data.version < 3
+	var pre_growth: bool = data.version < 4
 	if legacy and (data.has("rpg") or data.has("rpg_schema_version")):
 		return failure
 	if not legacy and (not Registry.integer(data.get("rpg_schema_version"),int(data.version)-1,int(data.version)-1) or not data.get("rpg") is Dictionary):
@@ -527,19 +646,57 @@ static func normalize_save(raw: Variant) -> Dictionary:
 		var item_id: String = rpg.equipment[slot]
 		if not item_id.is_empty() and (not definitions.has(item_id) or definitions[item_id].category != "equipment" or definitions[item_id].equipment.slot != slot or data.inventory.get(item_id,0) < 1):
 			return failure
-	var maximum: int = Stats.calculate(rpg.player.base_attributes,{},[],equipment_modifiers(rpg.equipment,definitions),[]).derived.max_hp
+	if pre_growth:
+		for source in rpg.reward_ledger:
+			if source in [HANDBOOK_SOURCE,ORGANIZE_SOURCE,GATE_SOURCE] or (old and source in [KIT_SOURCE,COAT_SOURCE]):
+				return failure
+		if rpg.player.has("allocated_attributes") or rpg.player.has("skills") or rpg.has("content_flags"):
+			return failure
+		rpg.player.allocated_attributes = {"body":0,"wits":0,"will":0}
+		rpg.player.skills = {"reasoned_appeal":1}
+		rpg.content_flags = {}
+		if data.gate_resolved:
+			rpg.reward_ledger[GATE_SOURCE] = {"status":"legacy_settled","items":{},"xp":0}
+		data.version = 4
+		data.rpg_schema_version = 3
+	var catalog := Registry.new()
+	if not rpg.player.get("allocated_attributes") is Dictionary or rpg.player.allocated_attributes.size() != 3 or not rpg.player.get("skills") is Dictionary or not rpg.get("content_flags") is Dictionary:
+		return failure
+	for id in Stats.ATTRIBUTES:
+		if not Registry.integer(rpg.player.allocated_attributes.get(id),0,4):
+			return failure
+		rpg.player.allocated_attributes[id] = int(rpg.player.allocated_attributes[id])
+	if not Registry.integer(rpg.player.skills.get("reasoned_appeal"),1,3):
+		return failure
+	for id in rpg.player.skills:
+		if not catalog.skills.has(id) or not Registry.integer(rpg.player.skills[id],1,3):
+			return failure
+		rpg.player.skills[id] = int(rpg.player.skills[id])
+		var rank: int = rpg.player.skills[id]
+		if not Registry.integer(rpg.player.get("xp_total"),0,Registry.MAX_XP) or Progression.level_for_xp(int(rpg.player.xp_total),catalog.progression.thresholds) < catalog.skills[id].rank_required_levels[rank-1]:
+			return failure
+		var flag: String = catalog.skills[id].unlock_flag
+		if not flag.is_empty() and not rpg.content_flags.get(flag,false):
+			return failure
+	for id in rpg.content_flags:
+		if id not in catalog.progression.content_flags or not rpg.content_flags[id] is bool or not rpg.content_flags[id]:
+			return failure
+	var progression := Progression.view(int(rpg.player.xp_total),rpg.player.allocated_attributes,rpg.player.skills,catalog.skills,catalog.progression.thresholds)
+	if progression.attribute_points < 0 or progression.skill_points < 0:
+		return failure
+	var maximum: int = Stats.calculate(rpg.player.base_attributes,rpg.player.allocated_attributes,Progression.passive_modifiers(rpg.player.skills,catalog.skills),equipment_modifiers(rpg.equipment,definitions),[]).derived.max_hp
 	if not Registry.integer(rpg.player.get("hp"),1,maximum) or not Registry.integer(rpg.player.get("xp_total"),0,Registry.MAX_XP):
 		return failure
 	var ledger_xp: int = 0
 	for source in rpg.reward_ledger:
-		if source not in ([SUPPLIES_SOURCE,ENCOUNTER_SOURCE] if old else [SUPPLIES_SOURCE,ENCOUNTER_SOURCE,KIT_SOURCE,COAT_SOURCE]):
+		if source not in [SUPPLIES_SOURCE,ENCOUNTER_SOURCE,KIT_SOURCE,COAT_SOURCE,HANDBOOK_SOURCE,ORGANIZE_SOURCE,GATE_SOURCE]:
 			return failure
 		var receipt: Variant = rpg.reward_ledger[source]
 		if not receipt is Dictionary or receipt.get("status") not in ["granted","legacy_settled","defeat"] or not receipt.get("items") is Dictionary or not Registry.integer(receipt.get("xp"),0,Registry.MAX_XP):
 			return failure
 		if receipt.status != "granted" and (not receipt.items.is_empty() or receipt.xp != 0):
 			return failure
-		if source != ENCOUNTER_SOURCE and (receipt.status != "granted" or receipt.xp != 0):
+		if source in [SUPPLIES_SOURCE,KIT_SOURCE,COAT_SOURCE] and (receipt.status != "granted" or receipt.xp != 0):
 			return failure
 		for id in receipt.items:
 			if not definitions.has(id) or not Registry.integer(receipt.items[id],1,1 if definitions[id].unique else Registry.MAX_COUNT):
@@ -547,6 +704,13 @@ static func normalize_save(raw: Variant) -> Dictionary:
 			receipt.items[id] = int(receipt.items[id])
 		receipt.xp = int(receipt.xp)
 		ledger_xp += receipt.xp
+	if data.gate_resolved != rpg.reward_ledger.has(GATE_SOURCE):
+		return failure
+	for source in [HANDBOOK_SOURCE,ORGANIZE_SOURCE,GATE_SOURCE]:
+		if rpg.reward_ledger.has(source):
+			var receipt: Dictionary = rpg.reward_ledger[source]
+			if not receipt.items.is_empty() or (receipt.status == "granted" and receipt.xp != catalog.rewards[source].xp) or (receipt.status != "granted" and not (source == GATE_SOURCE and receipt.status == "legacy_settled")):
+				return failure
 	var battles: Dictionary = data.get("battle_results",{})
 	if battles.has("office_deadline") != rpg.reward_ledger.has(ENCOUNTER_SOURCE):
 		return failure
@@ -562,3 +726,10 @@ static func normalize_save(raw: Variant) -> Dictionary:
 	rpg.player.hp = int(rpg.player.hp)
 	rpg.player.xp_total = int(rpg.player.xp_total)
 	return {"ok":true,"error":"","data":data}
+
+
+func emit_change() -> void:
+	var was_committing := _committing
+	_committing = true
+	changed.emit()
+	_committing = was_committing

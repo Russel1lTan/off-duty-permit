@@ -99,7 +99,7 @@ func availability(action: String) -> String:
 		return "正在结算 · 请等待"
 	if state == null:
 		return ""
-	if action == "skill" and state.skill_used:
+	if action == "skill" and not state.can_act("skill"):
 		return "已用尽 · 本场不能再次使用"
 	if action == "item":
 		return "打开背包选择 · 取消不耗回合"
@@ -115,8 +115,8 @@ func show_details(action: String) -> void:
 	var descriptions := {
 		"attack":"敲柜门 / 普通攻击
 目标：催办柜 · 伤害 %d · 不限次数" % maxi(1,state.player.attack_power-state.enemy.defense),
-		"skill":"据理力争 / 特殊技能
-目标：催办柜 · 伤害 %d · 每场一次" % maxi(1,state.player.skill_power-state.enemy.defense),
+		"skill":"技能 / 选择已学主动技能
+默认据理力争 · 伤害 %d · 每技能每场一次" % maxi(1,preload("res://src/rpg/progression_service.gd").skill_raw(state.definitions.reasoned_appeal,int(state.learned.get("reasoned_appeal",1)),state.player)-state.enemy.defense),
 		"item":"道具 / 共用背包
 目标：自己 · 确认使用才消耗数量和回合",
 		"return":"遭遇已结束
@@ -135,14 +135,14 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 	state = battle
 	busy = is_busy
 	stage.state = battle
-	heading.text = "可选遭遇 / 催办柜"
+	heading.text = "演练 / 无奖励" if battle.practice else "可选遭遇 / 催办柜"
 	turn_label.text = "第 %02d 回合 · %s" % [battle.turn,"行动结算中" if busy else "轮到你行动"]
 	hp_label.text = "你 %d / %d · 催办柜 %d / %d" % [battle.player.hp,battle.player.max_hp,battle.enemy.hp,battle.enemy.max_hp]
 	var names := ["
 
 敲柜门","
 
-据理力争","
+技能","
 
 道具","返回探索"]
 	var finished: bool = not battle.outcome.is_empty() and not busy

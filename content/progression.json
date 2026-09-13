@@ -1,0 +1,12 @@
+{
+  "thresholds": [
+    0,
+    12,
+    32,
+    62,
+    102
+  ],
+  "content_flags": [
+    "appendix_read"
+  ]
+}
