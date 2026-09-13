@@ -1,0 +1,56 @@
+{
+  "tested_code_commit": "57d45ac5c9a2faa2f9d3952bf0a466c74b02cc97",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "fixtures": [
+    {
+      "file": "main-before.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\before\\slot.json",
+      "sha256": "99ac8cdb0a9faeede793b56455bb8a334c688ad115e55cb9f889af03a732247d"
+    },
+    {
+      "file": "main-form.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\form\\slot.json",
+      "sha256": "d0463fc4a0c217393d652c703c47a7b70f74fe33a91e2715ac578cb464b0f98b"
+    },
+    {
+      "file": "main-gate.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\gate\\slot.json",
+      "sha256": "28963e4308f7a225b1479e5702b6e769d34ebec05541628c5ba8107771c59522"
+    },
+    {
+      "file": "main-open.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\open\\slot.json",
+      "sha256": "b42b8cc1d9be64ef6fd9974a941b5bb74366310988456bbe0e6ff0e6cc377723"
+    },
+    {
+      "file": "main-permit.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\permit\\slot.json",
+      "sha256": "838c9842b53e4eae4e0364517742d29a684d787a32c83a97f87cd66c578b7462"
+    },
+    {
+      "file": "main-sign.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F04\\cross-8443e96c38404ddaa0b485ca866e8f41\\sign\\slot.json",
+      "sha256": "9a9bd08c78caff96f8ac877a75c423ad01f599a5f385ece4ae7569d0dc18eb65"
+    },
+    {
+      "file": "f09.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F10\\cross-94944b252a544a87948be02056c290a3\\f09\\slot.json",
+      "sha256": "a58c7bce3b4913c9db917a7251f8524e36a77afe30ef747ccd32cf81fc4f9f3e"
+    },
+    {
+      "file": "growth.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F10\\cross-94944b252a544a87948be02056c290a3\\growth\\slot.json",
+      "sha256": "0b92855156b630dff65bb429d51f85739483f782ea6c9247064361c34e2dd800"
+    },
+    {
+      "file": "practice-defeat.json",
+      "source": "artifacts\\F10-verified-source\\artifacts\\F10\\growth-save-3207932\\slot.json",
+      "sha256": "573fb8312f4ffad41f897e773d6b134203818a36a94840ace68dab91b58e5955"
+    },
+    {
+      "file": "native-victory.json",
+      "source": "artifacts\\F10\\native-growth\\save\\slot.json",
+      "sha256": "10ef13f1892934a2fe7bebf69d0cc6fc78e3b080d4060ca168be9426d48eb55f"
+    }
+  ]
+}

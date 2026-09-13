@@ -15,6 +15,8 @@ using System;
 using System.Runtime.InteropServices;
 public class GameKeys {
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+ [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
+ [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref Point point);
  [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code,uint type);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
@@ -61,7 +63,9 @@ function WalkGame([double]$distance) { Key $(if($distance -ge 0){68}else{65}) ([
 function ClickGame([int]$x,[int]$y) {
  $rect=[GameKeys+Rect]::new()
  [void][GameKeys]::GetWindowRect($proc.MainWindowHandle,[ref]$rect)
- [void][GameKeys]::SetCursorPos($rect.Left+8+[int]($x*0.75),$rect.Top+31+[int]($y*0.75))
+ $origin=[GameKeys+Point]::new()
+ [void][GameKeys]::ClientToScreen($proc.MainWindowHandle,[ref]$origin)
+ [void][GameKeys]::SetCursorPos($origin.X+[int]($x*0.75),$origin.Y+[int]($y*0.75))
  [GameKeys]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
  Start-Sleep -Milliseconds 70
  [GameKeys]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
