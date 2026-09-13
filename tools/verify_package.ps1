@@ -12,6 +12,9 @@ public class GameKeys {
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
  [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code,uint type);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+ [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint dx,uint dy,uint data,UIntPtr extra);
  [DllImport("user32.dll")] public static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  public struct Rect {public int Left,Top,Right,Bottom;}
@@ -34,6 +37,16 @@ $proc.Refresh()
 if($proc.MainWindowHandle -eq 0){throw 'No exported game window'}
 [void][GameKeys]::SetForegroundWindow($proc.MainWindowHandle)
 function Key([byte]$code,[int]$hold=70) {
+ if([GameKeys]::GetForegroundWindow() -ne $proc.MainWindowHandle) {
+  [void][GameKeys]::SetForegroundWindow($proc.MainWindowHandle)
+  $focusRect=[GameKeys+Rect]::new()
+  [void][GameKeys]::GetWindowRect($proc.MainWindowHandle,[ref]$focusRect)
+  [void][GameKeys]::SetCursorPos($focusRect.Left+180,$focusRect.Top+22)
+  [GameKeys]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+  [GameKeys]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+  Start-Sleep -Milliseconds 150
+  if([GameKeys]::GetForegroundWindow() -ne $proc.MainWindowHandle){throw 'Game window did not acquire native keyboard focus'}
+ }
  [GameKeys]::keybd_event($code,[byte][GameKeys]::MapVirtualKey($code,0),0,[UIntPtr]::Zero)
  Start-Sleep -Milliseconds $hold
  [GameKeys]::keybd_event($code,[byte][GameKeys]::MapVirtualKey($code,0),2,[UIntPtr]::Zero)

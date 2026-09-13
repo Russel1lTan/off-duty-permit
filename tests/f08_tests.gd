@@ -50,7 +50,7 @@ func unit_cases() -> void:
 	battle.outcome = "defeat"
 	battle.phase = "finished"
 	m.player.hp = 0
-	m.settle_battle()
+	report.call(m.settle_battle().changed,"F08 defeat result reports its committed state change")
 	m.end_battle()
 	report.call(m.player.hp == 1 and m.xp_total == 0 and m.get_item_count("healing_tonic") == 1 and not m.has_item("admin_staples"),"F08-B05 defeat HP1 no refund reward XP")
 	report.call(m.rest().ok and m.player.hp == 24 and not m.grant_supplies().ok,"F08 free rest independent from supplies")
@@ -165,6 +165,20 @@ func ui_cases() -> void:
 	await choose_item("healing_tonic")
 	report.call(world.model.player.hp == 22 and world.model.get_item_count("healing_tonic") == 0,"F08-B01 actual UI tonic commits before enemy")
 	for i in 20:
+		for code in [KEY_I,KEY_ENTER]:
+			for pressed in [true,false]:
+				var event := InputEventKey.new()
+				event.keycode = code
+				event.physical_keycode = code
+				event.pressed = pressed
+				Input.parse_input_event(event)
+		for pressed in [true,false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = tree.root.get_final_transform() * world.battle_panel.options_box.get_child(2).get_global_rect().get_center()
+			click.global_position = click.position
+			Input.parse_input_event(click)
 		world.battle.request_action("item")
 		world.battle.request_item("cool_tea")
 		world.show_inventory()

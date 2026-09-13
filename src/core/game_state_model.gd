@@ -202,7 +202,9 @@ func settle_battle() -> Dictionary:
 		reward_ledger[ENCOUNTER_SOURCE] = {"status":"defeat","items":{},"xp":0}
 		battle_results["office_deadline"] = "defeat"
 		changed.emit()
-		return command_result("OK","败退：没有奖励，返回探索时保留 1 HP。",true)
+		var result := command_result("OK","败退：没有奖励，返回探索时保留 1 HP。",true)
+		result.changed = true
+		return result
 	if _receipt.is_empty():
 		var rolled: Dictionary = rewards.calculate(registry.rewards[ENCOUNTER_SOURCE],registry.items,run_seed,ENCOUNTER_SOURCE)
 		if not rolled.ok:
