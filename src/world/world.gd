@@ -3,6 +3,7 @@ const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const ObjectiveInteractions = preload("res://src/world/objective_interactions.gd")
+var interact_armed := true
 var objectives: RefCounted
 const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
@@ -51,6 +52,7 @@ func _ready() -> void:
 		binding.physical_keycode = KEY_K
 		InputMap.action_add_event("skills",binding)
 	get_window().title = "下班许可证"
+	get_window().focus_exited.connect(on_focus_lost)
 	if "--portable" in OS.get_cmdline_user_args():
 		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
 	model = get_node("/root/GameState").model
@@ -146,16 +148,24 @@ func refresh() -> void:
 	room.queue_redraw()
 
 func _physics_process(_delta: float) -> void:
+	if not Input.is_action_pressed("interact"):
+		interact_armed = true
 	update_target()
 
 func battle_active() -> bool:
 	return battle != null and battle.active
 
+func can_explore() -> bool:
+	return not (battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+
 func update_target() -> void:
-	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	selector.current_room = room
+	var target: Node2D = selector.refresh(player.global_position, get_tree().get_nodes_in_group("interactables"), not can_explore())
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
+	if not can_explore() or Input.is_action_pressed("interact"):
+		interact_armed = false
 	model.objective_locked = router.transitioning or model.quest_completed or (menu != null and menu.mode != "") or character_active() or skills_active() or inventory_active()
 	model.equipment_locked = modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != "")
 	hud.visible = not battle_active() and (menu == null or menu.mode != "title")
@@ -169,7 +179,7 @@ func sync_input_lock() -> void:
 		hud.save_status.text = "对话或面板打开中 · 暂时不能保存"
 	else:
 		hud.save_status.text = "Esc 暂停 · 可手动保存进度"
-	player.lock_input(battle_active() or character_active() or skills_active() or inventory_active() or modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != ""))
+	player.lock_input(not can_explore())
 	var was_visible: bool = ending.visible
 	ending.visible = model.quest_completed and not modal.visible
 	if ending.visible and not was_visible and ending.options_box.get_child_count() > 0:
@@ -221,7 +231,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			modal.close_panel()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and not event.is_echo():
-		if not modal.visible:
+		if can_explore() and interact_armed:
+			interact_armed = false
 			update_target()
 			if is_instance_valid(selector.target):
 				interact(selector.target.interaction_id)
@@ -421,3 +432,15 @@ func skills_closed() -> void:
 	if battle_active():
 		battle_panel.refresh(battle.state,battle.busy)
 	sync_input_lock()
+
+func on_focus_lost() -> void:
+	for code in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT,KEY_E]:
+		var released := InputEventKey.new()
+		released.physical_keycode = code
+		released.keycode = code
+		Input.parse_input_event(released)
+	interact_armed = false
+	if menu != null:
+		menu.open_pause()
+	if player != null:
+		player.velocity = Vector2.ZERO

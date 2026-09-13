@@ -1,54 +1,186 @@
-[gd_scene load_steps=3 format=3]
-[ext_resource type="Script" path="res://src/world/rooms/office.gd" id="1"]
-[ext_resource type="Script" path="res://src/interaction/interactable.gd" id="2"]
+[gd_scene load_steps=16 format=3]
+[ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Bottom"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="office_rules"]
+size = Vector2(104, 24)
+[sub_resource type="RectangleShape2D" id="clerk"]
+size = Vector2(320, 34)
+[sub_resource type="RectangleShape2D" id="deadline_cabinet"]
+size = Vector2(105, 50)
+[sub_resource type="RectangleShape2D" id="old_clothes_chest"]
+size = Vector2(92, 26)
+[sub_resource type="RectangleShape2D" id="supply_drawer"]
+size = Vector2(80, 30)
+[sub_resource type="RectangleShape2D" id="status_supplies"]
+size = Vector2(96, 30)
+[sub_resource type="RectangleShape2D" id="FileTable"]
+size = Vector2(144, 30)
 [node name="office" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1")
-
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("3")
+room_style = "office"
+[node name="GroundVisual" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("4")
+street_texture = false
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="Top" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 416.0)
+shape = SubResource("Top")
+[node name="Bottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 660.0)
+shape = SubResource("Bottom")
+[node name="Left" type="CollisionShape2D" parent="Borders"]
+position = Vector2(12.0, 538.0)
+shape = SubResource("Left")
+[node name="Right" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1268.0, 538.0)
+shape = SubResource("Right")
 [node name="to_street" type="Node2D" parent="."]
-position = Vector2(145, 514)
+position = Vector2(80.0, 428)
 script = ExtResource("2")
 interaction_id = "to_street"
 display_name = "返回街道"
-
+kind = "door"
+caption = "街道"
+footprint = Rect2(-47.0, 0, 94, 0)
+solid_enabled = false
+[node name="Access" type="Marker2D" parent="to_street"]
+position = Vector2(0.0, 94)
 [node name="office_rules" type="Node2D" parent="."]
-position = Vector2(455, 514)
+position = Vector2(694.0, 470)
 script = ExtResource("2")
 interaction_id = "office_rules"
 display_name = "办事须知"
-
+kind = "rules"
+caption = "办事须知"
+footprint = Rect2(-52.0, -24, 104, 24)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="office_rules"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="office_rules/Base"]
+position = Vector2(0, -12.0)
+shape = SubResource("office_rules")
+[node name="Access" type="Marker2D" parent="office_rules"]
+position = Vector2(0.0, 40)
 [node name="clerk" type="Node2D" parent="."]
-position = Vector2(825, 514)
+position = Vector2(330.0, 480)
 script = ExtResource("2")
 interaction_id = "clerk"
 display_name = "办事员 · 阿章"
-[node name="Entrances" type="Node2D" parent="."]
-[node name="default" type="Marker2D" parent="Entrances"]
-position = Vector2(270, 514)
-[node name="from_street" type="Marker2D" parent="Entrances"]
-position = Vector2(270, 514)
-
+kind = "clerk"
+caption = "办事员 · 阿章"
+footprint = Rect2(-160.0, -34, 320, 34)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="clerk"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="clerk/Base"]
+position = Vector2(0, -17.0)
+shape = SubResource("clerk")
+[node name="Access" type="Marker2D" parent="clerk"]
+position = Vector2(0.0, 34)
 [node name="deadline_cabinet" type="Node2D" parent="."]
-position = Vector2(1145,514)
+position = Vector2(1132.5, 496)
 script = ExtResource("2")
 interaction_id = "deadline_cabinet"
 display_name = "催办柜 · 可选遭遇"
-
+kind = "deadline"
+caption = "催办柜"
+footprint = Rect2(-52.5, -50, 105, 50)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="deadline_cabinet"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="deadline_cabinet/Base"]
+position = Vector2(0, -25.0)
+shape = SubResource("deadline_cabinet")
+[node name="Access" type="Marker2D" parent="deadline_cabinet"]
+position = Vector2(-0.5, 32)
 [node name="old_clothes_chest" type="Node2D" parent="."]
-position = Vector2(610,514)
+position = Vector2(504.0, 584)
 script = ExtResource("2")
 interaction_id = "old_clothes_chest"
 display_name = "旧衣箱"
-
+kind = "coat"
+caption = "旧衣箱"
+footprint = Rect2(-46.0, -26, 92, 26)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="old_clothes_chest"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="old_clothes_chest/Base"]
+position = Vector2(0, -13.0)
+shape = SubResource("old_clothes_chest")
+[node name="Access" type="Marker2D" parent="old_clothes_chest"]
+position = Vector2(0.0, 32)
 [node name="supply_drawer" type="Node2D" parent="."]
-position = Vector2(320,514)
+position = Vector2(560.0, 476)
 script = ExtResource("2")
 interaction_id = "supply_drawer"
 display_name = "补给抽屉 · 卡住了"
-radius = 70.0
-
+kind = "drawer"
+caption = "补给抽屉"
+footprint = Rect2(-40.0, -30, 80, 30)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="supply_drawer"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="supply_drawer/Base"]
+position = Vector2(0, -15.0)
+shape = SubResource("supply_drawer")
+[node name="Access" type="Marker2D" parent="supply_drawer"]
+position = Vector2(0.0, 34)
 [node name="status_supplies" type="Node2D" parent="."]
-position = Vector2(990,514)
+position = Vector2(838.0, 480)
 script = ExtResource("2")
 interaction_id = "status_supplies"
 display_name = "急救小架"
-radius = 60.0
+kind = "supplies"
+caption = "急救小架"
+footprint = Rect2(-48.0, -30, 96, 30)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="status_supplies"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="status_supplies/Base"]
+position = Vector2(0, -15.0)
+shape = SubResource("status_supplies")
+[node name="Access" type="Marker2D" parent="status_supplies"]
+position = Vector2(0.0, 32)
+[node name="FileTable" type="Node2D" parent="."]
+position = Vector2(752.0, 576)
+script = ExtResource("2")
+interaction_id = ""
+display_name = ""
+kind = "table"
+caption = ""
+footprint = Rect2(-72.0, -30, 144, 30)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="FileTable"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FileTable/Base"]
+position = Vector2(0, -15.0)
+shape = SubResource("FileTable")
+[node name="Entrances" type="Node2D" parent="."]
+[node name="default" type="Marker2D" parent="Entrances"]
+position = Vector2(110, 596)
+[node name="from_street" type="Marker2D" parent="Entrances"]
+position = Vector2(110, 596)

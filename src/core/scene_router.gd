@@ -76,7 +76,9 @@ func _perform(scene_id: String, spawn_id: String, restart: bool, snapshot: Dicti
 	world.room = candidate
 	world.room_container.add_child(candidate)
 	candidate.bind_state(world.model)
-	world.player.position = spawn_position
+	world.player.place_foot(spawn_position)
+	world.selector.target = null
+	world.interact_armed = false
 	if not snapshot.is_empty():
 		world.model.load_from_dict(snapshot)
 	else:

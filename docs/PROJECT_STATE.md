@@ -1,6 +1,13 @@
+# F12.5 IN_PROGRESS
+
+分支 feature/f12-5-ground-depth-movement；继承 F12 28e6a529da4e8ace7d30bcb5af30c32298ae9c16。
+F13 PLANNED，等待 F12.5 全部适用必测与安全基线，本轮不启动。
+T0：完整规格/真实代码盘点完成，用户基线见 artifacts/F12_5/baseline.json。Godot 4.6.1 锁定。F12 独立副本重验进行中。
+T1–T5已集成。原回归1841/0；专项图形439/0已执行并观察部分画面，仍有后续画面/统一49阶段/最终EXE/交接待完成。未VERIFIED。
+
 # 项目状态
 
-F12 VERIFIED；F13 READY，未启动。验收日期2026-09-14。
+以下为 F12 历史基线（F13 READY 已被本轮插队取代）：F12 VERIFIED。验收日期2026-09-14。
 
 | 字段 | 实际值 |
 |---|---|

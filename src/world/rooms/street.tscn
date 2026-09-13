@@ -1,49 +1,153 @@
-[gd_scene load_steps=3 format=3]
-[ext_resource type="Script" path="res://src/world/rooms/street.gd" id="1"]
-[ext_resource type="Script" path="res://src/interaction/interactable.gd" id="2"]
+[gd_scene load_steps=13 format=3]
+[ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Bottom"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="noticeboard"]
+size = Vector2(124, 24)
+[sub_resource type="RectangleShape2D" id="gatekeeper"]
+size = Vector2(32, 16)
+[sub_resource type="RectangleShape2D" id="noticeboard_back"]
+size = Vector2(56, 28)
+[sub_resource type="RectangleShape2D" id="Barrels"]
+size = Vector2(92, 34)
 [node name="street" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1")
-
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("3")
+room_style = "street"
+[node name="GroundVisual" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("4")
+street_texture = true
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="Top" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 416.0)
+shape = SubResource("Top")
+[node name="Bottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 660.0)
+shape = SubResource("Bottom")
+[node name="Left" type="CollisionShape2D" parent="Borders"]
+position = Vector2(12.0, 538.0)
+shape = SubResource("Left")
+[node name="Right" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1268.0, 538.0)
+shape = SubResource("Right")
 [node name="to_tavern" type="Node2D" parent="."]
-position = Vector2(145, 514)
+position = Vector2(140.0, 428)
 script = ExtResource("2")
 interaction_id = "to_tavern"
 display_name = "返回酒馆"
-
+kind = "door"
+caption = "酒馆"
+footprint = Rect2(-47.0, 0, 94, 0)
+solid_enabled = false
+[node name="Access" type="Marker2D" parent="to_tavern"]
+position = Vector2(0.0, 52)
 [node name="noticeboard" type="Node2D" parent="."]
-position = Vector2(425, 514)
+position = Vector2(442.0, 482)
 script = ExtResource("2")
 interaction_id = "noticeboard"
 display_name = "小镇告示牌"
-
+kind = "notice"
+caption = "小镇告示"
+footprint = Rect2(-62.0, -24, 124, 24)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="noticeboard"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="noticeboard/Base"]
+position = Vector2(0, -12.0)
+shape = SubResource("noticeboard")
+[node name="Access" type="Marker2D" parent="noticeboard"]
+position = Vector2(0.0, 34)
 [node name="to_office" type="Node2D" parent="."]
-position = Vector2(750, 514)
+position = Vector2(910.0, 428)
 script = ExtResource("2")
 interaction_id = "to_office"
 display_name = "进入办事处"
-
+kind = "door"
+caption = "办事处"
+footprint = Rect2(-47.0, 0, 94, 0)
+solid_enabled = false
+[node name="Access" type="Marker2D" parent="to_office"]
+position = Vector2(0.0, 52)
 [node name="gatekeeper" type="Node2D" parent="."]
-position = Vector2(980, 514)
+position = Vector2(1038.0, 550)
 script = ExtResource("2")
 interaction_id = "gatekeeper"
 display_name = "守门人 · 老关"
-
+kind = "gatekeeper"
+caption = "守门人"
+footprint = Rect2(-16.0, -16, 32, 16)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="gatekeeper"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="gatekeeper/Base"]
+position = Vector2(0, -8.0)
+shape = SubResource("gatekeeper")
+[node name="Access" type="Marker2D" parent="gatekeeper"]
+position = Vector2(-18.0, 48)
 [node name="town_exit" type="Node2D" parent="."]
-position = Vector2(1150, 514)
+position = Vector2(1180.0, 428)
 script = ExtResource("2")
 interaction_id = "town_exit"
 display_name = "小镇出口"
-[node name="Entrances" type="Node2D" parent="."]
-[node name="default" type="Marker2D" parent="Entrances"]
-position = Vector2(270, 514)
-[node name="from_tavern" type="Marker2D" parent="Entrances"]
-position = Vector2(270, 514)
-[node name="from_office" type="Marker2D" parent="Entrances"]
-position = Vector2(640, 514)
-
+kind = "door"
+caption = "镇外"
+footprint = Rect2(-47.0, 0, 94, 0)
+solid_enabled = false
+[node name="Access" type="Marker2D" parent="town_exit"]
+position = Vector2(-60.0, 170)
 [node name="noticeboard_back" type="Node2D" parent="."]
-position = Vector2(550,514)
+position = Vector2(542.0, 578)
 script = ExtResource("2")
 interaction_id = "noticeboard_back"
 display_name = "告示牌背面 · 急救标记"
-radius = 70.0
+kind = "cache"
+caption = "急救标记"
+footprint = Rect2(-28.0, -28, 56, 28)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="noticeboard_back"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="noticeboard_back/Base"]
+position = Vector2(0, -14.0)
+shape = SubResource("noticeboard_back")
+[node name="Access" type="Marker2D" parent="noticeboard_back"]
+position = Vector2(0.0, 38)
+[node name="Barrels" type="Node2D" parent="."]
+position = Vector2(696.0, 582)
+script = ExtResource("2")
+interaction_id = ""
+display_name = ""
+kind = "barrels"
+caption = ""
+footprint = Rect2(-46.0, -34, 92, 34)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="Barrels"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Barrels/Base"]
+position = Vector2(0, -17.0)
+shape = SubResource("Barrels")
+[node name="Entrances" type="Node2D" parent="."]
+[node name="default" type="Marker2D" parent="Entrances"]
+position = Vector2(180, 604)
+[node name="from_tavern" type="Marker2D" parent="Entrances"]
+position = Vector2(140, 580)
+[node name="from_office" type="Marker2D" parent="Entrances"]
+position = Vector2(910, 580)

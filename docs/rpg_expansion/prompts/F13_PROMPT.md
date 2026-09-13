@@ -1,13 +1,16 @@
+> F12.5 插队增补（2026-09-14）：当前 F13 PLANNED。仅从 F12.5 已 VERIFIED 且安全的真实最新 HEAD 派生；下文旧 F12 直接前置记录由此取代。本轮不执行 F13。先读 docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md。
+
 # F13 Codex 完整启动 Prompt
 
 先把整个开发包放在项目根目录，保持docs子目录。复制下方整个文本块到该项目的Codex会话。只启动F13，不会自动连续开发后面的分支。
 
 ```text
 现在正式执行 F13：档案室支线与数据驱动内容验证。
+先核对 F12.5 的真实最终HEAD、全部适用必测和安全基线；未完成则继续修F12.5。本轮使用已验收二维地面，不恢复固定Y。读取CODEX_F12_5_GROUND_MOVEMENT.md、docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md；落实新增F13-G01至G08。
 
 在当前《下班许可证》Godot工程根目录工作。先读取AGENTS.md、CODEX_RPG_EXPANSION_F08_F13.md、docs/PROJECT_STATE.md、docs/DECISIONS.md、docs/NEXT_BRANCH.md、真实当前分支记录与最近测试报告；再完整读取docs/rpg_expansion/branches/F13.md、docs/rpg_expansion/CONTRACTS.md、docs/rpg_expansion/SAVE_MIGRATIONS.md、docs/rpg_expansion/CONTENT_CATALOG.md和docs/rpg_expansion/QA_RULES.md。按需读取现有CODEX_RPG_MASTER_PLAN.md，不重新初始化F01工程。
 
-本轮只交付一个完整功能分支。若本地已有当前分支未完成，续做它；若前置F12尚有必测失败/阻塞，先修复和验收，不跳过。前置通过后从其实际最新可继承HEAD创建或恢复 `feature/f13-content-validation`，不从空main开始，不重写旧分支，不自动push或merge。
+本轮只交付一个完整功能分支。若本地已有当前分支未完成，续做它；若前置F12.5尚有必测失败/阻塞，先修复和验收，不跳过。前置通过后从其实际最新可继承HEAD创建或恢复 `feature/f13-content-validation`，不从空main开始，不重写旧分支，不自动push或merge。
 
 核心交付：
 完成D8档案室支线、1房间1NPC、两种独立单敌遭遇、新任务物品/食品/药水/装备/技能/Buff/判定。取记录单有体魄/意志/撬棍/战斗四解且同源奖励，交回单据另结算；纸蛾可绕开。先完成必要接入并冻结核心，再证明六类内容只改数据和必要表现而不加核心特例。做实际diff/哈希审计、内容制作指南与全功能矩阵。全新游戏全有限来源XP预算102。完成后标AUTHORIZED_SCOPE_COMPLETE，不自动启动F14。
@@ -26,3 +29,21 @@
 ```
 
 完整规格：[../branches/F13.md](../branches/F13.md)。此Prompt是执行入口，不能代替读取完整卡与共享契约。
+
+## F12.5 地面接入与新增验收
+
+唯一直接前置为F12.5已验证最终HEAD（启动时用git核对）；继承feature/f12-5-ground-depth-movement，不从旧F12/main派生。读取ROOM_GROUND_AUTHORING、F12_5实际测试报告与F13_HANDOFF。
+新增archive沿用ground_room_template：背景/地面、实体底座、共同Y排序、外置Access、成对Marker。管理员、手册、补给、抽屉、两遭遇与门全部真实步行可达。体魄/意志/撬棍/战斗四解和可绕纸蛾保持。
+阶段A审计后追加冻结：src/player/player.gd、src/interaction/interaction_controller.gd、src/world/rooms/room_base.gd以及共同深度接入。房间节点/几何/锚点/图形/注册允许配置；机制缺口先记修复、回归后重新冻结。
+保存根6/schema5还包括真实F12.5夹具，原F12与更早兼容不删；archive按原F13规划根7/schema6，不凭F12.5编号机械加版本。换房/返回不扣Buff。
+
+| ID | 操作 | 通过条件 |
+|---|---|---|
+| F13-G01 | office→archive→office，按WASD/方向键走动 | 门与出生点正确，不锁回旧横线 |
+| F13-G02 | 绕档案桌前后走并截图 | 底座碰撞正确，前后遮挡交换 |
+| F13-G03 | 从入口实际走到全部新任务/补给/技能点 | 接近点可达，无柜中点、隔墙取物或瞬移 |
+| F13-G04 | 四种取单方式分别完成，纸蛾绕行 | 均有合法空间路线，未增加强制战斗门槛 |
+| F13-G05 | 不同地面站位战斗后返回与继续探索 | 返回合法，回合/奖励/Buff不重复结算 |
+| F13-G06 | F12.5旧档继续、archive中途保存重启 | RPG状态和剩余Buff不变，站位符合已说明契约 |
+| F13-G07 | 冻结后新增archive及其数据/素材 | 通用移动、交互、深度和安全出生核心零特例diff |
+| F13-G08 | 三分辨率及最终Windows包的档案室路线 | 真实地图、门、提示、遮挡和回归都可运行 |

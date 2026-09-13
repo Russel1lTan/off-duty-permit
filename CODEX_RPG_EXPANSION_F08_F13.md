@@ -31,7 +31,8 @@ F08–F13 的功能范围及本包内具体默认规则可以直接执行；分�
 | F10 | 获得 XP → 升级 → 分配属性点 → 学习/升级技能 → 实战使用 → 保存恢复 | F09 | `feature/f10-progression-skills` |
 | F11 | 看见属性需求 → 装备/成长改变结果 → 成功或替代解法 → 一次性奖励 | F10 | `feature/f11-attribute-checks` |
 | F12 | 食品/技能/敌人施加状态 → 影响属性与行动 → 正确到期/解除 → 持久 Buff 恢复 | F11 | `feature/f12-buffs-effects` |
-| F13 | 用已有数据能力做档案室支线、新敌人、物品、装备、技能、Buff 与判定 | F12 | `feature/f13-content-validation` |
+| F12.5 | 三原房间二维地面、脚底物理、遮挡与二维交互；保持RPG和旧档 | F12 | `feature/f12-5-ground-depth-movement` |
+| F13 | 用已有数据能力做档案室支线、新敌人、物品、装备、技能、Buff 与判定 | F12.5 | `feature/f13-content-validation` |
 
 F08–F12 都必须能在原三场景里真实使用自己的系统，不以“后端先写好，等 F13 接入”结束。F13 才新增一个小型档案室和一个 NPC。不做独立的长期刷怪地图。
 

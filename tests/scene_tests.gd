@@ -90,15 +90,27 @@ func choose(action: String, mouse: bool = false) -> void:
 		report.call(found.has_focus(), "keyboard focus: " + action)
 		await tap(KEY_ENTER)
 
+func walk_point(point: Vector2) -> void:
+	report.call(await preload("res://tests/ground_walk.gd").walk(self,point),"physical ground route to " + str(point))
+func walk_target(id: String) -> void:
+	var target: Node2D = world.room.target_by_id(id)
+	if target == null:
+		report.call(false,"ground target exists " + id)
+		return
+	await walk_point(target.get_access_points()[0])
+	world.update_target()
+	report.call(world.selector.target == target,"2D target reached " + id)
 func walk_to(x: float) -> void:
-	var code: int = KEY_D if x > world.player.position.x else KEY_A
-	await key(code, true)
-	for i in 360:
-		if (code == KEY_D and world.player.position.x >= x) or (code == KEY_A and world.player.position.x <= x):
-			break
-		await frames(1)
-	await key(code, false)
-	report.call(absf(world.player.position.x - x) < 22.0, "walk via InputMap to " + str(x))
+	# Preserve F01–F12 business scripts; translate only their retired horizontal landmarks.
+	var landmarks := {
+		"tavern":{350:"barkeep",600:"toolbox",615:"toolbox",875:"cabinet",1130:"exit"},
+		"street":{145:"to_tavern",425:"noticeboard",550:"noticeboard_back",750:"to_office",980:"gatekeeper",1150:"town_exit"},
+		"office":{145:"to_street",455:"office_rules",825:"clerk",1145:"deadline_cabinet",610:"old_clothes_chest",320:"supply_drawer",990:"status_supplies"}}
+	var id: String = landmarks[world.model.scene_id].get(int(x),"")
+	if id.is_empty():
+		report.call(false,"unmapped legacy landmark " + str(x))
+		return
+	await walk_target(id)
 
 func shot(name: String) -> void:
 	if not capture:
@@ -125,6 +137,8 @@ func shot(name: String) -> void:
 		feature = "F11"
 	if "--feature=F12" in OS.get_cmdline_user_args():
 		feature = "F12"
+	if "--feature=F12.5" in OS.get_cmdline_user_args():
+		feature = "F12_5"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")
@@ -137,10 +151,10 @@ func start() -> void:
 	world.save_directory = "res://artifacts/unused-regression-save"
 	tree.root.add_child(world)
 	await frames()
-	report.call(world.room.model == world.model and world.player.position == Vector2(150, 514), "actual world instantiation and shared state")
+	report.call(world.room.model == world.model and world.player.position == Vector2(110, 588), "actual world instantiation and shared state")
 
 func stop() -> void:
-	for code in [KEY_A, KEY_D, KEY_E, KEY_I, KEY_ENTER, KEY_DOWN, KEY_ESCAPE]:
+	for code in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_E,KEY_I,KEY_ENTER,KEY_ESCAPE]:
 		await key(code, false)
 	world.queue_free()
 	await frames()
@@ -229,7 +243,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 		await frames()
 	await choose("confirm_reset")
 	await choose("reset")
-	report.call(world.model.inventory.is_empty() and not world.model.cabinet_open and world.player.position == Vector2(150,514) and not world.modal.visible and world.room.model == world.model, "F01-10 real UI reset restores scene and same model")
+	report.call(world.model.inventory.is_empty() and not world.model.cabinet_open and world.player.position == Vector2(110,588) and not world.modal.visible and world.room.model == world.model, "F01-10 real UI reset restores scene and same model")
 	# Both tools before opening: the second option must remain keyboard-selectable.
 	await walk_to(350)
 	await tap(KEY_E)
@@ -243,27 +257,33 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await key(KEY_D, true)
 	await frames(90)
 	await key(KEY_D, false)
-	report.call(world.player.position.x == 1210.0 and world.player.position.y == 514.0, "right boundary and fixed baseline")
+	report.call(world.player.position.x <= 1244.1 and world.player.position.x >= 1243.0, "F125-P01 right physical boundary")
+	await key(KEY_A,true)
+	await frames(4)
+	await key(KEY_A,false)
+	await walk_point(Vector2(1230,620))
 	await key(KEY_A, true)
 	await frames(330)
 	await key(KEY_A, false)
-	report.call(world.player.position.x == 70.0 and world.player.position.y == 514.0, "left boundary and fixed baseline")
+	report.call(world.player.position.x >= 35.9 and world.player.position.x <= 37.0, "F125-P01 left physical boundary")
 	await target_tests()
 	await stop()
 
 func target_tests() -> void:
+	world.selector.current_room = null
+	world.selector.target = null
 	var a = Target.new()
 	var b = Target.new()
 	a.interaction_id = "a"
 	b.interaction_id = "b"
-	a.position = Vector2(400,514)
-	b.position = Vector2(420,514)
+	a.position = Vector2(400,620)
+	b.position = Vector2(420,620)
 	world.add_child(a)
 	world.add_child(b)
-	var origin := Vector2(410,514)
+	var origin := Vector2(410,620)
 	var selected = world.selector.refresh(origin, [b,a])
 	report.call(selected == a and a.highlighted and not b.highlighted, "F01-08 equal distance stable ID unique highlight")
-	report.call(world.selector.refresh(Vector2(418,514), [a,b]) == b and not a.highlighted, "F01-08 nearest target wins")
+	report.call(world.selector.refresh(Vector2(418,620), [a,b]) == b and not a.highlighted, "F01-08 nearest target wins")
 	a.enabled = false
 	report.call(world.selector.refresh(origin, [a,b]) == b and not a.highlighted, "F01-08 disabled target")
 	b.queue_free()
@@ -271,6 +291,6 @@ func target_tests() -> void:
 	await frames()
 	report.call(world.selector.refresh(origin, [a,b]) == null, "F01-08 freed reference safe")
 	a.enabled = true
-	report.call(world.selector.refresh(Vector2(900,514), [a]) == null and not a.highlighted, "F01-08 out of range")
+	report.call(world.selector.refresh(Vector2(900,620), [a]) == null and not a.highlighted, "F01-08 out of range")
 	a.queue_free()
 	await frames()

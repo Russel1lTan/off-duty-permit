@@ -1,5 +1,7 @@
 extends Node2D
 var walking: bool = false
+var back_facing := false
+var front_facing := false
 var phase: float = 0.0
 const INK = Color("242424")
 func _process(delta: float) -> void:
@@ -17,4 +19,7 @@ func _draw() -> void:
 	draw_line(Vector2(0, -66), Vector2(21 - stride, -46), INK, 4, true)
 	draw_line(Vector2(-23, -105 - bob), Vector2(24, -105 - bob), INK, 4, true)
 	draw_rect(Rect2(-12, -120 - bob, 24, 14), INK, false, 3)
-	draw_circle(Vector2(7, -95 - bob), 2, INK)
+	if not back_facing:
+		draw_circle(Vector2(7, -95 - bob), 2, INK)
+		if front_facing:
+			draw_circle(Vector2(-7, -95 - bob), 2, INK)

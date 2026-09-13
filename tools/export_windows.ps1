@@ -1,5 +1,6 @@
-param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08','F09','F10','F11','F12')][string]$BranchId='F08')
+param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5')][string]$BranchId='F08')
 $ErrorActionPreference='Stop'
+if ($BranchId -eq 'F12.5') { $BranchId = 'F12_5' }
 $root=Split-Path $PSScriptRoot -Parent
 $logs=Join-Path $root "artifacts/$BranchId"
 $output=Join-Path $root "builds/$BranchId"

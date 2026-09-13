@@ -8,6 +8,7 @@ var active: bool = false
 var busy: bool = false
 var token: RefCounted
 var item_serial: int = 0
+var return_context: Dictionary = {}
 var settlement: Dictionary = {}
 var remaining: float = 0.0
 func configure(owner_world: Node2D, panel: PanelContainer) -> void:
@@ -22,6 +23,7 @@ func start(practice: bool = false, encounter_id: String = Data.ENCOUNTER) -> boo
 	token = world.model.begin_battle(state)
 	if token == null:
 		return false
+	return_context = {"scene":world.model.scene_id,"foot":world.player.get_foot_position(),"facing":world.player.facing}
 	settlement.clear()
 	ui.result_lines.clear()
 	ui.status_popup.hide()
@@ -43,6 +45,11 @@ func request_action(action: String) -> bool:
 		if not settlement.get("ok",false):
 			finish()
 			return false
+		var foot: Vector2 = return_context.get("foot",world.player.global_position)
+		if not world.room.is_safe_foot_position(world.room.to_local(foot)):
+			foot = world.room.find_spawn("default").global_position
+		world.player.place_foot(foot,return_context.get("facing",Vector2.DOWN))
+		world.interact_armed = false
 		world.model.end_battle()
 		active = false
 		ui.hide()

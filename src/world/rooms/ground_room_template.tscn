@@ -1,0 +1,86 @@
+[gd_scene load_steps=13 format=3]
+[ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Bottom"]
+size = Vector2(1232, 24)
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(24, 268)
+[sub_resource type="RectangleShape2D" id="Barkeep"]
+size = Vector2(200, 28)
+[sub_resource type="RectangleShape2D" id="Toolbox"]
+size = Vector2(72, 26)
+[sub_resource type="RectangleShape2D" id="Cabinet"]
+size = Vector2(110, 32)
+[sub_resource type="RectangleShape2D" id="Table"]
+size = Vector2(152, 36)
+[node name="GroundRoomTemplate" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("3")
+room_style = "template"
+[node name="GroundVisual" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("4")
+street_texture = false
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="Top" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 416.0)
+shape = SubResource("Top")
+[node name="Bottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(640.0, 660.0)
+shape = SubResource("Bottom")
+[node name="Left" type="CollisionShape2D" parent="Borders"]
+position = Vector2(12.0, 538.0)
+shape = SubResource("Left")
+[node name="Right" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1268.0, 538.0)
+shape = SubResource("Right")
+[node name="Cabinet" type="Node2D" parent="."]
+position = Vector2(880.0, 478)
+script = ExtResource("2")
+interaction_id = ""
+display_name = "模板壁柜"
+kind = "cabinet"
+caption = "壁柜示范"
+footprint = Rect2(-55.0, -32, 110, 32)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="Cabinet"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cabinet/Base"]
+position = Vector2(0, -16.0)
+shape = SubResource("Cabinet")
+[node name="Access" type="Marker2D" parent="Cabinet"]
+position = Vector2(0.0, 32)
+[node name="Table" type="Node2D" parent="."]
+position = Vector2(586.0, 576)
+script = ExtResource("2")
+interaction_id = ""
+display_name = ""
+kind = "table"
+caption = ""
+footprint = Rect2(-76.0, -36, 152, 36)
+solid_enabled = true
+[node name="Base" type="StaticBody2D" parent="Table"]
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table/Base"]
+position = Vector2(0, -18.0)
+shape = SubResource("Table")
+[node name="Entrances" type="Node2D" parent="."]
+[node name="default" type="Marker2D" parent="Entrances"]
+position = Vector2(110, 588)
+[node name="from_corridor" type="Marker2D" parent="Entrances"]
+position = Vector2(1160, 584)
+[node name="default_safe" type="Marker2D" parent="Entrances"]
+position = Vector2(110,588)
