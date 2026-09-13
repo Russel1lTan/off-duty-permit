@@ -1,0 +1,46 @@
+{
+  "code_commit": "b9e613713e3d205982b52dfe0405307e9800196b",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "root_version": 2,
+  "rpg_schema_version": 1,
+  "fixtures": {
+    "before": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\before\\slot.json",
+      "sha256": "0F3586F02D721B3FBFF5A1E1AB30C528F55BEFBE6A303372BC91E2E3396638C1"
+    },
+    "open": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\open\\slot.json",
+      "sha256": "525DBC1250DD9D7809D463F5F43CEF1604F6EDE76CA5708D480007D25251805C"
+    },
+    "form": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\form\\slot.json",
+      "sha256": "EE761D8D10323E5A5A76AE9C184917C13A883CE65B6AD182BA22DF4C61A54FBF"
+    },
+    "permit": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\permit\\slot.json",
+      "sha256": "D6BC0B1904CD2D2CBD4284250D51EC2E90D37E141BBDDA5DD5BE269E2950945D"
+    },
+    "sign": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\sign\\slot.json",
+      "sha256": "3A844D6E7478A3C1D9C1E716B65605161084E847AA8FE1A51B1114FFAE39FD07"
+    },
+    "gate": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F04\\cross-41be86ddeaf04fff9b93ed394f7bfae4\\gate\\slot.json",
+      "sha256": "9096B8F4ACDE4F29A3C72E19535C49CFBF5E7288CB7C79D13423503B4580528D"
+    },
+    "victory": {
+      "source": "artifacts\\F08\\native-victory\\save\\slot.json",
+      "sha256": "9B19403C9BED246C004A75DBF330BCF68C0F17B895C48266D80B0433F2392592",
+      "actual_exported_exe": true
+    },
+    "defeat": {
+      "source": "artifacts\\F08\\native-defeat\\save\\slot.json",
+      "sha256": "BAD69C187D9D16D5F746EBB1064F6BDFE8E68500312E1C9386BDD0EAA450EEF7",
+      "actual_exported_exe": true
+    },
+    "legacy_settled": {
+      "source": "artifacts\\F08-verified-source\\artifacts\\F08\\legacy-cross-c42c083e385c46988d6f9cfa5db8200c\\victory\\slot.json",
+      "sha256": "783003B3ECC456FFCA67DEA0D45AE43BA6C2BB435DBD1DF8708F2F2CF67D95C1"
+    }
+  }
+}

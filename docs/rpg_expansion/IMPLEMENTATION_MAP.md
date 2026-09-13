@@ -17,3 +17,11 @@
 | 导出 | tools/export_windows.ps1 与 Windows Desktop 预设，便携和普通路径保持不变 |
 用户原 project.godot SHA256 F1DFDDC9007150DBA10BC99F9B79254F676F2F07F1D62027FAA5850F92151503。
 拆分规格从用户 Codex_RPG_F08_TO_F13.md 合订版恢复；原合订版及 START 文件未覆盖。
+
+
+F08完成映射：
+- 库存/用品/HP/XP/账本事务实际集中 GameStateModel，不另建 InventoryModel。
+- 奖励摘要复用 BattleUI.result_lines 与真实可见 detail_rows，UI只读已提交收据，不另建冗余奖励Autoload。
+- 测试 tests/f08_tests.gd + tests/f08_legacy_process.gd；原生 tools/verify_f08_package.ps1。
+- 旧格式1，新格式2/schema1；F09规划根3/schema2。实际F08旧档夹具 tests/fixtures/f08。
+- 最终测试代码 b9e613713e3d205982b52dfe0405307e9800196b；详见 docs/test_reports/F08.md。

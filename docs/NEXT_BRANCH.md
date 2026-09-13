@@ -1,10 +1,16 @@
-# 下一分支 · F08 候选
+# F09 · READY，尚未启动
 
-F07 已 VERIFIED / RELEASE_READY，本轮结束，不自动启动 F08。
-推荐方向：探索与战斗角色视觉统一。完整任务卡：docs/branches/F08.md。
-状态：CANDIDATE_NOT_STARTED，尚无 F08 分支或实现。
+F08完整验收通过。下一轮仅做F09：装备、基础属性与人物界面。
+目标分支 feature/f09-equipment-character-stats，从当前 feature/f08-items-inventory-loot 最终真实HEAD串行派生；受测运行时代码 b9e613713e3d205982b52dfe0405307e9800196b，其后仅交接文档/夹具。
 
-安全基线：启动时从 feature/f07-combat-usability 的实际已验收 HEAD 串行派生；运行时受测提交 2299ae10608b34b213c36cdbf689080fbddec230，随后仅交接文档。
-先读 AGENTS、PROJECT_STATE、DECISIONS、F07 报告及 Git 状态；不重建、不覆盖用户 project.godot 修改。
-试玩目录 builds/F07，压缩包 builds/OffDutyPermit-Windows-F07.zip；F05/F06 历史包与分支保留。
-无已知必测阻塞；人工试玩 NOT_RUN，包未签名，本机以外硬件未验证。
+完整任务卡：[branches/F09.md](branches/F09.md)。
+启动入口：[rpg_expansion/prompts/F09_PROMPT.md](rpg_expansion/prompts/F09_PROMPT.md)。
+共享规则、数据和迁移：[CONTRACTS](rpg_expansion/CONTRACTS.md)、[CONTENT_CATALOG](rpg_expansion/CONTENT_CATALOG.md)、[SAVE_MIGRATIONS](rpg_expansion/SAVE_MIGRATIONS.md)、[QA_RULES](rpg_expansion/QA_RULES.md)。
+
+交付：公章/围裙/眼镜/外套、三个槽位，真实领取/穿脱/比较，C人物页、唯一StatCalculator，装备影响真实战斗与保存。
+库存包含已装备总量，穿脱不增减数量；提高最大HP不治疗，降低夹取。基础目标24/6/8/0，明确将F08技能12改为F09技能8并回归。
+保持F08食品/药水/奖励、原两非战斗主线和F07图形，不提前做F10等级/技能点、F12状态。
+
+F08现存唯一HP为model.player.hp、XP为model.xp_total，保存root2/schema1；F09升root3/schema2，原数量/HP/XP/种子/账本保留并补空装备。真实夹具 tests/fixtures/f08。
+完成全部F09必测表、历史回归、三尺寸实际画面、旧档迁移、跨进程、Windows实际装备战斗闭环后才VERIFIED。
+不自动启动F09；用户原project.godot与原始规划文件保持未提交，禁止覆盖。人工试玩仍NOT_RUN。

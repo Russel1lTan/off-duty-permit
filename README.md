@@ -1,6 +1,6 @@
 # 下班许可证 · F08 试玩样章
 
-F08 已实现，最终导出验收进行中。保留三个房间、两条非战斗主线与 F07 原创线稿战斗，加入真实背包、食品药水、胜利奖励和持久 HP/经验。
+F08 已验收，状态 VERIFIED。保留三个房间、两条非战斗主线与 F07 原创线稿战斗，加入真实背包、食品药水、胜利奖励和持久 HP/经验。
 
 ## 操作与完整流程
 
@@ -19,7 +19,7 @@ A/D 或左右移动，靠近 E；I 背包；Esc 逐层返回或暂停。方向�
 
 ## 启动与保存
 
-Godot 4.6.1 打开 project.godot 按 F5。Windows 包目标为 builds/F08/OffDutyPermit.exe 和 builds/OffDutyPermit-Windows-F08.zip；最终验证状态见 docs/test_reports/F08.md。
+Godot 4.6.1 打开 project.godot 按 F5。Windows 试玩包为 builds/F08/OffDutyPermit.exe 和 builds/OffDutyPermit-Windows-F08.zip；最终验证状态见 docs/test_reports/F08.md。
 EXE 与 PCK 放同目录；Start-Portable.cmd 使用包目录 save，普通 EXE 使用 Godot 用户数据目录，两者独立。
 
 单槽手动保存：slot.json、上一有效 slot.bak。仅稳定探索/暂停可保存；背包、对话、战斗、奖励及切场景期间禁止保存。读档回到原房间安全入口。
@@ -34,3 +34,5 @@ powershell -File tools/verify.ps1 -GodotPath D:/Code/Godot_v4.6.1-stable_win64.e
 
 实际状态、截图、日志、包校验值统一见 docs/test_reports/F08.md；F09 任务卡见 docs/NEXT_BRANCH.md，本轮不启动。
 Windows x64 本机验证，包未签名；人工试玩 NOT_RUN。不承诺断电下绝对原子保存。
+
+最终验收：1016自动断言/25阶段、1125图形断言、6个实际Windows包阶段全部通过。受测代码 b9e613713e3d205982b52dfe0405307e9800196b。ZIP SHA256 3B9210AEBC3973C5CA6CDDF0DEEAD82CE28611CE0257407F986A385D40EAB63A。F09 READY，未启动。
