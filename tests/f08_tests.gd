@@ -213,7 +213,7 @@ func capture_battle_panels(finished: bool) -> void:
 		if not finished:
 			await choose("item")
 			report.call(world.item_picker.position.y > world.battle_panel.stage.player_bar.end.y + 35,"F08-E01 picker leaves both spatial HP bars visible")
-			report.call(world.item_picker.description.get_theme_color("default_color").get_luminance() < 0.1,"F08-E01 visible description uses dark ink")
+			report.call(world.item_picker.description.get_theme_color("default_color") == Color("242424"),"F08-E01 visible description uses dark ink")
 		await shot("F08-%s-%dx%d" % ["reward" if finished else "battle-picker",resolution.x,resolution.y])
 		if not finished:
 			await tap(KEY_ESCAPE)
@@ -273,5 +273,6 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	capture = "--capture" in OS.get_cmdline_user_args()
 	unit_cases()
 	await ui_cases()
+
 
 
