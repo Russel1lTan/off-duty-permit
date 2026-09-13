@@ -3,7 +3,12 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $bundle=Join-Path $root "artifacts/$BranchId/native-$($Phase.Split('-')[0])"
 New-Item -ItemType Directory -Force $bundle | Out-Null
-Copy-Item (Join-Path $root "builds/$BranchId/OffDutyPermit.exe"),(Join-Path $root "builds/$BranchId/OffDutyPermit.pck") $bundle -Force
+foreach($artifactName in @('OffDutyPermit.exe','OffDutyPermit.pck')) {
+ $sourceFile=Join-Path $root "builds/$BranchId/$artifactName"
+ $targetFile=Join-Path $bundle $artifactName
+ if((Test-Path -LiteralPath $targetFile) -and (Get-FileHash $sourceFile).Hash -eq (Get-FileHash $targetFile).Hash){continue}
+ Copy-Item -LiteralPath $sourceFile -Destination $targetFile -Force
+}
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System;
