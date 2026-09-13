@@ -12,7 +12,7 @@ func logic_tests() -> void:
 	report.call(battle.enemy_act().amount == 7 and battle.player.hp == 17 and battle.enemy_act().is_empty(), "F06 deterministic single enemy action")
 	battle.next_turn()
 	battle.act("skill")
-	report.call(battle.enemy.hp == 12 and battle.skill_used, "F06 skill deals 12 once")
+	report.call(battle.enemy.hp == 16 and battle.skill_used, "F09 baseline skill deals 8 once")
 	battle.enemy_act()
 	battle.next_turn()
 	var used = model.try_use_item("healing_tonic","battle","logic-1",token)
@@ -72,7 +72,7 @@ func settle() -> void:
 	report.call(not world.battle.busy, "F06 action feedback completes")
 func play_battle(outcome: String) -> void:
 	if outcome == "victory":
-		for action in ["attack","skill","item","attack","attack"]:
+		for action in ["attack","skill","item","attack","attack","attack"]:
 			await choose(action)
 			if action == "item":
 				await choose_item("healing_tonic")

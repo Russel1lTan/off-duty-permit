@@ -1,6 +1,6 @@
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateSet('F01','F02','F03','F04','F05','F06','F07','F08')][string]$BranchId = 'F08',
+    [ValidateSet('F01','F02','F03','F04','F05','F06','F07','F08','F09')][string]$BranchId = 'F08',
     [int]$TimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
@@ -14,8 +14,8 @@ $stages = @(
     @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd','--',"--feature=$BranchId")},
     @{Name='smoke'; Args=@('--headless','--path',$projectRoot,'--quit-after','180')}
 )
-if ($BranchId -in @('F03','F04','F05','F06','F07','F08')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
-if ($BranchId -in @('F04','F05','F06','F07','F08')) {
+if ($BranchId -in @('F03','F04','F05','F06','F07','F08','F09')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
+if ($BranchId -in @('F04','F05','F06','F07','F08','F09')) {
     $testScope = "res://artifacts/F04/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('before','open','form','permit','sign','gate')) {
         foreach ($phase in @('write','read')) {
@@ -24,7 +24,7 @@ if ($BranchId -in @('F04','F05','F06','F07','F08')) {
     }
     $stages += @{Name='cross-title-exit';Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/save_process.gd','--','title_exit','before',"$testScope/empty")}
 }
-if ($BranchId -in @('F06','F07','F08')) {
+if ($BranchId -in @('F06','F07','F08','F09')) {
     $battleScope = "res://artifacts/F06/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($outcome in @('victory','defeat')) {
         foreach ($phase in @('write','read')) {
@@ -32,11 +32,19 @@ if ($BranchId -in @('F06','F07','F08')) {
         }
     }
 }
-if ($BranchId -eq 'F08') {
+if ($BranchId -in @('F08','F09')) {
     $legacyScope = "res://artifacts/F08/legacy-cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($fixture in @('before','victory')) {
         foreach ($phase in @('write','read')) {
             $stages += @{Name="cross-legacy-$fixture-$phase";Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/f08_legacy_process.gd','--',$phase,$fixture,"$legacyScope/$fixture")}
+        }
+    }
+}
+if ($BranchId -eq 'F09') {
+    $gearScope = "res://artifacts/F09/cross-$([Guid]::NewGuid().ToString('N'))"
+    foreach ($checkpoint in @('equipment','f08')) {
+        foreach ($phase in @('write','read')) {
+            $stages += @{Name="cross-f09-$checkpoint-$phase";Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/f09_process.gd','--',$phase,$checkpoint,"$gearScope/$checkpoint")}
         }
     }
 }

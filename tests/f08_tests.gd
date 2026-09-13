@@ -3,7 +3,7 @@ const Registry = preload("res://src/rpg/content_registry.gd")
 const Rewards = preload("res://src/rpg/reward_service.gd")
 func unit_cases() -> void:
 	var m := SaveModel.new()
-	report.call(m.registry.error.is_empty() and m.registry.items.size() == 9,"F08 definitions validated before play")
+	report.call(m.registry.error.is_empty() and m.registry.items.size() == 13,"F08 definitions validated before play")
 	for field in ["item_id","min_qty","max_qty","chance_bp"]:
 		var bad_tables: Dictionary = m.registry.rewards.duplicate(true)
 		bad_tables[m.ENCOUNTER_SOURCE].drops[0][field] = "unknown" if field == "item_id" else -1
@@ -189,6 +189,8 @@ func ui_cases() -> void:
 	await settle()
 	await choose("attack")
 	await settle()
+	await choose("attack")
+	await settle()
 	report.call(world.model.xp_total == 12 and world.model.get_item_count("admin_staples") == 2 and world.battle_panel.log_label.text.contains("经验 +12"),"F08-R01 actual reward summary matches model")
 	report.call(not world.menu.save_current().ok,"F08-S03 reward UI save blocked")
 	await capture_battle_panels(true)
@@ -198,7 +200,7 @@ func ui_cases() -> void:
 		world.battle.finish()
 	report.call(world.model.to_save_dict() == receipt and world.model.rewards.roll_calls == rng_calls,"F08-R04 result refresh read only")
 	await choose("return")
-	report.call(world.model.player.hp == 8 and not world.player.input_locked,"F08 persistent victory HP after return")
+	report.call(world.model.player.hp == 1 and not world.player.input_locked,"F08 persistent victory HP after return")
 	world.menu.service = SaveService.new("res://artifacts/F08/ui-save-" + str(Time.get_ticks_usec()))
 	report.call(world.menu.save_current().ok,"F08-R07 actual post reward save")
 	var saved: Dictionary = world.menu.service.load_save().data
