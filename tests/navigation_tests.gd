@@ -11,7 +11,7 @@ class FaultRouter:
 			candidate.get_node("Entrances").free()
 		else:
 			for marker in candidate.get_node("Entrances").get_children():
-				marker.position = Vector2(-500, 0)
+				marker.position = Vector2(752,560) if fault_mode == "occupied" else Vector2(-500, 0)
 		return candidate
 
 func arrive(scene_id: String, entry: String) -> void:
@@ -72,7 +72,7 @@ func failure_contracts() -> void:
 	report.call(not original_router.request_transition("missing","default"), "F02-06 unknown scene rejected")
 	report.call(world.room == before_room and world.modal.visible and not original_router.transitioning, "F02-06 unknown scene preserves room and explains failure")
 	await choose("close")
-	for mode in ["load","no_entry","unsafe"]:
+	for mode in ["load","no_entry","unsafe","occupied"]:
 		var fault := FaultRouter.new()
 		fault.fault_mode = mode
 		tree.root.add_child(fault)

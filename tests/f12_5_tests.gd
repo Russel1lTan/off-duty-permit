@@ -114,8 +114,9 @@ func spatial_selection() -> void:
 	report.call(world.selector.refresh(Vector2(3015,3000),[a,b]) == b,"F125-I02 beyond8 switches")
 	world.selector.target = null
 	report.call(world.selector.refresh(Vector2(2936,3000),[a]) == a and world.selector.refresh(Vector2(2935.99,3000),[a]) == null,"F125-I02 radius boundary64")
+	var far_anchor := Marker2D.new(); far_anchor.position = Vector2(-100,0); a.add_child(far_anchor)
 	var anchor := Marker2D.new(); anchor.position = Vector2(100,0); a.add_child(anchor)
-	report.call(world.selector.refresh(Vector2(3100,3000),[a]) == a,"F125-I08 external multiple anchor support")
+	report.call(world.selector.refresh(Vector2(3100,3000),[a]) == a and a.get_access_points().size() == 2,"F125-I08 two external anchors one target")
 	a.enabled = false
 	report.call(world.selector.refresh(Vector2(3100,3000),[a]) == null,"F125-I08 invalid old target clears immediately")
 	a.queue_free(); b.queue_free(); await frames()
@@ -124,6 +125,13 @@ func spatial_selection() -> void:
 	world.player.place_foot(Vector2(110,588))
 	await tap(KEY_E)
 	report.call(not world.modal.visible and world.model.inventory.is_empty(),"F125-I05 E revalidates stale spatial target")
+	var removed = Target.new()
+	removed.interaction_id = "removed_fixture"
+	removed.position = world.player.position
+	world.room.add_child(removed); world.update_target()
+	report.call(world.selector.target == removed,"F125-I05 temporary target selected")
+	removed.queue_free(); await tap(KEY_E)
+	report.call(not world.modal.visible,"F125-I05 E after target deletion cannot invoke stale object")
 	await walk_target("cabinet")
 	await key(KEY_E,true)
 	report.call(world.modal.visible,"F125-I07 locked cabinet remains interactable")
@@ -146,6 +154,13 @@ func modal_locks() -> void:
 		await shot("F125-modal-"+str(code))
 		await tap(KEY_ESCAPE)
 		report.call(world.can_explore(),"F125-M07 final close unlocks "+str(code))
+	for kind in ["dialogue","reward"]:
+		world.show_panel("输入锁夹具","原生模态输入边界",[world.option("关闭","close")],kind)
+		var before: Vector2 = world.player.position
+		for code in [KEY_W,KEY_A,KEY_S,KEY_D]:
+			await key(code,true); await frames(3); await key(code,false)
+		report.call(world.player.position == before,"F125-M06 explicit four-way "+kind+" modal")
+		await tap(KEY_ESCAPE)
 	await tap(KEY_I)
 	world.show_character()
 	await tap(KEY_ESCAPE)

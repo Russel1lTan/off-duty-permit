@@ -237,6 +237,10 @@ func ui_statuses() -> void:
 			await activate(row.get_child(4))
 			report.call(world.battle_panel.status_description.is_visible_in_tree() and world.battle_panel.status_description.text.contains("自身完整回合") and world.battle_panel.status_description.text.contains("次遭遇"),"F12-U01 full list units visible")
 			await shot("F12-status-list-%dx%d" % [resolution.x,resolution.y])
+			var exploration_foot: Vector2 = world.player.position
+			for movement_key in [KEY_W,KEY_A,KEY_S,KEY_D]:
+				await key(movement_key,true); await frames(3); await key(movement_key,false)
+			report.call(world.player.position == exploration_foot and world.player.velocity == Vector2.ZERO,"F125-M06 actual status details lock all exploration directions")
 			world.battle_panel.status_description.scroll_to_line(18); await frames(4)
 			await shot("F12-status-list-long-%dx%d" % [resolution.x,resolution.y])
 			await tap(KEY_ESCAPE)
