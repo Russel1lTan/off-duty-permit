@@ -11,6 +11,7 @@ var detail_rows: Array[Label] = []
 var turn_label: Label
 var hint: Label
 var stage: Control
+var result_lines: Array[String] = []
 var feedback: Dictionary = {}
 var state: RefCounted
 var busy: bool = false
@@ -101,22 +102,23 @@ func availability(action: String) -> String:
 	if action == "skill" and state.skill_used:
 		return "已用尽 · 本场不能再次使用"
 	if action == "item":
-		if state.item_used:
-			return "已用尽 · 凉茶已经喝完"
-		if state.player.hp == state.player.max_hp:
-			return "满血不可用 · 受伤后再喝"
+		return "打开背包选择 · 取消不耗回合"
 	return "可使用"
 func show_details(action: String) -> void:
 	selected = action
 	if details == null or state == null:
+		return
+	if action == "return" and not result_lines.is_empty():
+		for i in 3:
+			detail_rows[i].text = result_lines[i] if i < result_lines.size() else ""
 		return
 	var descriptions := {
 		"attack":"敲柜门 / 普通攻击
 目标：催办柜 · 伤害 6 · 不限次数",
 		"skill":"据理力争 / 特殊技能
 目标：催办柜 · 伤害 12 · 每场一次",
-		"item":"半杯凉茶 / 战斗道具
-目标：自己 · 恢复 10 HP · 每场一份",
+		"item":"道具 / 共用背包
+目标：自己 · 确认使用才消耗数量和回合",
 		"return":"遭遇已结束
 主线物品不受影响。返回后可手动保存。"
 	}
@@ -142,7 +144,7 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 
 据理力争","
 
-半杯凉茶","返回探索"]
+道具","返回探索"]
 	var finished: bool = not battle.outcome.is_empty() and not busy
 	for i in 4:
 		var button: Button = options_box.get_child(i)

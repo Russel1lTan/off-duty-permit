@@ -5,8 +5,7 @@ static func player_action(player: RefCounted, enemy: RefCounted, action: String)
 		return {}
 	var data: Dictionary = Data.ACTIONS[action]
 	if action == "item":
-		var healed: int = player.change_hp(data.heal)
-		return {"target":"player", "heal":true, "amount":healed, "text":"你喝下凉茶，HP +%d。" % healed}
+		return {}
 	var damage: int = -enemy.change_hp(-data.damage)
 	return {"target":"enemy", "heal":false, "amount":damage, "text":"%s：催办柜 HP -%d。" % [data.name,damage]}
 static func enemy_action(player: RefCounted) -> Dictionary:

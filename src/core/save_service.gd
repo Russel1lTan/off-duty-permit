@@ -15,7 +15,8 @@ func _read(path: String) -> Dictionary:
 	if file == null:
 		return _error("无法读取存档（权限或文件访问错误）。")
 	var parser := JSON.new()
-	var code := parser.parse(file.get_as_text())
+	var raw_text := file.get_as_text()
+	var code := parser.parse(raw_text)
 	file.close()
 	if code != OK:
 		return _error("存档 JSON 损坏。")
@@ -27,7 +28,7 @@ func _read(path: String) -> Dictionary:
 		return _error("结尾状态不能作为探索存档。")
 	var canonical := Model.new()
 	canonical.load_from_dict(parser.data)
-	return {"ok":true, "data":canonical.to_save_dict(), "error":"", "backup":false}
+	return {"ok":true, "data":canonical.to_save_dict(), "error":"", "backup":false, "raw":raw_text, "legacy":parser.data.version == 1}
 
 func load_save() -> Dictionary:
 	var current := _read(directory.path_join("slot.json"))
@@ -75,6 +76,11 @@ func save_snapshot(data: Dictionary) -> Dictionary:
 		return _error("临时存档验证失败，原存档保留。")
 	var previous := _read(slot)
 	if previous.ok:
+		if previous.legacy:
+			var legacy_path := directory.path_join("slot.f07.original.json")
+			if not FileAccess.file_exists(legacy_path):
+				if _write(legacy_path,previous.raw) != OK or FileAccess.get_file_as_string(legacy_path) != previous.raw:
+					return _error("旧档原件备份失败；没有覆盖原档。")
 		var backup_temp := directory.path_join("backup.tmp")
 		if _write(backup_temp, JSON.stringify(previous.data)) != OK or not _read(backup_temp).ok:
 			return _error("备份写入失败，原存档保留。")

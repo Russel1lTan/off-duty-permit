@@ -1,0 +1,47 @@
+{
+  "commit": "b95831a870edde4963a3b49ff569f96479bcb960",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "generated_by": "Original F07 tools/verify.ps1 and SaveService, before F08 source edits",
+  "files": [
+    {
+      "fixture": "before.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\before\\slot.json",
+      "sha256": "f8e2734c875521c9f72a433684a26613c8aac3b41003a2b4b33069316e9b9d07"
+    },
+    {
+      "fixture": "open.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\open\\slot.json",
+      "sha256": "0e43472de8375e8d698c6684c8158c1130200b1fbeee3b53468a9395b6d7aed0"
+    },
+    {
+      "fixture": "form.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\form\\slot.json",
+      "sha256": "4075dbd190b0e539a11d056f095a74e4e8ae1597254ef5cc96b231ef52f50a9c"
+    },
+    {
+      "fixture": "permit.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\permit\\slot.json",
+      "sha256": "ffd7103d875c0411634defec71d40beb3621a971642ceb58bec1dc256f1ce9f9"
+    },
+    {
+      "fixture": "sign.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\sign\\slot.json",
+      "sha256": "a9d70ff90da390cf463e2c9b070cf58763cc3f28942999cca50793f397378193"
+    },
+    {
+      "fixture": "gate.json",
+      "source": "artifacts\\F04\\cross-4bef3f6dc6eb48db844e7a19ddddb774\\gate\\slot.json",
+      "sha256": "cb706b113e2ce95a034fd977d8890884542b0905899a042f5a6f487eae299d3b"
+    },
+    {
+      "fixture": "victory.json",
+      "source": "artifacts\\F06\\cross-1e7dc97e1347439dac923a2679baf8ed\\victory\\slot.json",
+      "sha256": "0b53dbea1f290f7cf0517a14c84eeab98cb2ba3d0ee5060b97293db018e051dd"
+    },
+    {
+      "fixture": "defeat.json",
+      "source": "artifacts\\F06\\cross-1e7dc97e1347439dac923a2679baf8ed\\defeat\\slot.json",
+      "sha256": "cb83f5fbb41998f5c755eb32f5d8029b7ecb9ad9533e6f522d7b9af838ad4f56"
+    }
+  ]
+}

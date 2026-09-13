@@ -23,7 +23,37 @@ func tap(code: int) -> void:
 	await key(code, true)
 	await key(code, false)
 
+func activate(button: Button, mouse: bool = false) -> void:
+	if button.get_parent() == world.item_picker.list:
+		world.item_picker.scroll.ensure_control_visible(button)
+		await frames(3)
+	if mouse:
+		var point: Vector2 = tree.root.get_final_transform() * button.get_global_rect().get_center()
+		for pressed in [true,false]:
+			var event := InputEventMouseButton.new()
+			event.position = point
+			event.global_position = point
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = pressed
+			Input.parse_input_event(event)
+			await frames(2)
+	else:
+		button.grab_focus()
+		await tap(KEY_ENTER)
+
+func choose_item(id: String, mouse: bool = false) -> void:
+	for button in world.item_picker.list.get_children():
+		if button.get_meta("item_id","") == id:
+			await activate(button,mouse)
+			await activate(world.item_picker.use_button,mouse)
+			return
+	report.call(false,"item picker contains " + id)
+
 func choose(action: String, mouse: bool = false) -> void:
+	if world.inventory_active():
+		if action in ["close","confirm_reset"]:
+			await activate(world.item_picker.close_button if action == "close" else world.item_picker.reset_button,mouse)
+			return
 	var panel: PanelContainer = world.battle_panel if world.battle_active() else (world.ending if world.ending.visible else world.modal)
 	var found: Button = null
 	for button in panel.options_box.get_children():
@@ -76,6 +106,8 @@ func shot(name: String) -> void:
 		feature = "F06"
 	if "--feature=F07" in OS.get_cmdline_user_args():
 		feature = "F07"
+	if "--feature=F08" in OS.get_cmdline_user_args():
+		feature = "F08"
 	var directory: String = "res://artifacts/" + feature + "/visual"
 	DirAccess.make_dir_recursive_absolute(directory)
 	var result := img.save_png(directory + "/" + name + ".png")
@@ -150,7 +182,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	await tap(KEY_E)
 	await frames(12)
 	await key(KEY_A, false)
-	report.call(world.player.position == pos and world.modal.kind == "inventory" and world.model.inventory.is_empty(), "F01-06 inventory blocks movement and E")
+	report.call(world.player.position == pos and world.inventory_active() and world.model.inventory.is_empty(), "F01-06 inventory blocks movement and E")
 	await tap(KEY_I)
 	report.call(not world.modal.visible and not world.player.input_locked, "F01-07 I closes inventory")
 	await stop()
@@ -171,7 +203,7 @@ func run(owner_tree: SceneTree, check: Callable) -> void:
 	report.call(world.model.inventory["cabinet_key"] == 1, "F01-04 real repeated borrowing")
 	await choose("close")
 	await tap(KEY_I)
-	report.call(world.modal.body.text.contains("柜子钥匙 ×1") and world.modal.body.text.contains("撬棍 ×1") and world.modal.body.text.contains("空白申请表 ×1"), "inventory displays all names quantities and uses")
+	report.call(world.item_picker.list.get_child_count() == 3 and world.item_picker.list.get_child(0).text.contains("空白申请表 ×1") and world.item_picker.list.get_child(1).text.contains("柜子钥匙 ×1") and world.item_picker.list.get_child(2).text.contains("撬棍 ×1"), "inventory displays all names quantities and uses")
 	if capture:
 		for resolution in [Vector2i(960,540), Vector2i(1280,720), Vector2i(1920,1080)]:
 			DisplayServer.window_set_size(resolution)

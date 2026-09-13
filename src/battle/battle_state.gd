@@ -8,16 +8,15 @@ var turn: int = 1
 var phase: String = "player"
 var outcome: String = ""
 var skill_used: bool = false
-var item_used: bool = false
+
 func can_act(action: String) -> bool:
-	return phase == "player" and outcome.is_empty() and Data.ACTIONS.has(action) and not (action == "skill" and skill_used) and not (action == "item" and (item_used or player.hp == player.max_hp))
+	return phase == "player" and outcome.is_empty() and Data.ACTIONS.has(action) and not (action == "skill" and skill_used)
 func act(action: String) -> Dictionary:
-	if not can_act(action):
+	if action == "item" or not can_act(action):
 		return {}
 	# Consume the phase before resolving: even synchronous repeated calls cannot act twice.
 	phase = "enemy"
 	skill_used = skill_used or action == "skill"
-	item_used = item_used or action == "item"
 	var event: Dictionary = Resolver.player_action(player,enemy,action)
 	if enemy.hp == 0:
 		outcome = "victory"

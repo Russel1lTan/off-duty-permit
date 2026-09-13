@@ -6,6 +6,9 @@ var ui: PanelContainer
 var state: RefCounted
 var active: bool = false
 var busy: bool = false
+var token: RefCounted
+var item_serial: int = 0
+var settlement: Dictionary = {}
 var remaining: float = 0.0
 func configure(owner_world: Node2D, panel: PanelContainer) -> void:
 	world = owner_world
@@ -15,21 +18,37 @@ func start() -> bool:
 	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or world.model.battle_results.has(Data.ENCOUNTER):
 		return false
 	state = State.new()
+	state.player = world.model.player
+	token = world.model.begin_battle(state)
+	if token == null:
+		return false
+	settlement.clear()
+	ui.result_lines.clear()
 	active = true
 	busy = false
-	ui.log_label.text = "催办柜发出挑战。你先行动；敌人反击 7 点，技能和凉茶各一次。"
+	ui.log_label.text = "催办柜发出挑战。你先行动；敌人反击 7 点。道具来自背包，技能每场一次。"
 	ui.show()
 	ui.refresh(state,busy)
 	world.sync_input_lock()
 	return true
 func request_action(action: String) -> bool:
-	if not active or busy:
+	if not active or busy or world.inventory_active():
 		return false
 	if action == "return":
 		if state.outcome.is_empty():
 			return false
+		if not settlement.get("ok",false):
+			finish()
+			return false
+		world.model.end_battle()
 		active = false
 		ui.hide()
+		world.sync_input_lock()
+		return true
+	if action == "item":
+		if not state.can_act("item"):
+			return false
+		world.item_picker.open(world.model,"battle")
 		world.sync_input_lock()
 		return true
 	var event: Dictionary = state.act(action)
@@ -51,9 +70,7 @@ func _process(delta: float) -> void:
 	if remaining > 0:
 		return
 	if not state.outcome.is_empty():
-		world.model.record_battle_result(Data.ENCOUNTER,state.outcome)
-		busy = false
-		ui.refresh(state,false)
+		finish()
 	elif state.phase == "enemy":
 		var event: Dictionary = state.enemy_act()
 		event["action"] = "enemy"
@@ -62,3 +79,42 @@ func _process(delta: float) -> void:
 		state.next_turn()
 		busy = false
 		ui.refresh(state,false)
+
+
+func request_item(id: String) -> bool:
+	if not active or busy or not world.inventory_active() or state.phase != "player":
+		return false
+	busy = true
+	item_serial += 1
+	var result: Dictionary = world.model.try_use_item(id,"battle","battle:%d" % item_serial,token)
+	if not result.ok:
+		busy = false
+		world.item_picker.show_result(result)
+		return false
+	state.phase = "enemy"
+	world.item_picker.hide()
+	world.sync_input_lock()
+	present({"action":"item","target":"player","heal":true,"amount":result.healed,"text":result.message})
+	return true
+
+func finish() -> void:
+	settlement = world.model.settle_battle()
+	if settlement.code == "ALREADY_APPLIED":
+		settlement.ok = true
+	busy = false
+	ui.refresh(state,false)
+	var lines: Array[String] = []
+	if not settlement.ok:
+		ui.log_label.text = settlement.message
+		ui.options_box.get_child(3).text = "重试结算"
+		lines.append("奖励尚未提交；修复后可重试。")
+	elif state.outcome == "victory":
+		var receipt: Dictionary = world.model.reward_ledger[world.model.ENCOUNTER_SOURCE]
+		ui.log_label.text = "奖励已收入背包 · 经验 +%d · 返回探索后按 Esc 保存" % receipt.xp
+		for id in receipt.items:
+			lines.append("%s +%d" % [world.model.registry.item(id).name,receipt.items[id]])
+	else:
+		ui.log_label.text = "没有战利品或经验。已用道具不退还，返回探索时 HP 为 1。"
+		lines.append("可向酒馆老板免费休息。")
+	ui.result_lines = lines
+	ui.show_details("return")

@@ -1,8 +1,12 @@
 extends "res://tests/save_tests.gd"
 const BattleState = preload("res://src/battle/battle_state.gd")
 func logic_tests() -> void:
+	var model = GameStateModel.new()
 	var battle = BattleState.new()
-	report.call(not battle.can_act("item") and battle.act("unknown").is_empty(), "F06 invalid/full HP item rejected without turn")
+	battle.player = model.player
+	var token = model.begin_battle(battle)
+	model.add_item("healing_tonic",1)
+	report.call(not model.preview_item_use("healing_tonic","battle").ok and battle.act("unknown").is_empty(), "F06 invalid/full HP item rejected without turn")
 	report.call(battle.act("attack").amount == 6 and battle.enemy.hp == 24, "F06 normal attack damage")
 	report.call(battle.act("skill").is_empty(), "F06 repeated action cannot consume another turn")
 	report.call(battle.enemy_act().amount == 7 and battle.player.hp == 17 and battle.enemy_act().is_empty(), "F06 deterministic single enemy action")
@@ -11,19 +15,27 @@ func logic_tests() -> void:
 	report.call(battle.enemy.hp == 12 and battle.skill_used, "F06 skill deals 12 once")
 	battle.enemy_act()
 	battle.next_turn()
-	battle.act("item")
-	report.call(battle.player.hp == 20 and battle.item_used, "F06 item heals 10 once")
+	var used = model.try_use_item("healing_tonic","battle","logic-1",token)
+	battle.phase = "enemy"
+	report.call(used.ok and battle.player.hp == 22 and model.get_item_count("healing_tonic") == 0, "F08 replaces F06 free heal: tonic restores 12 and consumes inventory")
 	battle.enemy_act()
 	battle.next_turn()
-	report.call(not battle.can_act("item") and not battle.can_act("skill"), "F06 spent skill/item rejected")
+	report.call(not model.preview_item_use("healing_tonic","battle").ok and not battle.can_act("skill") and battle.act("item").is_empty(), "F08 spent inventory and skill reject; no free item path")
 	battle.player.change_hp(999)
 	battle.enemy.change_hp(-999)
 	report.call(battle.player.hp == 24 and battle.enemy.hp == 0, "F06 HP clamps to valid bounds")
-	var model = GameStateModel.new()
+	model.end_battle()
 	var legacy: Dictionary = model.to_save_dict()
 	legacy.erase("battle_results")
 	report.call(model.load_from_dict(legacy) and model.battle_results.is_empty(), "F06 legacy F04/F05 v1 snapshot loads")
-	report.call(model.record_battle_result("office_deadline","victory") and not model.record_battle_result("office_deadline","defeat"), "F06 battle result idempotent")
+	battle = BattleState.new()
+	battle.player = model.player
+	model.begin_battle(battle)
+	battle.enemy.hp = 0
+	battle.phase = "finished"
+	battle.outcome = "victory"
+	report.call(model.settle_battle().ok and model.settle_battle().code == "ALREADY_APPLIED", "F08 battle result and rewards idempotent")
+	model.end_battle()
 	var current: Dictionary = model.to_save_dict()
 	for bad in [null,[],{"unknown":"victory"},{"office_deadline":"unfinished"},{"office_deadline":true}]:
 		var invalid: Dictionary = current.duplicate(true)
@@ -32,6 +44,10 @@ func logic_tests() -> void:
 	model.reset()
 	report.call(model.battle_results.is_empty(), "F06 new game clears encounter")
 func enter_encounter() -> void:
+	await walk_to(350)
+	await tap(KEY_E)
+	await choose("supplies")
+	await choose("close")
 	await travel(1130,"go_street","street","from_tavern")
 	await travel(750,"go_office","office","from_street")
 	await walk_to(1145)
@@ -58,6 +74,8 @@ func play_battle(outcome: String) -> void:
 	if outcome == "victory":
 		for action in ["attack","skill","item","attack","attack"]:
 			await choose(action)
+			if action == "item":
+				await choose_item("healing_tonic")
 			await shot("F06-feedback-" + action)
 			await settle()
 			await shot("F06-" + action + "-turn-" + str(world.battle.state.turn))

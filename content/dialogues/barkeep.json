@@ -1,8 +1,56 @@
 {
-  "start": {"speaker": "老板 · 老栓", "text": "下班还得先申请。表在右边柜子里。\n你可以借钥匙，也可以问问那边的工具箱。", "options": [
-    {"text": "借一下柜子钥匙", "action": "borrow_key", "item_id": "cabinet_key", "next": "lent"},
-    {"text": "为什么连表也锁着？", "action": "goto", "next": "why"},
-    {"text": "我去看看", "action": "close"}]},
-  "lent": {"speaker": "老板 · 老栓", "text": "钥匙可以借。还不还随你，反正我也没拿到下班许可证。\n拿着它去柜子旁边试试。", "options": [{"text": "谢谢，去开柜子", "action": "close"}]},
-  "why": {"speaker": "老板 · 老栓", "text": "防止申请表擅自下班。\n工具箱里有撬棍——它从来不填申请。", "options": [{"text": "再问一件事", "action": "goto", "next": "start"}, {"text": "明白了", "action": "close"}]}
+  "start": {
+    "speaker": "老板 · 老栓",
+    "text": "下班还得先申请。表在右边柜子里。\n你可以借钥匙，也可以问问那边的工具箱。",
+    "options": [
+      {
+        "text": "借一下柜子钥匙",
+        "action": "borrow_key",
+        "item_id": "cabinet_key",
+        "next": "lent"
+      },
+      {
+        "text": "为什么连表也锁着？",
+        "action": "goto",
+        "next": "why"
+      },
+      {
+        "text": "我去看看",
+        "action": "close"
+      },
+      {
+        "text": "领一份外出补给",
+        "action": "supplies"
+      },
+      {
+        "text": "歇一会儿（免费恢复 HP）",
+        "action": "rest"
+      }
+    ]
+  },
+  "lent": {
+    "speaker": "老板 · 老栓",
+    "text": "钥匙可以借。还不还随你，反正我也没拿到下班许可证。\n拿着它去柜子旁边试试。",
+    "options": [
+      {
+        "text": "谢谢，去开柜子",
+        "action": "close"
+      }
+    ]
+  },
+  "why": {
+    "speaker": "老板 · 老栓",
+    "text": "防止申请表擅自下班。\n工具箱里有撬棍——它从来不填申请。",
+    "options": [
+      {
+        "text": "再问一件事",
+        "action": "goto",
+        "next": "start"
+      },
+      {
+        "text": "明白了",
+        "action": "close"
+      }
+    ]
+  }
 }

@@ -1,7 +1,142 @@
 {
- "cabinet_key":{"name":"柜子钥匙","use":"老板借你的钥匙。能打开酒馆柜子，使用后保留。"},
- "crowbar":{"name":"撬棍","use":"万能说服工具。能撬开柜子，使用后保留。"},
- "blank_form":{"name":"空白申请表","use":"交给办事员，换取盖章许可证。"},
- "stamped_permit":{"name":"盖章许可证","use":"向守门人出示即可放行，出示后保留。"},
- "closed_sign":{"name":"今日停业牌","use":"挂在守门人旁，让他下班。挂出后从背包移除。"}
+  "cabinet_key": {
+    "name": "柜子钥匙",
+    "use": "老板借你的钥匙。能打开酒馆柜子，使用后保留。",
+    "id": "cabinet_key",
+    "category": "quest",
+    "description": "老板借你的钥匙。能打开酒馆柜子，使用后保留。",
+    "icon_id": "document",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": true,
+    "effects": []
+  },
+  "crowbar": {
+    "name": "撬棍",
+    "use": "万能说服工具。能撬开柜子，使用后保留。",
+    "id": "crowbar",
+    "category": "quest",
+    "description": "万能说服工具。能撬开柜子，使用后保留。",
+    "icon_id": "document",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": true,
+    "effects": []
+  },
+  "blank_form": {
+    "name": "空白申请表",
+    "use": "交给办事员，换取盖章许可证。",
+    "id": "blank_form",
+    "category": "quest",
+    "description": "交给办事员，换取盖章许可证。",
+    "icon_id": "document",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": true,
+    "effects": []
+  },
+  "stamped_permit": {
+    "name": "盖章许可证",
+    "use": "向守门人出示即可放行，出示后保留。",
+    "id": "stamped_permit",
+    "category": "quest",
+    "description": "向守门人出示即可放行，出示后保留。",
+    "icon_id": "document",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": true,
+    "effects": []
+  },
+  "closed_sign": {
+    "name": "今日停业牌",
+    "use": "挂在守门人旁，让他下班。挂出后从背包移除。",
+    "id": "closed_sign",
+    "category": "quest",
+    "description": "挂在守门人旁，让他下班。挂出后从背包移除。",
+    "icon_id": "document",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": true,
+    "effects": []
+  },
+  "cool_tea": {
+    "id": "cool_tea",
+    "name": "凉茶",
+    "category": "food",
+    "description": "温度已经下班，杯子还在值班。",
+    "use": "温度已经下班，杯子还在值班。",
+    "icon_id": "cup",
+    "usable_contexts": [
+      "exploration",
+      "battle"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "heal_flat",
+        "amount": 8
+      }
+    ]
+  },
+  "healing_tonic": {
+    "id": "healing_tonic",
+    "name": "简易药水",
+    "category": "consumable",
+    "description": "恢复 12 HP。用量按瓶，不按申请次数。",
+    "use": "恢复 12 HP。用量按瓶，不按申请次数。",
+    "icon_id": "tonic",
+    "usable_contexts": [
+      "exploration",
+      "battle"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "heal_flat",
+        "amount": 12
+      }
+    ]
+  },
+  "sandwich": {
+    "id": "sandwich",
+    "name": "便宜三明治",
+    "category": "food",
+    "description": "恢复 12 HP。需要坐下来吃，仅可在探索中使用。",
+    "use": "恢复 12 HP。需要坐下来吃，仅可在探索中使用。",
+    "icon_id": "sandwich",
+    "usable_contexts": [
+      "exploration"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "heal_flat",
+        "amount": 12
+      }
+    ]
+  },
+  "admin_staples": {
+    "id": "admin_staples",
+    "name": "行政订书钉",
+    "category": "material",
+    "description": "当前没有合成用途。请妥善保管这份行政成果。",
+    "use": "当前没有合成用途。请妥善保管这份行政成果。",
+    "icon_id": "staples",
+    "usable_contexts": [],
+    "target": "self",
+    "consume_on_success": false,
+    "unique": false,
+    "effects": []
+  }
 }

@@ -23,7 +23,7 @@ func request_restart() -> bool:
 	return _request("tavern", "default", true)
 
 func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
-	if not is_instance_valid(world) or transitioning or world.battle_active() or world.modal.visible:
+	if not is_instance_valid(world) or transitioning or world.battle_active() or world.inventory_active() or world.modal.visible:
 		return false
 	if (world.model.quest_completed or (world.menu != null and world.menu.mode != "")) and not restart:
 		return false
@@ -100,7 +100,7 @@ func _fail(message: String) -> void:
 	transition_finished.emit(false)
 
 func request_restore(snapshot: Dictionary) -> bool:
-	if not is_instance_valid(world) or transitioning or world.battle_active() or world.modal.visible:
+	if not is_instance_valid(world) or transitioning or world.battle_active() or world.inventory_active() or world.modal.visible:
 		return false
 	if not GameStateModel.validate_save(snapshot).is_empty() or snapshot.get("quest_completed",false):
 		_fail("存档快照无效，当前进度保留。")

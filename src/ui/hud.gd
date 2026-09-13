@@ -48,4 +48,4 @@ func refresh(model: GameStateModel) -> void:
 		objective.text = "目标 / 用工具打开右侧柜子"
 	else:
 		objective.text = "目标 / 找老板借钥匙，或搜索工具箱"
-	bag.text = "随身物品 %d / 5    ·    按 I 查看用途与重玩" % model.inventory.size()
+	bag.text = "HP %d / 24 · 物品 %d 种 · 经验 %d · I 背包" % [model.player.hp,model.inventory.size(),model.xp_total]

@@ -54,14 +54,16 @@ func run() -> void:
 		await preload("res://tests/navigation_tests.gd").new().run(self, check)
 	if "--feature=F01" not in OS.get_cmdline_user_args() and "--feature=F02" not in OS.get_cmdline_user_args():
 		await preload("res://tests/quest_tests.gd").new().run(self, check)
-	if "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F04" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
+	if "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F04" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
 		await preload("res://tests/save_tests.gd").new().run(self, check)
-	if "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
+	if "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
 		await preload("res://tests/release_tests.gd").new().run(self, check)
-	if "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args():
+	if "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args():
 		await preload("res://tests/battle_tests.gd").new().run(self, check)
-	if "--feature=F07" in OS.get_cmdline_user_args():
+	if "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args():
 		await preload("res://tests/battle_ui_tests.gd").new().run(self,check)
+	if "--feature=F08" in OS.get_cmdline_user_args():
+		await preload("res://tests/f08_tests.gd").new().run(self,check)
 	print("SUMMARY passed=", passed, " failed=", failed)
 	quit(1 if failed > 0 or passed == 0 else 0)
 
@@ -69,7 +71,7 @@ func run() -> void:
 func content_tests() -> void:
 	var items = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
 	var nodes = JSON.parse_string(FileAccess.get_file_as_string("res://content/dialogues/barkeep.json"))
-	check(items is Dictionary and items.size() == 5, "content item catalog")
+	check(items is Dictionary and items.size() == 9, "content item catalog")
 	for id in items:
 		check(items[id].name is String and not items[id].use.is_empty(), "content item description " + id)
 	check(nodes is Dictionary and nodes.has("start"), "content dialogue start")
@@ -77,7 +79,7 @@ func content_tests() -> void:
 		var node: Dictionary = nodes[id]
 		var valid: bool = not node.speaker.is_empty() and not node.text.is_empty() and not node.options.is_empty()
 		for option in node.options:
-			valid = valid and option.action in ["close", "goto", "borrow_key"] and not option.text.is_empty()
+			valid = valid and option.action in ["close", "goto", "borrow_key", "supplies", "rest"] and not option.text.is_empty()
 			if option.has("next"):
 				valid = valid and nodes.has(option.next)
 			if option.has("item_id"):

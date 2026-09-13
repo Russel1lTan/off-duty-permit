@@ -1,0 +1,48 @@
+{
+  "source:barkeep_supplies:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "cool_tea",
+        "min_qty": 2,
+        "max_qty": 2,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "healing_tonic",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "sandwich",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
+  },
+  "encounter:office_urge_cabinet:v1": {
+    "xp": 12,
+    "drops": [
+      {
+        "item_id": "admin_staples",
+        "min_qty": 2,
+        "max_qty": 2,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "cool_tea",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "sandwich",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 2500
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@ func open_title(message: String = "") -> void:
 	draw()
 
 func open_pause() -> void:
-	if world.battle_active() or world.modal.visible or world.router.transitioning or world.model.quest_completed or mode != "":
+	if world.battle_active() or world.inventory_active() or world.modal.visible or world.router.transitioning or world.model.quest_completed or mode != "":
 		return
 	mode = "pause"
 	notice = ""
@@ -38,7 +38,7 @@ func draw() -> void:
 			[world.option("继续探索", "menu_resume"), world.option("保存进度", "menu_save"), world.option("返回标题…", "menu_title"), sound_option()], "pause")
 
 func save_current() -> Dictionary:
-	if world.battle_active() or world.router.transitioning or world.model.quest_completed or mode == "title" or (world.modal.visible and world.modal.kind != "pause"):
+	if world.battle_active() or world.inventory_active() or world.router.transitioning or world.model.quest_completed or mode == "title" or (world.modal.visible and world.modal.kind != "pause"):
 		return {"ok":false, "error":"当前正在对话、切换或结尾，暂时不能保存。"}
 	return service.save_snapshot(world.model.to_save_dict())
 
