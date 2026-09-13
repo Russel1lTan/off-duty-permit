@@ -90,5 +90,31 @@
   "milestone:gate_resolved:v1": {
     "xp": 12,
     "drops": []
+  },
+  "objective:office_supply_drawer:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "cool_tea",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
+  },
+  "objective:street_firstaid_cache:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "healing_tonic",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
+  },
+  "objective:clerk_bonus_hint:v1": {
+    "xp": 4,
+    "drops": []
   }
 }

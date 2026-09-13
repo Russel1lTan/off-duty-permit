@@ -1,0 +1,32 @@
+{
+  "office_box_force": {
+    "id": "office_box_force",
+    "attribute": "body",
+    "threshold": 3,
+    "resolution_id": "objective:office_supply_drawer:v1",
+    "objective_id": "office_supply_drawer",
+    "method_id": "force",
+    "success_text": "你拉开了抽屉，找到一杯仍在值班的凉茶。",
+    "failure_text": "你只掰弯了自己的姿势。可以带撬棍回来。"
+  },
+  "street_observation": {
+    "id": "street_observation",
+    "attribute": "wits",
+    "threshold": 3,
+    "resolution_id": "objective:street_firstaid_cache:v1",
+    "objective_id": "street_firstaid_cache",
+    "method_id": "observe",
+    "success_text": "你在告示牌背面发现了一个急救包。",
+    "failure_text": "你只发现另一张告示。也许可以仔细翻找。"
+  },
+  "clerk_persuasion": {
+    "id": "clerk_persuasion",
+    "attribute": "will",
+    "threshold": 3,
+    "resolution_id": "objective:clerk_bonus_hint:v1",
+    "objective_id": "clerk_bonus_hint",
+    "method_id": "persuade",
+    "success_text": "阿章悄悄告诉你：备用停业牌也能让岗位下班。",
+    "failure_text": "他要求你先把理由编号。旁边说明板也许写了答案。"
+  }
+}

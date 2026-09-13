@@ -32,3 +32,19 @@ func calculate(definition: Dictionary,items: Dictionary,run_seed: int,source: St
 			return {"ok":false,"error":"无效数量样本。"}
 		receipt.items[row.item_id] = receipt.items.get(row.item_id,0) + int(qty)
 	return {"ok":true,"receipt":receipt}
+
+static func prepare(receipt: Dictionary, items: Dictionary, inventory: Dictionary, xp_total: int) -> Dictionary:
+	if receipt.get("status") != "granted" or not receipt.get("items") is Dictionary or not Registry.integer(receipt.get("xp"),0,Registry.MAX_XP):
+		return {"ok":false,"error":"奖励收据无效。"}
+	var candidate: Dictionary = inventory.duplicate()
+	for id in receipt.items:
+		var qty: Variant = receipt.items[id]
+		if not items.has(id) or not Registry.integer(qty,1,Registry.MAX_COUNT):
+			return {"ok":false,"error":"奖励含无效物品。"}
+		var cap: int = 1 if items[id].unique else Registry.MAX_COUNT
+		if not Registry.integer(candidate.get(id,0),0,cap) or int(candidate.get(id,0)) + qty > cap:
+			return {"ok":false,"error":"物品数量达到上限；奖励尚未提交。"}
+		candidate[id] = int(candidate.get(id,0)) + int(qty)
+	if xp_total + receipt.xp > Registry.MAX_XP:
+		return {"ok":false,"error":"经验总量超出范围。"}
+	return {"ok":true,"inventory":candidate,"xp_total":xp_total+int(receipt.xp)}

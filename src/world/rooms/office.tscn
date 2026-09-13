@@ -38,3 +38,10 @@ position = Vector2(610,514)
 script = ExtResource("2")
 interaction_id = "old_clothes_chest"
 display_name = "旧衣箱"
+
+[node name="supply_drawer" type="Node2D" parent="."]
+position = Vector2(320,514)
+script = ExtResource("2")
+interaction_id = "supply_drawer"
+display_name = "补给抽屉 · 卡住了"
+radius = 70.0

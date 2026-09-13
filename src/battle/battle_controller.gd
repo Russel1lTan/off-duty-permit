@@ -14,11 +14,11 @@ func configure(owner_world: Node2D, panel: PanelContainer) -> void:
 	world = owner_world
 	ui = panel
 	ui.action_selected.connect(request_action)
-func start(practice: bool = false) -> bool:
-	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or (world.model.battle_results.has(Data.ENCOUNTER) != practice):
+func start(practice: bool = false, encounter_id: String = Data.ENCOUNTER) -> bool:
+	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or (world.model.battle_results.has(encounter_id) != practice):
 		return false
 	state = State.new()
-	state.configure(world.model,practice)
+	state.configure(world.model,practice,encounter_id)
 	token = world.model.begin_battle(state)
 	if token == null:
 		return false
@@ -117,7 +117,7 @@ func finish() -> void:
 		ui.log_label.text = "演练结束：无战利品、无经验；已用道具不返还。"
 		lines.append("胜败都不改变原遭遇完成记录。")
 	elif state.outcome == "victory":
-		var receipt: Dictionary = world.model.reward_ledger[world.model.ENCOUNTER_SOURCE]
+		var receipt: Dictionary = settlement.get("receipt",world.model.reward_ledger.get(world.model.ENCOUNTER_SOURCE,{}))
 		ui.log_label.text = "奖励已收入背包 · 经验 +%d · %s" % [receipt.xp,world.model.progression_notice if not world.model.progression_notice.is_empty() else "返回探索后按 Esc 保存"]
 		for id in receipt.items:
 			lines.append("%s +%d" % [world.model.registry.item(id).name,receipt.items[id]])

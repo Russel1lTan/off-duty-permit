@@ -5,6 +5,10 @@ var items: Dictionary = {}
 var rewards: Dictionary = {}
 var skills: Dictionary = {}
 var progression: Dictionary = {}
+var checks: Dictionary = {}
+var objectives: Dictionary = {}
+var encounters: Dictionary = {}
+var dialogue_nodes: Array = []
 var error: String = ""
 func _init() -> void:
 	var definitions: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
@@ -19,6 +23,21 @@ func _init() -> void:
 		if error.is_empty():
 			skills = skill_data
 			progression = growth
+			for npc in ["barkeep","clerk","gatekeeper"]:
+				var nodes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/dialogues/%s.json" % npc))
+				for node in nodes:
+					dialogue_nodes.append(npc+":"+node)
+			var check_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/checks.json"))
+			var objective_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/objectives.json"))
+			var encounter_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/encounters.json"))
+			if not check_data is Dictionary or not objective_data is Dictionary or not encounter_data is Dictionary:
+				error = "判定/目标/遭遇内容表缺失。"
+				return
+			checks = check_data
+			objectives = objective_data
+			encounters = encounter_data
+			error = validate_objective_content()
+
 static func integer(value: Variant, minimum: int, maximum: int) -> bool:
 	return typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) and floor(float(value)) == float(value) and value >= minimum and value <= maximum
 static func validate_tables(definitions: Variant,tables: Variant) -> String:
@@ -109,3 +128,101 @@ static func validate_progression(definitions: Variant, growth: Variant) -> Strin
 
 func skill(id: String) -> Dictionary:
 	return skills.get(id,{}).duplicate(true)
+func validate_objective_content() -> String:
+	var sources: Array = []
+	for id in objectives:
+		var d: Variant = objectives[id]
+		var where := "objectives[%s]" % id
+		if not d is Dictionary or d.get("id") != id or not d.get("methods") is Dictionary or d.methods.is_empty():
+			return where + "：目标或解法结构无效。"
+		for field in ["name","description","success_text","completed_text","resolution_id"]:
+			if not d.get(field) is String or d[field].is_empty():
+				return where + "：缺失 " + field
+		if not rewards.has(d.resolution_id) or d.resolution_id in sources:
+			return where + "：奖励来源缺失或重复。"
+		sources.append(d.resolution_id)
+		var reward_error := validate_reward(rewards[d.resolution_id],items)
+		if not reward_error.is_empty():
+			return where + ": " + reward_error
+		for mid in d.methods:
+			var m: Variant = d.methods[mid]
+			var at := where + ".methods[" + str(mid) + "]"
+			if not m is Dictionary or m.get("id") != mid or not m.get("text") is String or m.get("kind") not in ["interaction","combat"] or not m.get("check_id") is String or not m.get("conditions") is Array or not m.get("item_costs") is Array or not m.get("effects") is Array:
+				return at + "：解法结构无效。"
+			if m.has("prompt") and not m.prompt is String:
+				return at + "：阅读说明必须为文本。"
+			if not m.check_id.is_empty() and (not checks.has(m.check_id) or not checks[m.check_id] is Dictionary or checks[m.check_id].get("objective_id") != id or checks[m.check_id].get("method_id") != mid):
+				return at + "：判定引用不匹配。"
+			if m.kind == "combat" and (not m.get("encounter_id") is String or not encounters.has(m.encounter_id)):
+				return at + "：战斗来源未注册。"
+			for c in m.conditions:
+				if not c is Dictionary or not c.get("id") is String:
+					return at + "：条件结构无效。"
+				match c.get("kind"):
+					"attribute_min":
+						if c.id not in ["body","wits","will"] or not integer(c.get("value"),0,99):
+							return at + "：属性条件无效。"
+					"has_item":
+						if not items.has(c.id) or not integer(c.get("value"),1,MAX_COUNT):
+							return at + "：物品条件无效。"
+					"known_flag":
+						if c.id not in progression.content_flags:
+							return at + "：旗标未注册。"
+					_:
+						return at + "：未知条件类型。"
+			var cost_ids: Array = []
+			for cost in m.item_costs:
+				if not cost is Dictionary or not items.has(cost.get("item_id")) or items[cost.item_id].category == "equipment" or not integer(cost.get("quantity"),1,MAX_COUNT) or cost.item_id in cost_ids:
+					return at + "：成本无效或重复。"
+				cost_ids.append(cost.item_id)
+			for effect in m.effects:
+				if not effect is Dictionary or not effect.get("id") is String:
+					return at + "：效果结构无效。"
+				match effect.get("op"):
+					"set_flag":
+						if effect.id not in progression.content_flags:
+							return at + "：效果旗标未注册。"
+					"goto_dialogue":
+						if effect.id not in dialogue_nodes:
+							return at + "：对话节点未注册。"
+					_:
+						return at + "：未知效果操作。"
+	for id in checks:
+		var c: Variant = checks[id]
+		var at := "checks[%s]" % id
+		if not c is Dictionary or c.get("id") != id or c.get("attribute") not in ["body","wits","will"] or not integer(c.get("threshold"),0,99) or not objectives.has(c.get("objective_id")):
+			return at + "：属性、阈值或目标无效。"
+		var d: Dictionary = objectives[c.objective_id]
+		if not d.methods.has(c.get("method_id")) or d.methods[c.method_id].check_id != id or c.get("resolution_id") != d.resolution_id or not c.get("success_text") is String or not c.get("failure_text") is String:
+			return at + "：解法、来源或说明无效。"
+	for id in encounters:
+		var d: Variant = encounters[id]
+		var at := "encounters[%s]" % id
+		if not d is Dictionary or d.get("id") != id or not d.get("reward_source") is String or not d.get("victory_resolution") is Dictionary:
+			return at + "：遭遇结构无效。"
+		var binding: Dictionary = d.victory_resolution
+		if binding.is_empty():
+			if not rewards.has(d.reward_source) or d.reward_source in sources:
+				return at + "：独立奖励来源无效。"
+		else:
+			if not d.reward_source.is_empty() or binding.get("kind") != "objective" or not objectives.has(binding.get("objective_id")):
+				return at + "：目标绑定无效或同时配置独立奖励。"
+			var methods: Dictionary = objectives[binding.objective_id].methods
+			if not methods.has(binding.get("method_id")) or methods[binding.method_id].kind != "combat" or methods[binding.method_id].get("encounter_id") != id:
+				return at + "：战斗解法不匹配。"
+	return ""
+
+func objective_source(source: String) -> bool:
+	for d in objectives.values():
+		if d.resolution_id == source:
+			return true
+	return false
+
+func objective_flags() -> Array:
+	var flags: Array = []
+	for objective in objectives.values():
+		for method in objective.methods.values():
+			for effect in method.effects:
+				if effect.op == "set_flag" and effect.id not in flags:
+					flags.append(effect.id)
+	return flags

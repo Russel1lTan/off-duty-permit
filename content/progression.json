@@ -7,6 +7,7 @@
     102
   ],
   "content_flags": [
-    "appendix_read"
+    "appendix_read",
+    "clerk_hint_known"
   ]
 }

@@ -13,10 +13,14 @@ var definitions: Dictionary = Registry.new().skills
 var learned := {"reasoned_appeal":1}
 var used_skills: Dictionary = {}
 var practice := false
+var encounter_id: String = Data.ENCOUNTER
+var victory_resolution: Dictionary = {}
 var skill_used: bool:
 	get: return used_skills.has("reasoned_appeal")
 
-func configure(model: RefCounted, is_practice: bool) -> void:
+func configure(model: RefCounted, is_practice: bool, encounter: String = Data.ENCOUNTER) -> void:
+	encounter_id = encounter
+	victory_resolution = model.registry.encounters.get(encounter,{}).get("victory_resolution",{}).duplicate(true)
 	player = model.player
 	learned = model.skills.duplicate()
 	definitions = model.registry.skills.duplicate(true)

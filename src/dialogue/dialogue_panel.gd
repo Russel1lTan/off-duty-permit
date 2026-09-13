@@ -1,7 +1,7 @@
 extends PanelContainer
 signal action_selected(action: String, next_id: String)
 signal closed
-var body: Label
+var body: RichTextLabel
 var heading: Label
 var options_box: VBoxContainer
 var kind: String = ""
@@ -18,7 +18,10 @@ func _ready() -> void:
 	heading = Label.new()
 	heading.add_theme_font_size_override("font_size", 25)
 	column.add_child(heading)
-	body = Label.new()
+	body = RichTextLabel.new()
+	body.add_theme_color_override("default_color",Color("242424"))
+	body.add_theme_font_size_override("normal_font_size",20)
+	body.scroll_active = true
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size.y = 100
 	column.add_child(body)
@@ -40,10 +43,17 @@ func open_panel(title: String, text: String, options: Array, panel_kind: String 
 		button.custom_minimum_size.y = 40
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.set_meta("action", option.action)
+		if option.has("hint"):
+			button.tooltip_text = option.hint
+			button.focus_entered.connect(func(): body.text = text + "\n" + option.hint)
+			button.mouse_entered.connect(func(): body.text = text + "\n" + option.hint)
 		button.pressed.connect(func(): action_selected.emit(option.action, option.get("next", "")))
 		options_box.add_child(button)
 	show()
-	options_box.get_child(0).grab_focus()
+	for button in options_box.get_children():
+		if not button.disabled:
+			button.grab_focus()
+			break
 func close_panel() -> void:
 	hide()
 	kind = ""

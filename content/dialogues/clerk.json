@@ -1,6 +1,88 @@
 {
- "start":{"speaker":"办事员 · 阿章","text":"欢迎来到下班许可受理窗口。\n带来酒馆的空白申请表就能盖章；没有表也可以先问流程。","options":[{"text":"交申请表，办理许可证","action":"issue_permit","condition":"has_blank_form"},{"text":"我该怎么办理？","action":"brief_clerk","next":"briefed"},{"text":"先四处看看","action":"close"}]},
- "briefed":{"speaker":"办事员 · 阿章","text":"办事指引已取得：酒馆取表 → 这里盖章 → 向守门人出示许可证。\n听说告示牌还有块“今日停业”牌，也许守门人比你更想下班。","options":[{"text":"交申请表，办理许可证","action":"issue_permit","condition":"has_blank_form"},{"text":"记住了，继续探索","action":"close"},{"text":"再看一遍流程","action":"goto","next":"reminder"}]},
- "reminder":{"speaker":"办事员 · 阿章","text":"你已经记下办事指引：酒馆取表 → 这里盖章 → 守门人放行。\n另一条线索在街道告示牌。","options":[{"text":"交申请表，办理许可证","action":"issue_permit","condition":"has_blank_form"},{"text":"再确认一次指引","action":"brief_clerk","next":"briefed"},{"text":"返回探索","action":"close"}]},
- "issued":{"speaker":"办事员 · 阿章","text":"申请表已收下，许可证盖好了。\n现在去街道向守门人出示。别担心，这张纸不用再申请下班。","options":[{"text":"收好许可证","action":"close"}]}
+  "start": {
+    "speaker": "办事员 · 阿章",
+    "text": "欢迎来到下班许可受理窗口。\n带来酒馆的空白申请表就能盖章；没有表也可以先问流程。",
+    "options": [
+      {
+        "text": "交申请表，办理许可证",
+        "action": "issue_permit",
+        "condition": "has_blank_form"
+      },
+      {
+        "text": "我该怎么办理？",
+        "action": "brief_clerk",
+        "next": "briefed"
+      },
+      {
+        "text": "先四处看看",
+        "action": "close"
+      },
+      {
+        "text": "问一句额外说明（可选）",
+        "action": "open_bonus_hint"
+      }
+    ]
+  },
+  "briefed": {
+    "speaker": "办事员 · 阿章",
+    "text": "办事指引已取得：酒馆取表 → 这里盖章 → 向守门人出示许可证。\n听说告示牌还有块“今日停业”牌，也许守门人比你更想下班。",
+    "options": [
+      {
+        "text": "交申请表，办理许可证",
+        "action": "issue_permit",
+        "condition": "has_blank_form"
+      },
+      {
+        "text": "记住了，继续探索",
+        "action": "close"
+      },
+      {
+        "text": "再看一遍流程",
+        "action": "goto",
+        "next": "reminder"
+      },
+      {
+        "text": "问一句额外说明（可选）",
+        "action": "open_bonus_hint"
+      }
+    ]
+  },
+  "reminder": {
+    "speaker": "办事员 · 阿章",
+    "text": "你已经记下办事指引：酒馆取表 → 这里盖章 → 守门人放行。\n另一条线索在街道告示牌。",
+    "options": [
+      {
+        "text": "交申请表，办理许可证",
+        "action": "issue_permit",
+        "condition": "has_blank_form"
+      },
+      {
+        "text": "再确认一次指引",
+        "action": "brief_clerk",
+        "next": "briefed"
+      },
+      {
+        "text": "返回探索",
+        "action": "close"
+      },
+      {
+        "text": "问一句额外说明（可选）",
+        "action": "open_bonus_hint"
+      }
+    ]
+  },
+  "issued": {
+    "speaker": "办事员 · 阿章",
+    "text": "申请表已收下，许可证盖好了。\n现在去街道向守门人出示。别担心，这张纸不用再申请下班。",
+    "options": [
+      {
+        "text": "收好许可证",
+        "action": "close"
+      },
+      {
+        "text": "问一句额外说明（可选）",
+        "action": "open_bonus_hint"
+      }
+    ]
+  }
 }

@@ -1,0 +1,103 @@
+{
+  "office_supply_drawer": {
+    "id": "office_supply_drawer",
+    "name": "卡住的补给抽屉",
+    "resolution_id": "objective:office_supply_drawer:v1",
+    "description": "这是可选互动，不影响申请许可证或挂牌下班。",
+    "success_text": "你拉开了抽屉，找到一杯仍在值班的凉茶。",
+    "completed_text": "凉茶已取走。",
+    "methods": {
+      "force": {
+        "id": "force",
+        "text": "用力拉开",
+        "kind": "interaction",
+        "check_id": "office_box_force",
+        "conditions": [],
+        "item_costs": [],
+        "effects": []
+      },
+      "pry": {
+        "id": "pry",
+        "text": "用撬棍撬开（不消耗撬棍）",
+        "kind": "interaction",
+        "check_id": "",
+        "conditions": [
+          {
+            "kind": "has_item",
+            "id": "crowbar",
+            "value": 1
+          }
+        ],
+        "item_costs": [],
+        "effects": []
+      }
+    }
+  },
+  "street_firstaid_cache": {
+    "id": "street_firstaid_cache",
+    "name": "告示牌背面",
+    "resolution_id": "objective:street_firstaid_cache:v1",
+    "description": "这是可选互动，不影响申请许可证或挂牌下班。",
+    "success_text": "你在告示牌背面发现了一个急救包。",
+    "completed_text": "急救包已取走。",
+    "methods": {
+      "observe": {
+        "id": "observe",
+        "text": "观察背面",
+        "kind": "interaction",
+        "check_id": "street_observation",
+        "conditions": [],
+        "item_costs": [],
+        "effects": []
+      },
+      "search": {
+        "id": "search",
+        "text": "仔细翻找（无需属性）",
+        "kind": "interaction",
+        "check_id": "",
+        "conditions": [],
+        "item_costs": [],
+        "effects": []
+      }
+    }
+  },
+  "clerk_bonus_hint": {
+    "id": "clerk_bonus_hint",
+    "name": "多余的办事说明",
+    "resolution_id": "objective:clerk_bonus_hint:v1",
+    "description": "阿章似乎还有一句说明，但他坚持先听到编号齐全的理由。\n不想说服他，也可以读旁边须知板的补充说明。",
+    "success_text": "阿章悄悄告诉你：备用停业牌也能让岗位下班。",
+    "completed_text": "这条线索已经记下。",
+    "methods": {
+      "persuade": {
+        "id": "persuade",
+        "text": "说明你想准时下班的理由",
+        "kind": "interaction",
+        "check_id": "clerk_persuasion",
+        "conditions": [],
+        "item_costs": [],
+        "effects": [
+          {
+            "op": "set_flag",
+            "id": "clerk_hint_known"
+          }
+        ]
+      },
+      "read": {
+        "id": "read",
+        "text": "阅读说明板（无需属性）",
+        "kind": "interaction",
+        "check_id": "",
+        "conditions": [],
+        "item_costs": [],
+        "effects": [
+          {
+            "op": "set_flag",
+            "id": "clerk_hint_known"
+          }
+        ],
+        "prompt": "说明板写着：备用的今日停业牌可挂在守门人旁，让岗位一同下班。\n这条补充线索与向办事员说服得到的说明相同，只记录一次。"
+      }
+    }
+  }
+}

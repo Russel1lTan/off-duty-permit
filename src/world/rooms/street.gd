@@ -36,6 +36,10 @@ func _draw() -> void:
 	else:
 		words("已取走",Vector2(383,380),22)
 	words("备用牌",Vector2(396,409),15)
+	box(Rect2(518,429,67,66))
+	line(Vector2(550,440),Vector2(550,465),3)
+	line(Vector2(538,452),Vector2(562,452),3)
+	words("已取走" if model != null and model.objective_resolutions.has("street_firstaid_cache") else "背面",Vector2(525,488),17)
 	# Original watchman, fixed at his post.
 	if model == null or model.gate_method != "closed_sign":
 		draw_arc(Vector2(982,389),18,0,TAU,32,INK,4,true)

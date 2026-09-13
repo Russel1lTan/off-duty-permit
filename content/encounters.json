@@ -1,0 +1,7 @@
+{
+  "office_deadline": {
+    "id": "office_deadline",
+    "reward_source": "encounter:office_urge_cabinet:v1",
+    "victory_resolution": {}
+  }
+}

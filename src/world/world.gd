@@ -2,6 +2,8 @@ extends Node2D
 const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
+const ObjectiveInteractions = preload("res://src/world/objective_interactions.gd")
+var objectives: RefCounted
 const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
 const BattleController = preload("res://src/battle/battle_controller.gd")
@@ -100,6 +102,7 @@ func _ready() -> void:
 	skills_panel.dismissed.connect(skills_closed)
 	skills_panel.use_requested.connect(battle.request_skill)
 	quest = Quest.new(self)
+	objectives = ObjectiveInteractions.new(self)
 	menu = SessionMenu.new(self, save_directory)
 	router.transition_finished.connect(menu.transition_done)
 	modal.action_selected.connect(on_action)
@@ -153,6 +156,7 @@ func update_target() -> void:
 	hud.prompt.text = "[ E ]  " + target.display_name if target != null else ""
 
 func sync_input_lock() -> void:
+	model.objective_locked = router.transitioning or model.quest_completed or (menu != null and menu.mode != "") or character_active() or skills_active() or inventory_active()
 	model.equipment_locked = modal.visible or router.transitioning or model.quest_completed or (menu != null and menu.mode != "")
 	hud.visible = not battle_active() and (menu == null or menu.mode != "title")
 	if battle_active():
@@ -238,6 +242,8 @@ func interact(id: String) -> void:
 	if battle_active() or character_active() or skills_active() or inventory_active():
 		return
 	sound.play("interact")
+	if objectives.interact(id):
+		return
 	if quest.interact(id):
 		return
 	match id:
@@ -259,7 +265,7 @@ func interact(id: String) -> void:
 		"to_tavern": show_panel("返回酒馆", "老板和柜子都还在那里。", [option("进入酒馆", "go_tavern"), option("留在街道", "close")])
 		"to_office": show_panel("进入办事处", "进去向办事员询问领证规则。", [option("进入办事处", "go_office"), option("留在街道", "close")])
 		"to_street": show_panel("返回街道", "回到告示牌与守门人所在的街道。", [option("走到街道", "go_street"), option("留在办事处", "close")])
-		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close"),option("阅读工作手册","read_handbook")])
+		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close"),option("阅读工作手册","read_handbook"),option("读侧边补充说明","read_bonus_hint")])
 
 func option(text: String, action: String) -> Dictionary:
 	return {"text": text, "action": action}
@@ -311,6 +317,12 @@ func on_action(action: String, next_id: String) -> void:
 	if menu.handle(action):
 		return
 	if router.transitioning or (model.quest_completed and action not in ["restart_ending", "quit_game", "close"]):
+		return
+	if action == "objective_dialogue" and modal.kind == "objective_result" and next_id in model.registry.dialogue_nodes:
+		var parts := next_id.split(":")
+		show_dialogue(parts[1],parts[0])
+		return
+	if objectives.perform(action):
 		return
 	if quest.perform(action):
 		return

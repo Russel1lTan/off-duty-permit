@@ -40,3 +40,10 @@ position = Vector2(270, 514)
 position = Vector2(270, 514)
 [node name="from_office" type="Marker2D" parent="Entrances"]
 position = Vector2(640, 514)
+
+[node name="noticeboard_back" type="Node2D" parent="."]
+position = Vector2(550,514)
+script = ExtResource("2")
+interaction_id = "noticeboard_back"
+display_name = "告示牌背面 · 急救标记"
+radius = 70.0
