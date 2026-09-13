@@ -1,0 +1,71 @@
+{
+  "tested_code_commit": "947bbfdca7218944a4891735edd7be10f7401349",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "fixtures": [
+    {
+      "file": "main-before.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\before\\slot.json",
+      "sha256": "05176cb94db3f04d809c7f7e135f607d4b6cca95e9a1681bb002171c3f5e959b"
+    },
+    {
+      "file": "main-form.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\form\\slot.json",
+      "sha256": "fe0d5d85287762cd5a988d75ab44cb36221b2178037628176c8ad9acafc59dc5"
+    },
+    {
+      "file": "main-gate.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\gate\\slot.json",
+      "sha256": "4639d7aa4abb0266e4a4130d6715c77c5f63afbb1e9ef53f87ca9d6351ee3dc9"
+    },
+    {
+      "file": "main-open.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\open\\slot.json",
+      "sha256": "db39da4518562053f2f28fbf9a898cb993c83aa4b20415967bd115f9e8580883"
+    },
+    {
+      "file": "main-permit.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\permit\\slot.json",
+      "sha256": "7214f26e6f5e13e056cf5027fde4702fa99eef8b67fd0df768cb1ce3e1f3bdeb"
+    },
+    {
+      "file": "main-sign.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F04\\cross-0b4ad0d6eedc44189f93ee0c2a661685\\sign\\slot.json",
+      "sha256": "eee74f9b75102826c5bbd366607b85977ef9418d76fa6c678e4fb010f8323081"
+    },
+    {
+      "file": "battle-defeat.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F06\\cross-673be6117bd248e18b7288dad0aed1d5\\defeat\\slot.json",
+      "sha256": "cc96aac31d2409f42285db1631564a9f83b700ca297103a58afb3945ea55b154"
+    },
+    {
+      "file": "battle-victory.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F06\\cross-673be6117bd248e18b7288dad0aed1d5\\victory\\slot.json",
+      "sha256": "af4269bce9efe60edb0b71392f28c7e173a924f0052bef4afd25b83726c70b19"
+    },
+    {
+      "file": "growth-f09.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F10\\cross-060ee2080c1946acb2ee5bf69e2a3914\\f09\\slot.json",
+      "sha256": "f1e7a11a5ef8961b71a2fe98f37b40e1121e59d8ee1909a465bb31190c685e63"
+    },
+    {
+      "file": "growth-growth.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F10\\cross-060ee2080c1946acb2ee5bf69e2a3914\\growth\\slot.json",
+      "sha256": "8a55823a9ce3597fc42ba20fc6e40c84e4fbb118669ada0c1129e36abc594499"
+    },
+    {
+      "file": "checks-checks.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F11\\cross-a4a845884e7544c59722698748669f9e\\checks\\slot.json",
+      "sha256": "c3fd5241c7e16696985e6319ca65d62ca1a99144a218431c386c89c6f99fbdbf"
+    },
+    {
+      "file": "checks-f10.json",
+      "source": "artifacts\\F11-verified-source\\artifacts\\F11\\cross-a4a845884e7544c59722698748669f9e\\f10\\slot.json",
+      "sha256": "2fc30d1ee6804c17e543c2e632f423502b76536b6f15284c455db5de0a7759d7"
+    },
+    {
+      "file": "native-checks.json",
+      "source": "artifacts\\F11\\native-checks\\save\\slot.json",
+      "sha256": "a29f61ede5866e38f2f793cecb4a7a1fa59e6a5aaa3499bc456ee9f7b25d1ccd"
+    }
+  ]
+}

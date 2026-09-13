@@ -25,3 +25,14 @@ F08完成映射：
 - 测试 tests/f08_tests.gd + tests/f08_legacy_process.gd；原生 tools/verify_f08_package.ps1。
 - 旧格式1，新格式2/schema1；F09规划根3/schema2。实际F08旧档夹具 tests/fixtures/f08。
 - 最终测试代码 b9e613713e3d205982b52dfe0405307e9800196b；详见 docs/test_reports/F08.md。
+
+## F11末版当前映射（早期F08段落为历史记录）
+- GameStateModel唯一inventory/player/base_attributes/allocated_attributes/skills/equipment/xp_total/content_flags/reward_ledger/objective_resolutions。
+- StatCalculator.calculate(base,allocated,passive,equipment,statuses)为所有有效属性入口；F11检查通过CheckService.preview实时查询，F12接status来源。
+- ContentRegistry读取items/rewards/skills/progression/checks/objectives/encounters；目标set_flag归属从数据推导并校验。
+- ObjectiveService.preview/execute与Rewards.prepare、GameState.commit_prepared_reward共用候选验证和单次提交；公开try_resolve_check/try_resolve_objective没有战斗token。
+- BattleState.configure(model,practice,encounter_id)共享玩家；注册victory_resolution绑定仅在finished胜利由模型委托，默认奖旁路拒绝，演练不发奖。
+- src/world/objective_interactions.gd是F11 UI接入；DialoguePanel RichTextLabel滚动正文、原生Button、focus/mouse hint。新热点街道550/办公室320，须知与办事员保留旧选项次序。
+- 保存根5/schema4；SaveService保留slot.f07/f08/f09/f10.original.json，纯迁移与所有交叉不变量验证后一次更新。
+- tests/f11_tests.gd及f11_process.gd、tools/verify.ps1 37阶段、verify_f11_package.ps1原生流程。真实夹具tests/fixtures/f11共13份。
+- 受测947bbfdca7218944a4891735edd7be10f7401349，Windows builds/F11/OffDutyPermit.exe；详见docs/test_reports/F11.md。

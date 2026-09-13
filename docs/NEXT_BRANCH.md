@@ -1,18 +1,19 @@
-# F11 · READY，未启动
+# F12 · READY，未启动
 
-本轮F10已VERIFIED，下一轮仅实现F11：对话、环境与解谜属性判定。
-从当前feature/f10-progression-skills最终真实HEAD派生feature/f11-attribute-checks；运行时受测57d45ac5c9a2faa2f9d3952bf0a466c74b02cc97，后续仅文档、夹具、原生测试脚本修复。
+F11已VERIFIED，下一轮只执行F12：Buff、Debuff与统一状态效果。
+从当前feature/f11-attribute-checks最终真实HEAD串行派生feature/f12-buffs-effects。受测代码947bbfdca7218944a4891735edd7be10f7401349，之后仅文档/夹具；启动时核对实际Git。
 
-完整可执行卡：[branches/F11.md](branches/F11.md)，包含实际接口映射、三项内容、事务顺序、迁移及21项必测。
-启动文本：[F11_PROMPT](rpg_expansion/prompts/F11_PROMPT.md)。共享规则：[CONTRACTS](rpg_expansion/CONTRACTS.md)、[CONTENT_CATALOG](rpg_expansion/CONTENT_CATALOG.md)、[SAVE_MIGRATIONS](rpg_expansion/SAVE_MIGRATIONS.md)、[QA_RULES](rpg_expansion/QA_RULES.md)。
+完整任务卡：[branches/F12.md](branches/F12.md)，包含真实接口映射、D7四种状态/三种道具、严格时钟、迁移与28项必测。
+启动文本：[F12_PROMPT](rpg_expansion/prompts/F12_PROMPT.md)。共享规则：[CONTRACTS](rpg_expansion/CONTRACTS.md)、[CONTENT_CATALOG](rpg_expansion/CONTENT_CATALOG.md)、[SAVE_MIGRATIONS](rpg_expansion/SAVE_MIGRATIONS.md)、[QA_RULES](rpg_expansion/QA_RULES.md)。
 
-- 当前唯一状态：GameStateModel，属性分配/技能/装备/库存/HP/XP/账本；判定实时读取get_effective_stats().effective。
-- 当前根4/schema3，F11根5/schema4；10份真实旧档tests/fixtures/f10，不能手写替代迁移输入。
-- 体魄撬抽屉/机敏找药水/意志说服三个可选目标；每项都有非属性替代解法，不破坏原办证和挂牌主线。
-- 预览只读，执行重验；多解法同一目标只结算一次，成本/奖励/目标结果原子提交。
-- 受限victory_resolution仅fixture覆盖，不能提前新增F13剧情或重复独立敌人奖励。
-- F10自然XP最多44；F11线索+4，不冒称当前内容可达等级5。
+- 实际状态唯一持有者GameStateModel；get_effective_stats由StatCalculator合并来源，F12把状态接第五个参数，F11判定自然读取最新值。
+- BattleState player/enemy/waiting/finished边界接自身回合开始/结束事件；不用表现倒计时算Buff，不由UI改remaining。
+- 同一效果刷新max而非叠强度；食品meal互斥整件拒绝；有效组合效果才耗道具，周期死亡复用同一结果通道。
+- settle_battle包含独立奖/绑定目标/演练，F12统一在结算前清回合状态、扣参与的encounters次数，一场一次；失败最终HP1。
+- 当前根5/schema4；F12根6/schema5。只持久化encounters状态；13份真实F11旧档tests/fixtures/f11，源提交与哈希见PROVENANCE。
+- D7状态补给架接原办事处空位，不覆盖抽屉x320、须知板455、旧衣箱610、办事员825或催办柜1145。
 
-先核对AGENTS、状态、Git、F10报告与用户改动；不重建、不覆盖project.godot、不自动push/merge。
-继承证据：[F10报告](test_reports/F10.md)，33阶段1332/0、GPU1484/0、同包四原生阶段、10份夹具。
-本轮未开始F11，不提前实施F12 Buff或F13内容。
+前置证据：[F11报告](test_reports/F11.md)，37阶段1507/0、GPU1687/0、最终包四阶段、13份夹具。
+最终Windows路径 builds/F11/OffDutyPermit.exe；ZIP builds/OffDutyPermit-Windows-F11.zip。
+复制确切提交验收时记得将原artifacts/templates两份4.6.1模板带入副本；git archive不会包含忽略目录。不能静默升级或改全局模板。
+核对用户project.godot和两份未跟踪原规划，不覆盖，不push/merge；本轮未开始F12，不提前新增F13档案室。
