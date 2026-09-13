@@ -111,7 +111,7 @@ caption = "镇外"
 footprint = Rect2(-47.0, 0, 94, 0)
 solid_enabled = false
 [node name="Access" type="Marker2D" parent="town_exit"]
-position = Vector2(-60.0, 170)
+position = Vector2(0, 47)
 [node name="noticeboard_back" type="Node2D" parent="."]
 position = Vector2(542.0, 578)
 script = ExtResource("2")

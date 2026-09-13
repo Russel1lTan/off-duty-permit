@@ -103,9 +103,9 @@ $script:footX=110.0;$script:footY=588.0
 function TrackSpawn([double]$x,[double]$y){$script:footX=$x;$script:footY=$y;Start-Sleep -Milliseconds 200}
 function GoX([double]$x){$distance=$x-$script:footX;if([Math]::Abs($distance) -gt 2){WalkGame $distance};$script:footX=$x}
 function GoY([double]$y){$distance=$y-$script:footY;if([Math]::Abs($distance) -gt 2){Key $(if($distance -ge 0){83}else{87}) ([int]([Math]::Abs($distance)/260*1000))};$script:footY=$y}
-function TavernExit {GoY 620;GoX 1200;GoY 532;Shot 'tavern-door';Interact;TrackSpawn 140 580}
+function TavernExit {GoY 620;GoX 1202;GoY 475;Shot 'tavern-door';Interact;TrackSpawn 140 580}
 function StreetOffice {GoY 620;GoX 910;GoY 480;Shot 'office-door';Interact;TrackSpawn 110 596}
-function OfficeStreet {GoX 80;GoY 522;Interact;TrackSpawn 910 580}
+function OfficeStreet {GoX 82;GoY 468;Interact;TrackSpawn 910 580}
 function Boss {GoY 500;GoX 380}
 function OfficeBackRow {GoY 510}
 function SaveAndTitle {
@@ -135,10 +135,11 @@ try {
  Key 27;Key 40;Key 40;Enter;Key 40;Enter;Enter;TrackSpawn 110 588
  GoX 470;GoY 516;GoX 586;Shot 'table-behind'
  GoX 470;GoY 610;GoX 586;Shot 'table-front'
- GoX 1200;GoY 532;Interact;TrackSpawn 140 580
+ GoX 1202;GoY 475;Interact;TrackSpawn 140 580
+ StreetOffice;Shot 'office-arrived';OfficeStreet;Shot 'street-returned'
  GoY 510;GoX 1038;Shot 'guard-behind'
  GoX 1090;GoY 602;GoX 1038;Shot 'guard-front'
- GoX 1120;Key 69;Shot 'exit-blocked';Key 27
+ GoX 1180;GoY 475;Key 69;Shot 'exit-blocked';Key 27
  SaveAndTitle;QuitTitle
  if(-not $proc.WaitForExit(5000)){throw 'Native ground review exit failed'}
  $save=Get-Content (Join-Path $bundle 'save/slot.json') -Raw | ConvertFrom-Json

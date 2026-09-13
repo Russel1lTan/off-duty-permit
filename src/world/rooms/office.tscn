@@ -61,7 +61,7 @@ caption = "街道"
 footprint = Rect2(-47.0, 0, 94, 0)
 solid_enabled = false
 [node name="Access" type="Marker2D" parent="to_street"]
-position = Vector2(0.0, 94)
+position = Vector2(2, 40)
 [node name="office_rules" type="Node2D" parent="."]
 position = Vector2(694.0, 470)
 script = ExtResource("2")

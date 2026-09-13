@@ -1,3 +1,5 @@
+> 最新小更新（2026-09-14）：用户三处Exit Access修正已接纳并针对性验收通过。当前试玩包builds/F12_5_ExitAccess/OffDutyPermit.exe；证据docs/test_reports/F12_5_EXIT_ACCESS.md。F13继续READY未启动，须继承本次更新后的实际HEAD；下文旧包/提交为历史完整分支验收。用户其余编辑器重存差异保留未提交。
+
 # 项目状态 — F12.5 VERIFIED
 
 验收日期2026-09-14。当前分支 `feature/f12-5-ground-depth-movement`，保留供试玩；F13 READY，未启动。

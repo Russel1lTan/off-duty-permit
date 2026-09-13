@@ -1,3 +1,5 @@
+> 最新小更新（2026-09-14）：用户三处Exit Access修正已接纳并针对性验收通过。当前试玩包builds/F12_5_ExitAccess/OffDutyPermit.exe；证据docs/test_reports/F12_5_EXIT_ACCESS.md。F13继续READY未启动，须继承本次更新后的实际HEAD；下文旧包/提交为历史完整分支验收。用户其余编辑器重存差异保留未提交。
+
 # F13 READY — 尚未启动
 
 下一分支：`feature/f13-content-validation`。F12.5已VERIFIED，57项适用必测通过；从`feature/f12-5-ground-depth-movement`安全最终HEAD串行派生，启动时重新核对真实Git与用户修改。受测代码63f9d557c4ef9613bbc8f456caeee35c959baccf，最终交接HEAD见Git及artifacts/F12_5/evidence.json。不得从旧F12直接分叉。

@@ -31,7 +31,7 @@ ground_prop.gd只绘制/同步表现，不发奖励、不改库存。room_base.g
 | Barkeep / barkeep | [280, 444, 200, 28] / (380.0, 472) | [380, 500] | barkeep_key；source:barkeep_supplies:v1 / source:work_kit:v1；整理XP与休息原事务 |
 | Toolbox / toolbox | [760, 554, 72, 26] / (796.0, 580) | [796, 616] | toolbox_crowbar；领取后外壳保留，显示已取/打开，不重发 |
 | Cabinet / cabinet | [825, 446, 110, 32] / (880.0, 478) | [880, 510] | cabinet/form 原独立开柜与领取；领取后外壳保留，显示已取/打开，不重发 |
-| Exit / exit | [1153, 428, 94, 0] / (1200.0, 428) | [1200, 532] | 配对门，沿用原go_*命令 |
+| Exit / exit | [1153, 428, 94, 0] / (1200.0, 428) | [1202, 475] | 配对门，沿用原go_*命令 |
 | Table / 无 | [510, 540, 152, 36] / (586.0, 576) | 无 | 仅场景实体，无奖励 |
 
 ### street
@@ -44,7 +44,7 @@ ground_prop.gd只绘制/同步表现，不发奖励、不改库存。room_base.g
 | noticeboard / noticeboard | [380, 458, 124, 24] / (442.0, 482) | [442, 516] | noticeboard_sign；领取后外壳保留，显示已取/打开，不重发 |
 | to_office / to_office | [863, 428, 94, 0] / (910.0, 428) | [910, 480] | 配对门，沿用原go_*命令 |
 | gatekeeper / gatekeeper | [1022, 534, 32, 16] / (1038.0, 550) | [1020, 598] | permit / closed_sign 原放行事务；挂牌后solid=false，移除碰撞，保留已下班提示 |
-| town_exit / town_exit | [1133, 428, 94, 0] / (1180.0, 428) | [1120, 598] | complete_game 原显式终局 |
+| town_exit / town_exit | [1133, 428, 94, 0] / (1180.0, 428) | [1180, 475] | complete_game 原显式终局 |
 | noticeboard_back / noticeboard_back | [514, 550, 56, 28] / (542.0, 578) | [542, 616] | street_firstaid_cache / street_observation；领取后外壳保留，显示已取/打开，不重发 |
 | Barrels / 无 | [650, 548, 92, 34] / (696.0, 582) | 无 | 仅场景实体，无奖励 |
 
@@ -54,7 +54,7 @@ ground_prop.gd只绘制/同步表现，不发奖励、不改库存。room_base.g
 
 | 节点 / interaction_id | 底座 / 排序根 | Access | 既有事务/完成状态 |
 |---|---|---|---|
-| to_street / to_street | [33, 428, 94, 0] / (80.0, 428) | [80, 522] | 配对门，沿用原go_*命令 |
+| to_street / to_street | [33, 428, 94, 0] / (80.0, 428) | [82, 468] | 配对门，沿用原go_*命令 |
 | office_rules / office_rules | [642, 446, 104, 24] / (694.0, 470) | [694, 510] | HANDBOOK_SOURCE / office_bonus_hint |
 | clerk / clerk | [170, 446, 320, 34] / (330.0, 480) | [330, 514] | issue_permit / office_bonus_hint |
 | deadline_cabinet / deadline_cabinet | [1080, 446, 105, 50] / (1132.5, 496) | [1132, 528] | office_deadline；正常奖励/无奖演练 |
@@ -71,3 +71,11 @@ scene_tests.walk_to中保留旧数值调用，明确映射到稳定目标ID，�
 
 ## F13 使用与冻结
 F13从通过后的F12.5最终HEAD串行派生，新增档案室资源/节点/注册即可；Player、Selector、通用地面安全、共享排序列入阶段A后的冻结核心。保留档案室四解法与可选纸蛾，新增G01–G08地面必测，当前本轮不创建archive。
+
+## Exit Access 校准（用户试玩修正，2026-09-14）
+
+门的Access必须放在可见门口前方的可站立地面，横向对齐门洞；不能拿Entrances出生点或前排通路代替。先以玩家脚底圈在门口的实际画面确认，再验证可达、LOS、E提示和切图。只通过可达性测试并不能证明视觉位置正确。门美术或布局改变时同步复查，不能机械照抄旧Y/固定偏移。
+
+以用户场景修正为准：tavern Exit本地(2,47)/世界(1202,475)；street town_exit本地(0,47)/世界(1180,475)；office to_street本地(2,40)/世界(82,468)。street to_tavern(140,480)、to_office(910,480)本轮未变。以上为本批门图形的校准结果，不是所有未来门的通用常数。Entrances保持原安全出生点，与交互位置分别设计。
+
+F13新增档案门及之后所有出口必须逐门交付“玩家走到Access的可见截图 + E交互/往返检查”；审核门洞与脚点关系，不仅查看Marker存在或测试PASS。原生测试航点以实际Access更新，避免在旧位置因半径64仍能触发而掩盖偏移。

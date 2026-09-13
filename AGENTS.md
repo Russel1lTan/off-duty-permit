@@ -59,3 +59,5 @@
 
 ## F12.5 地面规则
 读取 CODEX_F12_5_GROUND_MOVEMENT.md 与 docs/rpg_expansion/f12_5 的规格；实际制作见 docs/ROOM_GROUND_AUTHORING.md。正式替换固定脚底Y；F12→F12.5→F13串行。F13须等F12.5必测和安全基线通过，沿用通用移动/二维锚点/排序/安全出生；本轮不开发档案室。
+
+门口制作补充：Exit Access必须与可见门洞前方的合法脚点对齐，不能用更靠下的Entrances出生点代替；新增/调整门需逐门观察玩家站在锚点处的画面并验证E交互与往返。当前用户校准位置及步骤见docs/ROOM_GROUND_AUTHORING.md的Exit Access校准节；不得恢复旧104/94/170像素偏移。

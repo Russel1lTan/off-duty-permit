@@ -101,9 +101,9 @@ $script:footX=110.0;$script:footY=588.0
 function TrackSpawn([double]$x,[double]$y){$script:footX=$x;$script:footY=$y;Start-Sleep -Milliseconds 200}
 function GoX([double]$x){$distance=$x-$script:footX;if([Math]::Abs($distance) -gt 2){WalkGame $distance};$script:footX=$x}
 function GoY([double]$y){$distance=$y-$script:footY;if([Math]::Abs($distance) -gt 2){Key $(if($distance -ge 0){83}else{87}) ([int]([Math]::Abs($distance)/260*1000))};$script:footY=$y}
-function TavernExit {GoY 620;GoX 1200;GoY 532;Shot 'tavern-door';Interact;TrackSpawn 140 580}
+function TavernExit {GoY 620;GoX 1202;GoY 475;Shot 'tavern-door';Interact;TrackSpawn 140 580}
 function StreetOffice {GoY 620;GoX 910;GoY 480;Shot 'office-door';Interact;TrackSpawn 110 596}
-function OfficeStreet {GoX 80;GoY 522;Interact;TrackSpawn 910 580}
+function OfficeStreet {GoX 82;GoY 468;Interact;TrackSpawn 910 580}
 function Boss {GoY 500;GoX 380}
 function OfficeBackRow {GoY 510}
 function SaveAndTitle {
@@ -119,7 +119,7 @@ try {
   Key 40;Enter
   if($Phase -in @('permit-read','sign-read')) {
    if($save.spawn_id -eq 'from_tavern'){TrackSpawn 140 580}else{TrackSpawn 910 580}
-   GoY 620;GoX 1120;GoY 598;Shot 'exit-prompt';Interact;Shot 'ending';Key 40;Enter
+   GoY 620;GoX 1180;GoY 475;Shot 'exit-prompt';Interact;Shot 'ending';Key 40;Enter
   } else {
    TrackSpawn 110 596
    Key 67;Shot 'restored';Key 27
@@ -132,14 +132,14 @@ try {
   GoX 880;Shot 'cabinet';Interact;Enter;Enter
   TavernExit;StreetOffice
   GoY 514;GoX 330;Shot 'clerk';Interact;Enter
-  GoX 80;GoY 522;Interact;TrackSpawn 910 580
+  GoX 82;GoY 468;Interact;TrackSpawn 910 580
   GoY 620;GoX 1020;GoY 598;Shot 'guard';Interact;Enter
   SaveAndTitle;QuitTitle
  } elseif($Phase -eq 'sign-write') {
   Enter;TrackSpawn 110 588
   # Explicit two-dimensional loop around the central table before leaving.
   GoX 470;GoY 510;GoX 700;GoY 620;Shot 'table-loop'
-  GoX 1200;GoY 532;Interact;TrackSpawn 140 580
+  GoX 1202;GoY 475;Interact;TrackSpawn 140 580
   GoX 442;GoY 516;Shot 'notice';Interact;Enter
   GoY 620;GoX 1020;GoY 598;Shot 'guard';Interact;Enter
   SaveAndTitle;QuitTitle
@@ -160,7 +160,7 @@ try {
    GoX 838;Shot 'rack';Interact;Enter
    Key 73;ClickGame 194 162;Key 40;Key 39;Enter;Shot 'tea-used';Key 27
    Key 67;Shot 'character';Key 27
-   GoX 80;GoY 522;Interact;TrackSpawn 910 580
+   GoX 82;GoY 468;Interact;TrackSpawn 910 580
    GoY 620;GoX 542;GoY 616;Key 69;Shot 'tea-check';Enter;Key 40;Enter
    GoY 620;GoX 910;GoY 480;Interact;TrackSpawn 110 596
    GoY 510
