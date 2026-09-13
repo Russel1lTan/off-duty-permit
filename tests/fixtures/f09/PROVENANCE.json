@@ -1,0 +1,53 @@
+{
+  "producer_commit": "8933cd67fa450ac1e89b04a683e86c8caeea38a1",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "root_version": 3,
+  "rpg_schema_version": 2,
+  "note": "真实保存器输出，非手写。victory/defeat来自最终EXE原生输入，其余来自受测提交副本实际保存/继续或场景集成。",
+  "files": {
+    "before.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/before/slot.json",
+      "sha256": "D4B5D7023C773D7D211A3BF33CA52FD2FDD3385A2279C28A35F59D1871CDF1E3"
+    },
+    "open.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/open/slot.json",
+      "sha256": "A6D7EE2FBCF4C36F26745D26CB7918278FCA25246B2A843333FC17C07E0ACA67"
+    },
+    "form.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/form/slot.json",
+      "sha256": "BAFBF4946BC292C779F722A35A68D8101C6992A7693D056AD25A5C02E6ED6F15"
+    },
+    "permit.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/permit/slot.json",
+      "sha256": "102B721B8B81DE626C76577C0AD592A6D212F79BD82269C8C717315B2CCEE215"
+    },
+    "sign.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/sign/slot.json",
+      "sha256": "97B03A15BD4FAC0AA67B828E45D3FC38A49068C7A11F67942359B0FBE12D99AB"
+    },
+    "gate.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F04/cross-9cdf9fbdacf64f5cb13edd9f2f395936/gate/slot.json",
+      "sha256": "D5F0E9483A3E015B857D0C80E1E0B2EEC23F2360E100C6E5250837E0723B1E8D"
+    },
+    "work_kit.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F09/cross-0753b0ed247d43f7882a35c324113ff3/equipment/slot.json",
+      "sha256": "2FE87B6F5C889F95EB91A32A9E891DB89598F38A5DF77F6D3207EA8490019529"
+    },
+    "migrated_f08_victory.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F09/cross-0753b0ed247d43f7882a35c324113ff3/f08/slot.json",
+      "sha256": "3679DFF7A539F55611D55A9169437AEC86893F1DD588FB5B0E614C41BAACA272"
+    },
+    "padded_coat.json": {
+      "source": "artifacts/F09-verified-source/artifacts/F09/equipped-save-78257525/slot.json",
+      "sha256": "DA92AC619E50D735693CFAD7B57D145E4D730EBD44D42EA3987685372D093AE5"
+    },
+    "victory.json": {
+      "source": "artifacts/F09/native-victory/save/slot.json",
+      "sha256": "619879D7B382A5F8537D45D0EC8A52365D5EF9150A341DB40AB5381D5B7A1616"
+    },
+    "defeat.json": {
+      "source": "artifacts/F09/native-defeat/save/slot.json",
+      "sha256": "24D9D4E60D2E2E6F0D4216D22EAE78FD7A32A2DD312B11448B6D336BC88DEB33"
+    }
+  }
+}

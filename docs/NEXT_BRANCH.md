@@ -1,16 +1,16 @@
-# F09 · READY，尚未启动
+# F10 · READY，未启动
 
-F08完整验收通过。下一轮仅做F09：装备、基础属性与人物界面。
-目标分支 feature/f09-equipment-character-stats，从当前 feature/f08-items-inventory-loot 最终真实HEAD串行派生；受测运行时代码 b9e613713e3d205982b52dfe0405307e9800196b，其后仅交接文档/夹具。
+本轮F09已VERIFIED。下一轮仅做F10：经验等级、属性点、技能学习与升级。
+目标分支feature/f10-progression-skills，从当前F09最终真实HEAD串行派生；受测提交8933cd67fa450ac1e89b04a683e86c8caeea38a1，后续仅文档/夹具。
 
-完整任务卡：[branches/F09.md](branches/F09.md)。
-启动入口：[rpg_expansion/prompts/F09_PROMPT.md](rpg_expansion/prompts/F09_PROMPT.md)。
-共享规则、数据和迁移：[CONTRACTS](rpg_expansion/CONTRACTS.md)、[CONTENT_CATALOG](rpg_expansion/CONTENT_CATALOG.md)、[SAVE_MIGRATIONS](rpg_expansion/SAVE_MIGRATIONS.md)、[QA_RULES](rpg_expansion/QA_RULES.md)。
+完整任务卡：[branches/F10.md](branches/F10.md)；启动文本：[F10_PROMPT](rpg_expansion/prompts/F10_PROMPT.md)。
+共享规则：[CONTRACTS](rpg_expansion/CONTRACTS.md)、[CONTENT_CATALOG](rpg_expansion/CONTENT_CATALOG.md)、[SAVE_MIGRATIONS](rpg_expansion/SAVE_MIGRATIONS.md)、[QA_RULES](rpg_expansion/QA_RULES.md)。
 
-交付：公章/围裙/眼镜/外套、三个槽位，真实领取/穿脱/比较，C人物页、唯一StatCalculator，装备影响真实战斗与保存。
-库存包含已装备总量，穿脱不增减数量；提高最大HP不治疗，降低夹取。基础目标24/6/8/0，明确将F08技能12改为F09技能8并回归。
-保持F08食品/药水/奖励、原两非战斗主线和F07图形，不提前做F10等级/技能点、F12状态。
+实际入口：GameStateModel独占inventory/equipment/base_attributes/player.hp/xp_total/reward_ledger。
+StatCalculator.calculate(base,allocated,passive,equipment,statuses)返回effective/derived/sources；F10接allocated和被动，不改base。HP上限增长不治疗。
+当前根3/schema2，F10根4/schema3；保留装备和已获得XP，点数按等级与已花记录派生，重复加载不能发点。真实F09夹具11份在tests/fixtures/f09。
 
-F08现存唯一HP为model.player.hp、XP为model.xp_total，保存root2/schema1；F09升root3/schema2，原数量/HP/XP/种子/账本保留并补空装备。真实夹具 tests/fixtures/f08。
-完成全部F09必测表、历史回归、三尺寸实际画面、旧档迁移、跨进程、Windows实际装备战斗闭环后才VERIFIED。
-不自动启动F09；用户原project.godot与原始规划文件保持未提交，禁止覆盖。人工试玩仍NOT_RUN。
+范围：等级1–5，累计门槛0/12/32/62/102；属性点、技能点、据理力争/重重盖章/仔细核对；人物加点、技能页、技能战斗列表、非战斗XP来源、无奖励演练。
+非战斗手册12+整理8+放行12即可XP32/Lv3；原两主线不可增加强制战斗。
+本轮未实现其中任何F10功能；不提前做F11属性判定、F12Buff或F13新场景。
+先核对现有Git与未提交用户文件。F09报告docs/test_reports/F09.md，最终包builds/OffDutyPermit-Windows-F09.zip。
