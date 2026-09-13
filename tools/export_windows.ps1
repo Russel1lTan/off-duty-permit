@@ -1,4 +1,4 @@
-param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08')][string]$BranchId='F08','F08')
+param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08')][string]$BranchId='F08')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $logs=Join-Path $root "artifacts/$BranchId"
@@ -25,3 +25,4 @@ if($timeout -or $process.ExitCode -ne 0 -or $text -match '(?im)(ERROR:|SCRIPT ER
 Copy-Item (Join-Path $root 'licenses') $output -Recurse -Force
 Copy-Item (Join-Path $root "release/README.txt"),(Join-Path $root "release/Start-Portable.cmd") $output -Force
 Write-Output ($result | ConvertTo-Json -Compress)
+
