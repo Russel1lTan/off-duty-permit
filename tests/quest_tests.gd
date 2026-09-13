@@ -50,7 +50,7 @@ func permit_route(method: String, both_items: bool = false) -> void:
 	report.call(world.model.has_item("stamped_permit") and not world.model.has_item("blank_form") and not world.model.clerk_briefed,"F03-01 actual exchange without extra prerequisite " + method)
 	await choose("close")
 	await tap(KEY_E)
-	report.call(world.modal.options_box.get_child_count() == 1 and world.modal.body.text.contains("盖好了"),"F03-06 clerk cannot issue again")
+	report.call(world.modal.options_box.get_child_count() == 2 and world.modal.options_box.get_child(0).get_meta("action") == "close" and world.modal.options_box.get_child(1).get_meta("action") == "open_bonus_hint" and world.modal.body.text.contains("盖好了"),"F03-06 clerk cannot issue again")
 	await choose("close")
 	await travel(145,"go_street","street","from_office")
 	await walk_to(980)

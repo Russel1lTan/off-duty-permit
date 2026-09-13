@@ -116,7 +116,7 @@ func unit_growth() -> void:
 			"rank": bad.rpg.player.skills.reasoned_appeal = 4
 			"unknown": bad.rpg.player.skills["unknown"] = 1
 			"flag": bad.rpg.content_flags["unknown"] = true
-			"future": bad.version = 5
+			"future": bad.version = 6
 			"fraction": bad.rpg.player.skills.reasoned_appeal = 1.5
 		report.call(not m.load_from_dict(bad) and m.to_save_dict() == before,"F10-M03 atomic "+mode)
 	var defs: Dictionary = m.registry.skills.duplicate(true)

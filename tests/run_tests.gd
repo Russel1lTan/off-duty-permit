@@ -54,20 +54,22 @@ func run() -> void:
 		await preload("res://tests/navigation_tests.gd").new().run(self, check)
 	if "--feature=F01" not in OS.get_cmdline_user_args() and "--feature=F02" not in OS.get_cmdline_user_args():
 		await preload("res://tests/quest_tests.gd").new().run(self, check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F04" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F04" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
 		await preload("res://tests/save_tests.gd").new().run(self, check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args() or "--feature=F05" in OS.get_cmdline_user_args():
 		await preload("res://tests/release_tests.gd").new().run(self, check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args() or "--feature=F06" in OS.get_cmdline_user_args():
 		await preload("res://tests/battle_tests.gd").new().run(self, check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args() or "--feature=F07" in OS.get_cmdline_user_args():
 		await preload("res://tests/battle_ui_tests.gd").new().run(self,check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args() or "--feature=F08" in OS.get_cmdline_user_args():
 		await preload("res://tests/f08_tests.gd").new().run(self,check)
-	if "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args() or "--feature=F09" in OS.get_cmdline_user_args():
 		await preload("res://tests/f09_tests.gd").new().run(self,check)
-	if "--feature=F10" in OS.get_cmdline_user_args():
+	if "--feature=F11" in OS.get_cmdline_user_args() or "--feature=F10" in OS.get_cmdline_user_args():
 		await preload("res://tests/f10_tests.gd").new().run(self,check)
+	if "--feature=F11" in OS.get_cmdline_user_args():
+		await preload("res://tests/f11_tests.gd").new().run(self,check)
 	print("SUMMARY passed=", passed, " failed=", failed)
 	quit(1 if failed > 0 or passed == 0 else 0)
 

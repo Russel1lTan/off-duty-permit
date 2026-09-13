@@ -56,7 +56,7 @@ func content_contracts() -> void:
 			var node: Dictionary = nodes[id]
 			valid = valid and not node.speaker.is_empty() and not node.text.is_empty() and not node.options.is_empty()
 			for opt in node.options:
-				valid = valid and opt.action in ["goto","close","brief_clerk","issue_permit","show_permit","hang_sign"] and not opt.text.is_empty()
+				valid = valid and opt.action in ["goto","close","brief_clerk","issue_permit","show_permit","hang_sign","open_bonus_hint"] and not opt.text.is_empty()
 				if opt.has("condition"):
 					valid = valid and opt.condition in ["has_blank_form","has_stamped_permit","has_closed_sign"]
 				if opt.has("next"):
