@@ -247,6 +247,8 @@ func interact(id: String) -> void:
 	if quest.interact(id):
 		return
 	match id:
+		"status_supplies":
+			show_panel("急救小架","鼓劲药水、薄荷茶、干净绷带各两份。茶让头脑清醒，绷带只负责已经发生的麻烦。",[option("领取状态补给","take_status_supplies"),option("返回探索","close")])
 		"old_clothes_chest":
 			show_panel("旧衣箱","一件加厚外套。穿上只增加生命上限，不恢复 HP。",[option("拿走外套","padded_coat"),option("留在箱里","close")])
 		"deadline_cabinet":
@@ -344,6 +346,9 @@ func on_action(action: String, next_id: String) -> void:
 		"finish_organize", "finish_handbook":
 			var result := model.grant_progression_source(model.ORGANIZE_SOURCE if action == "finish_organize" else model.HANDBOOK_SOURCE)
 			show_panel("工作记录",result.message,[option("返回探索","close")])
+		"take_status_supplies":
+			var result := model.grant_status_supplies()
+			show_panel("急救小架",("各两份已收入背包。按 I 使用薄荷茶；药水和绷带在战斗中使用。" if result.ok else result.message),[option("收好了","close")])
 		"work_kit", "padded_coat":
 			var result := model.grant_equipment(model.KIT_SOURCE if action == "work_kit" else model.COAT_SOURCE)
 			show_panel("旧工作装备",result.message + "\n按 C 打开人物页，选择装备后确认穿戴。",[option("收好了","close")])

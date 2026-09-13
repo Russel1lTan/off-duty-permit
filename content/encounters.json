@@ -2,6 +2,20 @@
   "office_deadline": {
     "id": "office_deadline",
     "reward_source": "encounter:office_urge_cabinet:v1",
-    "victory_resolution": {}
+    "victory_resolution": {},
+    "status_actions": [
+      {
+        "every": 2,
+        "first": 2,
+        "practice_only": false,
+        "status_id": "bureaucracy"
+      },
+      {
+        "every": 0,
+        "first": 1,
+        "practice_only": true,
+        "status_id": "paper_cut"
+      }
+    ]
   }
 }

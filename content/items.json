@@ -226,5 +226,66 @@
         }
       ]
     }
+  },
+  "pep_tonic": {
+    "id": "pep_tonic",
+    "name": "鼓劲药水",
+    "description": "普攻 +2，持续后续 2 个自身完整回合。",
+    "use": "普攻 +2，持续后续 2 个自身完整回合。",
+    "category": "consumable",
+    "icon_id": "tonic",
+    "usable_contexts": [
+      "battle"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "apply_status",
+        "status_id": "fired_up"
+      }
+    ]
+  },
+  "mint_tea": {
+    "id": "mint_tea",
+    "name": "薄荷茶",
+    "description": "机敏 +2，持续 2 次完成的遭遇。同组食品不能叠用。",
+    "use": "机敏 +2，持续 2 次完成的遭遇。同组食品不能叠用。",
+    "category": "food",
+    "icon_id": "cup",
+    "usable_contexts": [
+      "exploration",
+      "battle"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "apply_status",
+        "status_id": "clear_head"
+      }
+    ]
+  },
+  "clean_bandage": {
+    "id": "clean_bandage",
+    "name": "干净绷带",
+    "description": "解除全部减益，不移除增益。没有减益时不消耗。",
+    "use": "解除全部减益，不移除增益。没有减益时不消耗。",
+    "category": "consumable",
+    "icon_id": "document",
+    "usable_contexts": [
+      "battle"
+    ],
+    "target": "self",
+    "consume_on_success": true,
+    "unique": false,
+    "effects": [
+      {
+        "op": "remove_status_by_tag",
+        "tag": "harmful"
+      }
+    ]
   }
 }

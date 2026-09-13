@@ -1,0 +1,81 @@
+{
+  "fired_up": {
+    "id": "fired_up",
+    "name": "振作",
+    "polarity": "beneficial",
+    "duration_unit": "owner_turns",
+    "duration": 2,
+    "stack_policy": "refresh_max",
+    "exclusive_group": "",
+    "modifiers": [
+      {
+        "stat_id": "attack_power",
+        "add": 2
+      }
+    ],
+    "periodic_effects": [],
+    "tags": [
+      "beneficial"
+    ]
+  },
+  "bureaucracy": {
+    "id": "bureaucracy",
+    "name": "被流程压住",
+    "polarity": "harmful",
+    "duration_unit": "owner_turns",
+    "duration": 2,
+    "stack_policy": "refresh_max",
+    "exclusive_group": "",
+    "modifiers": [
+      {
+        "stat_id": "will",
+        "add": -1
+      }
+    ],
+    "periodic_effects": [],
+    "tags": [
+      "harmful"
+    ]
+  },
+  "paper_cut": {
+    "id": "paper_cut",
+    "name": "纸割伤",
+    "polarity": "harmful",
+    "duration_unit": "owner_turns",
+    "duration": 2,
+    "stack_policy": "refresh_max",
+    "exclusive_group": "",
+    "modifiers": [],
+    "periodic_effects": [
+      {
+        "at": "owner_turn_start",
+        "op": "damage_flat",
+        "amount": 3,
+        "ignores_defense": true
+      }
+    ],
+    "tags": [
+      "harmful"
+    ]
+  },
+  "clear_head": {
+    "id": "clear_head",
+    "name": "头脑清醒",
+    "polarity": "beneficial",
+    "duration_unit": "encounters",
+    "duration": 2,
+    "stack_policy": "refresh_max",
+    "exclusive_group": "meal",
+    "modifiers": [
+      {
+        "stat_id": "wits",
+        "add": 2
+      }
+    ],
+    "periodic_effects": [],
+    "tags": [
+      "beneficial",
+      "food"
+    ]
+  }
+}

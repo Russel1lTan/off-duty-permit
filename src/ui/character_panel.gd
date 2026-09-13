@@ -154,6 +154,11 @@ func refresh_stats() -> void:
 	if not found:
 		text += "无装备加成\n"
 	text += "\nHP = 16 + 体魄×4 + 装备\n攻击 = 4 + 体魄 + 装备\n技能 = 6 + 意志 + 装备\n防御 = max(0, 机敏÷2取整−1+装备)"
+	var status_text := ""
+	for entry in model.get_status_view():
+		status_text += entry.description+"\n\n"
+	if not status_text.is_empty():
+		text = status_text+text
 	stats_text.text = text
 
 func select_item(id: String, slot: String) -> void:

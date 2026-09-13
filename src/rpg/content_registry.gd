@@ -1,4 +1,6 @@
 extends RefCounted
+const Status = preload("res://src/rpg/status_service.gd")
+var statuses: Dictionary = {}
 const MAX_COUNT = 1000000
 const MAX_XP = 1000000000
 var items: Dictionary = {}
@@ -11,9 +13,14 @@ var encounters: Dictionary = {}
 var dialogue_nodes: Array = []
 var error: String = ""
 func _init() -> void:
+	var status_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/statuses.json"))
+	error = Status.validate_definitions(status_data)
+	if not error.is_empty():
+		return
+	statuses = status_data
 	var definitions: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
 	var tables: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/rewards.json"))
-	error = validate_tables(definitions,tables)
+	error = validate_tables(definitions,tables,statuses)
 	if error.is_empty():
 		items = definitions
 		rewards = tables
@@ -40,7 +47,7 @@ func _init() -> void:
 
 static func integer(value: Variant, minimum: int, maximum: int) -> bool:
 	return typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) and floor(float(value)) == float(value) and value >= minimum and value <= maximum
-static func validate_tables(definitions: Variant,tables: Variant) -> String:
+static func validate_tables(definitions: Variant,tables: Variant, status_definitions: Dictionary = {}) -> String:
 	if not definitions is Dictionary or definitions.is_empty() or not tables is Dictionary:
 		return "内容表缺失。"
 	for id in definitions:
@@ -73,8 +80,23 @@ static func validate_tables(definitions: Variant,tables: Variant) -> String:
 		elif d.has("equipment"):
 			return "非装备不能带装备定义。"
 		for effect in d.effects:
-			if not effect is Dictionary or effect.get("op") != "heal_flat" or not integer(effect.get("amount"),1,MAX_COUNT):
+			if not effect is Dictionary:
 				return "未知或无效效果。"
+			match effect.get("op"):
+				"heal_flat":
+					if not integer(effect.get("amount"),1,MAX_COUNT):
+						return "治疗数值无效。"
+				"apply_status":
+					var known: Dictionary = status_definitions
+					if known.is_empty():
+						known = JSON.parse_string(FileAccess.get_file_as_string("res://content/statuses.json"))
+					if not known.has(effect.get("status_id")) or ("exploration" in d.usable_contexts and known[effect.status_id].duration_unit == "owner_turns"):
+						return "状态引用或上下文无效。"
+				"remove_status_by_tag":
+					if effect.get("tag") != "harmful" or d.usable_contexts != ["battle"]:
+						return "解除标签或上下文无效。"
+				_:
+					return "未知或无效效果。"
 	for source in tables:
 		var reason := validate_reward(tables[source],definitions)
 		if not reason.is_empty():
@@ -200,6 +222,11 @@ func validate_objective_content() -> String:
 		var at := "encounters[%s]" % id
 		if not d is Dictionary or d.get("id") != id or not d.get("reward_source") is String or not d.get("victory_resolution") is Dictionary:
 			return at + "：遭遇结构无效。"
+		if not d.get("status_actions",[]) is Array:
+			return at + "：状态行动列表无效。"
+		for rule in d.get("status_actions",[]):
+			if not rule is Dictionary or not integer(rule.get("first"),1,99) or not integer(rule.get("every"),0,99) or not rule.get("practice_only") is bool or not statuses.has(rule.get("status_id")):
+				return at + "：状态行动引用无效。"
 		var binding: Dictionary = d.victory_resolution
 		if binding.is_empty():
 			if not rewards.has(d.reward_source) or d.reward_source in sources:

@@ -152,7 +152,7 @@ func migration_checks() -> void:
 			"flag": bad.rpg.content_flags.erase("clerk_hint_known")
 			"missing": bad.rpg.erase("objective_resolutions")
 			"legacy": bad.version = 4; bad.rpg_schema_version = 3
-			"future": bad.version = 6; bad.rpg_schema_version = 5
+			"future": bad.version = 7; bad.rpg_schema_version = 5
 		report.call(not m.load_from_dict(bad) and before == m.to_save_dict(),"F11-M02 atomic invalid snapshot "+mode)
 
 func run_unit(callback: Callable) -> void:

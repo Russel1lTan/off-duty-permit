@@ -1,4 +1,4 @@
-param([ValidateSet('sign-write','sign-read','permit-write','permit-read')][string]$Phase='sign-write',[ValidateSet('F05','F08','F09','F10','F11')][string]$BranchId='F05')
+param([ValidateSet('sign-write','sign-read','permit-write','permit-read')][string]$Phase='sign-write',[ValidateSet('F05','F08','F09','F10','F11','F12')][string]$BranchId='F05')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $bundle=Join-Path $root "artifacts/$BranchId/native-$($Phase.Split('-')[0])"

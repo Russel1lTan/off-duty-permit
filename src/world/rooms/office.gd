@@ -53,3 +53,9 @@ func _draw() -> void:
 
 	words("催办柜",Vector2(1100,253),22)
 	words("已结束" if model != null and model.battle_results.has("office_deadline") else "可选挑战",Vector2(1100,278),18)
+
+	box(Rect2(958,317,74,86))
+	line(Vector2(960,354),Vector2(1030,354),2)
+	words("急救",Vector2(971,343),19)
+	words("小架",Vector2(971,380),19)
+	words("已领取" if model != null and model.reward_ledger.has(model.STATUS_SOURCE) else "补给",Vector2(964,494),17)

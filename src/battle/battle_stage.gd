@@ -6,8 +6,8 @@ var state: RefCounted
 var event: Dictionary = {}
 var elapsed: float = 1.0
 const DURATION = 0.55
-var player_bar: Rect2 = Rect2(276,451,188,12)
-var enemy_bar: Rect2 = Rect2(807,451,188,12)
+var player_bar: Rect2 = Rect2(276,439,188,12)
+var enemy_bar: Rect2 = Rect2(807,439,188,12)
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _process(delta: float) -> void:

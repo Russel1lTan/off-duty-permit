@@ -116,5 +116,28 @@
   "objective:clerk_bonus_hint:v1": {
     "xp": 4,
     "drops": []
+  },
+  "source:status_supplies:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "pep_tonic",
+        "min_qty": 2,
+        "max_qty": 2,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "mint_tea",
+        "min_qty": 2,
+        "max_qty": 2,
+        "chance_bp": 10000
+      },
+      {
+        "item_id": "clean_bandage",
+        "min_qty": 2,
+        "max_qty": 2,
+        "chance_bp": 10000
+      }
+    ]
   }
 }

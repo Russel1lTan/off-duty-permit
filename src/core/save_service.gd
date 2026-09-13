@@ -28,7 +28,7 @@ func _read(path: String) -> Dictionary:
 		return _error("结尾状态不能作为探索存档。")
 	var canonical := Model.new()
 	canonical.load_from_dict(parser.data)
-	return {"ok":true, "data":canonical.to_save_dict(), "error":"", "backup":false, "raw":raw_text, "legacy":parser.data.version < 5, "source_version":int(parser.data.version)}
+	return {"ok":true, "data":canonical.to_save_dict(), "error":"", "backup":false, "raw":raw_text, "legacy":parser.data.version < 6, "source_version":int(parser.data.version)}
 
 func load_save() -> Dictionary:
 	var current := _read(directory.path_join("slot.json"))
@@ -77,7 +77,7 @@ func save_snapshot(data: Dictionary) -> Dictionary:
 	var previous := _read(slot)
 	if previous.ok:
 		if previous.legacy:
-			var legacy_path := directory.path_join("slot.f07.original.json" if previous.source_version == 1 else ("slot.f08.original.json" if previous.source_version == 2 else ("slot.f09.original.json" if previous.source_version == 3 else "slot.f10.original.json")))
+			var legacy_path := directory.path_join("slot.f07.original.json" if previous.source_version == 1 else ("slot.f08.original.json" if previous.source_version == 2 else ("slot.f09.original.json" if previous.source_version == 3 else ("slot.f10.original.json" if previous.source_version == 4 else "slot.f11.original.json"))))
 			if not FileAccess.file_exists(legacy_path):
 				if _write(legacy_path,previous.raw) != OK or FileAccess.get_file_as_string(legacy_path) != previous.raw:
 					return _error("旧档原件备份失败；没有覆盖原档。")

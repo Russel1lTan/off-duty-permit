@@ -1,3 +1,9 @@
+F12 检查点 T4：完整逻辑/场景 integrated-final-local.log 1700/0。full-first-console 实际40阶段PASS、tests阶段FAIL（敌人基线覆盖），已修复并局部全量重测；不得称该次41全过。graphical-first 1858/2同根因；局部图形重测168/0。接下来确切提交副本统一重测、GPU及最终EXE。
+
+F12 检查点 T1–T3：四状态/三道具/真实小架/敌人状态/人物与战斗状态栏/根6迁移已集成。integrated-second.log：1658/0；尚待全阶段、跨进程、三尺寸观察、最终包。初轮测试字段错误、旧内容数量/未来版本边界和演练策略已修复重测。
+
+F12 IN_PROGRESS：2026-09-13 从 F11 0a39923f3d58458d386f261bd9f1cf73a19681f1 创建 feature/f12-buffs-effects。已核对三项用户修改，配置 SHA 未变。当前检查点：规格/代码映射完成，正在状态时钟与事务实现；所有 F12 验收尚未执行。
+
 # 项目状态
 
 F11 VERIFIED。F12 READY，未启动。验收日期2026-09-13。

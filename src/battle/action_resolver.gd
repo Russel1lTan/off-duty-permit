@@ -9,6 +9,6 @@ static func player_action(player: RefCounted, enemy: RefCounted, action: String)
 		return {}
 	var damage: int = -enemy.change_hp(-Stats.resolve_damage(player.attack_power if action == "attack" else player.skill_power,enemy.defense))
 	return {"target":"enemy", "heal":false, "amount":damage, "text":"%s：催办柜 HP -%d。" % [data.name,damage]}
-static func enemy_action(player: RefCounted) -> Dictionary:
-	var damage: int = -player.change_hp(-Stats.resolve_damage(Data.ENEMY_DAMAGE,player.defense))
+static func enemy_action(player: RefCounted, raw: int = Data.ENEMY_DAMAGE) -> Dictionary:
+	var damage: int = -player.change_hp(-Stats.resolve_damage(raw,player.defense))
 	return {"target":"player", "heal":false, "amount":damage, "text":"催办柜发出催办通知：你的 HP -%d。" % damage}

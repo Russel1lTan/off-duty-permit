@@ -15,6 +15,9 @@ var result_lines: Array[String] = []
 var feedback: Dictionary = {}
 var state: RefCounted
 var busy: bool = false
+var status_rows: Array[HBoxContainer] = []
+var status_popup: PanelContainer
+var status_description: RichTextLabel
 var selected: String = "attack"
 var hovered: String = ""
 var mouse_active: bool = false
@@ -36,6 +39,29 @@ func _ready() -> void:
 	stage = Stage.new()
 	stage.size = size
 	surface.add_child(stage)
+	for x in [175,705]:
+		var row := HBoxContainer.new()
+		row.position = Vector2(x,480)
+		row.size = Vector2(450,28)
+		surface.add_child(row)
+		status_rows.append(row)
+	status_popup = PanelContainer.new()
+	status_popup.position = Vector2(340,146)
+	status_popup.size = Vector2(600,280)
+	var popup_box := VBoxContainer.new()
+	status_popup.add_child(popup_box)
+	status_description = RichTextLabel.new()
+	status_description.custom_minimum_size = Vector2(570,220)
+	status_description.add_theme_color_override("default_color",Color("242424"))
+	status_description.add_theme_font_size_override("normal_font_size",20)
+	status_description.focus_mode = Control.FOCUS_ALL
+	popup_box.add_child(status_description)
+	var close_status := Button.new()
+	close_status.text = "关闭状态说明 / Esc"
+	close_status.pressed.connect(close_status_details)
+	popup_box.add_child(close_status)
+	surface.add_child(status_popup)
+	status_popup.hide()
 	heading = label_at(surface,"可选遭遇 / 催办柜",Vector2(40,19),28)
 	turn_label = label_at(surface,"",Vector2(924,25),20)
 	log_label = label_at(surface,"",Vector2(68,74),21)
@@ -167,8 +193,13 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 				button.grab_focus()
 				break
 	show_details("return" if finished else (hovered if mouse_active and not hovered.is_empty() else selected))
+	refresh_statuses()
 	stage.queue_redraw()
 func _input(event: InputEvent) -> void:
+	if visible and status_popup.visible and event.is_action_pressed("ui_cancel"):
+		close_status_details()
+		get_viewport().set_input_as_handled()
+		return
 	if visible:
 		if event is InputEventMouseButton or event is InputEventMouseMotion:
 			mouse_active = true
@@ -176,3 +207,45 @@ func _input(event: InputEvent) -> void:
 			mouse_active = false
 	if visible and event is InputEventKey and event.echo:
 		get_viewport().set_input_as_handled()
+
+func close_status_details() -> void:
+	status_popup.hide()
+	if not busy:
+		options_box.get_child(3 if not state.outcome.is_empty() else 0).grab_focus()
+
+func refresh_statuses() -> void:
+	if state.model_ref == null:
+		return
+	var model: RefCounted = state.model_ref.get_ref()
+	var views: Array = [model.get_status_view(),state.enemy_statuses.view(model.registry.statuses)]
+	for index in 2:
+		var row := status_rows[index]
+		for child in row.get_children():
+			row.remove_child(child)
+			child.queue_free()
+		for n in mini(views[index].size(),4):
+			var entry: Dictionary = views[index][n]
+			var button := Button.new()
+			button.custom_minimum_size = Vector2(106,28)
+			button.add_theme_font_size_override("font_size",16)
+			button.text = "%s%s %d%s" % ["＋" if entry.polarity == "beneficial" else "−",entry.name.left(3),entry.remaining,"回" if entry.short_unit == "回合" else "场"]
+			button.tooltip_text = entry.description
+			button.focus_entered.connect(func(): log_label.text = entry.description.replace("\n"," · "))
+			button.pressed.connect(func():
+				status_description.text = entry.description
+				status_popup.show()
+				status_description.grab_focus())
+			row.add_child(button)
+			button.focus_neighbor_bottom = button.get_path_to(options_box.get_child(0))
+		if views[index].size() > 4:
+			var more := Button.new()
+			more.text = "+%d" % (views[index].size()-4)
+			more.pressed.connect(func():
+				var descriptions: Array[String] = []
+				for entry in views[index]: descriptions.append(entry.description)
+				status_description.text = "\n\n".join(descriptions)
+				status_popup.show()
+				status_description.grab_focus())
+			row.add_child(more)
+		if row.get_child_count() > 0:
+			options_box.get_child(0).focus_neighbor_top = options_box.get_child(0).get_path_to(row.get_child(0))

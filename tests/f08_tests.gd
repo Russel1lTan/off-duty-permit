@@ -3,7 +3,7 @@ const Registry = preload("res://src/rpg/content_registry.gd")
 const Rewards = preload("res://src/rpg/reward_service.gd")
 func unit_cases() -> void:
 	var m := SaveModel.new()
-	report.call(m.registry.error.is_empty() and m.registry.items.size() == 13,"F08 definitions validated before play")
+	report.call(m.registry.error.is_empty() and m.registry.items.size() == 16,"F08 definitions validated before play")
 	for field in ["item_id","min_qty","max_qty","chance_bp"]:
 		var bad_tables: Dictionary = m.registry.rewards.duplicate(true)
 		bad_tables[m.ENCOUNTER_SOURCE].drops[0][field] = "unknown" if field == "item_id" else -1

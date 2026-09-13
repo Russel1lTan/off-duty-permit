@@ -73,7 +73,7 @@ func unit_cases() -> void:
 			"wrong": bad.rpg.equipment.weapon = "work_apron"
 			"unknown": bad.rpg.equipment.weapon = "fake"
 			"fraction": bad.rpg.player.base_attributes.body = 2.5
-			"future": bad.version = 6
+			"future": bad.version = 7
 			"slot": bad.rpg.equipment["hat"] = ""
 		report.call(not m.load_from_dict(bad) and m.to_save_dict() == before,"F09-M03 atomic invalid " + mode)
 	m.try_equip("padded_coat","outfit","restcoat")

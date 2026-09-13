@@ -167,8 +167,11 @@ func select_item(id: String) -> void:
 	status_label.text = notice if not notice.is_empty() else preview.message
 	var effect_text := ""
 	for effect in definition.effects:
-		effect_text += "恢复 %d HP。 " % effect.amount
-	var contexts := "探索 / 战斗" if definition.usable_contexts.size() == 2 else ("仅探索" if "exploration" in definition.usable_contexts else "不可直接使用")
+		match effect.op:
+			"heal_flat": effect_text += "恢复 %d HP。 " % effect.amount
+			"apply_status": effect_text += "施加：%s。 " % model.registry.statuses[effect.status_id].name
+			"remove_status_by_tag": effect_text += "解除全部减益。 "
+	var contexts := "探索 / 战斗" if definition.usable_contexts.size() == 2 else ("仅探索" if "exploration" in definition.usable_contexts else ("仅战斗" if "battle" in definition.usable_contexts else "不可直接使用"))
 	description.text = "%s ×%d\n%s\n%s%s\n%s%s" % [definition.name,model.get_item_count(id),definition.description,effect_text,contexts,preview.message,("\n" + notice) if not notice.is_empty() else ""]
 	for button in list.get_children():
 		if button.get_meta("item_id","") == selected_id:

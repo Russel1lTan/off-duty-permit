@@ -24,15 +24,18 @@ func start(practice: bool = false, encounter_id: String = Data.ENCOUNTER) -> boo
 		return false
 	settlement.clear()
 	ui.result_lines.clear()
+	ui.status_popup.hide()
 	active = true
 	busy = false
 	ui.log_label.text = "催办柜发出挑战。你先行动；敌人攻击 7，减去你的防御（至少 1）。道具来自背包。"
 	ui.show()
 	ui.refresh(state,busy)
 	world.sync_input_lock()
+	if not state.outcome.is_empty():
+		finish()
 	return true
 func request_action(action: String) -> bool:
-	if not active or busy or world.character_active() or world.skills_active() or world.inventory_active():
+	if not active or busy or ui.status_popup.visible or world.character_active() or world.skills_active() or world.inventory_active():
 		return false
 	if action == "return":
 		if state.outcome.is_empty():
@@ -82,8 +85,13 @@ func _process(delta: float) -> void:
 		present(event)
 	else:
 		state.next_turn()
-		busy = false
-		ui.refresh(state,false)
+		if not state.pending_event.is_empty():
+			var tick: Dictionary = state.pending_event
+			state.pending_event = {}
+			present(tick)
+		else:
+			busy = false
+			ui.refresh(state,false)
 
 
 func request_item(id: String) -> bool:
@@ -96,7 +104,7 @@ func request_item(id: String) -> bool:
 		busy = false
 		world.item_picker.show_result(result)
 		return false
-	state.phase = "enemy"
+	state.complete_player_turn()
 	world.item_picker.hide()
 	world.sync_input_lock()
 	present({"action":"item","target":"player","heal":true,"amount":result.healed,"text":result.message})
