@@ -1,0 +1,139 @@
+{
+  "feature": "F12.5",
+  "tested_code_commit": "63f9d557c4ef9613bbc8f456caeee35c959baccf",
+  "root_version": 6,
+  "rpg_schema_version": 5,
+  "position_policy": "scene_id/spawn_id Marker; no raw x/y",
+  "fixtures": [
+    {
+      "file": "before.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\before\\slot.json",
+      "sha256": "8bd54d3dcdc4d6caccfb7a1547402ebde8775c57b7b5da19eb4ff7c56d9d40c5"
+    },
+    {
+      "file": "open.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\open\\slot.json",
+      "sha256": "0f320a96bce6b94806a5691b9e09c3e531540b76ee43ac5351adb17a84461a0c"
+    },
+    {
+      "file": "form.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\form\\slot.json",
+      "sha256": "f20d6d20446f6e74480fcb4f5c48a4095c13def90899c6ffa7226598806cab6f"
+    },
+    {
+      "file": "permit.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\permit\\slot.json",
+      "sha256": "2187120c8d39e351c74511938c225c6aaa76a79313a756a21aa7b8880ba43f6c"
+    },
+    {
+      "file": "sign.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\sign\\slot.json",
+      "sha256": "1a43799e6876d5f2f6ecefb6aeaee493539dd2db9a99a7e50bd056c5d225de0e"
+    },
+    {
+      "file": "gate.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F04\\cross-48118ffdf2d64908b893c779acf87719\\gate\\slot.json",
+      "sha256": "8f1a94fbc1acdb2255ff55b13d6428f51fe3ac56ec84c6c8026d7b72ca291906"
+    },
+    {
+      "file": "battle-victory.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F06\\cross-3626fcb22364442dbd5d6daae2760ad1\\victory\\slot.json",
+      "sha256": "279b1daf841c78c4b8c1150005f5f4e710ce64a076a65a8c60e08f41bb9eaba6"
+    },
+    {
+      "file": "battle-defeat.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F06\\cross-3626fcb22364442dbd5d6daae2760ad1\\defeat\\slot.json",
+      "sha256": "5b4cd624777ed670fa51a8329b707b9c256d90122860f35a767b052fd54500f4"
+    },
+    {
+      "file": "legacy-before.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F08\\legacy-cross-83718880ba704931b15a4a20bb69f342\\before\\slot.json",
+      "sha256": "aeb26cf966ea383c53f18ef804de2961fc33db7e9760b49a39b3914ed0ff2c59"
+    },
+    {
+      "file": "legacy-victory.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F08\\legacy-cross-83718880ba704931b15a4a20bb69f342\\victory\\slot.json",
+      "sha256": "8632fb923ff861ed6b288ed3fe46a5763cf99aa004f7a9da709636d648715d4e"
+    },
+    {
+      "file": "f09-equipment.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F09\\cross-adf63196bfde4ba480dbde5cb24f1565\\equipment\\slot.json",
+      "sha256": "8d609fd550036357a67d04b433af33144431d5b2c81e311a02d25e1482730094"
+    },
+    {
+      "file": "f09-f08.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F09\\cross-adf63196bfde4ba480dbde5cb24f1565\\f08\\slot.json",
+      "sha256": "bd8af377c3a944791c0536b50ec77926e5a8ad87a1a4dd755e78a74f615e4833"
+    },
+    {
+      "file": "f10-growth.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F10\\cross-e172f95ccc5044cf90c85e10e888a4dc\\growth\\slot.json",
+      "sha256": "88ff1b0e9da253540610d5a3af4abcd7dbb98678d0524d543ffa6392f5d20de3"
+    },
+    {
+      "file": "f10-f09.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F10\\cross-e172f95ccc5044cf90c85e10e888a4dc\\f09\\slot.json",
+      "sha256": "5e67346ab3184e0d5ef2eb7b2e6a60eab93687ec576fc7fd2aba385a3ff5069f"
+    },
+    {
+      "file": "f11-checks.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F11\\cross-feea6effe3c74da2b66a3cb676e8620c\\checks\\slot.json",
+      "sha256": "505960bcee156d63c6f5c503866ebb6b1eaf277528bf593a86a217e897a03a27"
+    },
+    {
+      "file": "f11-f10.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F11\\cross-feea6effe3c74da2b66a3cb676e8620c\\f10\\slot.json",
+      "sha256": "d9a8804d5b5052df2b789efbcd8e60b823c5ced13754f399d587ab537355a976"
+    },
+    {
+      "file": "f12-statuses.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F12\\cross-68a860220e6245a9a7ba08ade15c655d\\statuses\\slot.json",
+      "sha256": "6f9d29767ec35df88d2ca2e2518ef6cb4aab26e8417a1fb7800c99aefe180ac2"
+    },
+    {
+      "file": "f12-f11.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F12\\cross-68a860220e6245a9a7ba08ade15c655d\\f11\\slot.json",
+      "sha256": "8063b1f39d109d6acca43e8a440fa7daff28247354fc1ff8cff6b6804d53f457"
+    },
+    {
+      "file": "ground-tavern.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F12_5\\cross-dc4c7133fc9a4914b7f141cabbc4bef5\\tavern\\slot.json",
+      "sha256": "09fe982a645c14ce661f61052577740c469ae2d5f4e3b01602b986d4ad0d9063"
+    },
+    {
+      "file": "ground-street.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F12_5\\cross-dc4c7133fc9a4914b7f141cabbc4bef5\\street\\slot.json",
+      "sha256": "c20f795f81ea2da61555c3d40da10cbd7de48e2dd1c434da97754c2cdbecceb3"
+    },
+    {
+      "file": "ground-office.json",
+      "source": "artifacts\\F12_5-final-source\\artifacts\\F12_5\\cross-dc4c7133fc9a4914b7f141cabbc4bef5\\office\\slot.json",
+      "sha256": "ba8290bf9966b9170b4ec06583c21f2dc9f34cf0a0ba8a6bcfc64001c8b9d261"
+    },
+    {
+      "file": "native-permit.json",
+      "source": "artifacts\\F12_5\\native-permit\\save\\slot.json",
+      "sha256": "9c4e07cbc7d314e2cd54edeba86579539a411af96368a6e991d947cac20c0dc1"
+    },
+    {
+      "file": "native-sign.json",
+      "source": "artifacts\\F12_5\\native-sign\\save\\slot.json",
+      "sha256": "fde36c1ce7deb3774e39360a55e4ac973fb3311a5de16c0dd53f39f3e8ab0af0"
+    },
+    {
+      "file": "native-statuses.json",
+      "source": "artifacts\\F12_5\\native-statuses\\save\\slot.json",
+      "sha256": "44174f6f63cf4c17d6fa965838cd5a2425e9f7a75960d80a791d499a8f9d16d3"
+    },
+    {
+      "file": "native-defeat.json",
+      "source": "artifacts\\F12_5\\native-defeat\\save\\slot.json",
+      "sha256": "546941bd6e62b50a31e3792913be448606ec06f2093e248c49687cca1c91b707"
+    },
+    {
+      "file": "native-ground.json",
+      "source": "artifacts\\F12_5\\native-ground\\save\\slot.json",
+      "sha256": "5094633e5e5cee0a3e6612e1641a1fb2de137ce72c515e999b0c56f20d46f167"
+    }
+  ]
+}

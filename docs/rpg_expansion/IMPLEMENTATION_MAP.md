@@ -53,3 +53,7 @@ F08完成映射：
 
 
 根6/schema5，20份真实迁移夹具。F13实际继承卡见docs/branches/F13.md；默认敌人模板/外观/奖励入口的阶段A适配不属于已完成的新敌人内容。
+
+## F12.5 地面交接
+
+实际节点/坐标/层级/制作映射见docs/ROOM_GROUND_AUTHORING.md，实施见docs/branches/F12_5.md。三房间共享room_base/ground_prop，player负责脚底物理，interaction_controller负责Access/LOS，scene_router验证入口，battle_controller暂存返回上下文。唯一RPG模型和数值未改。F13复用ground_room_template，继承26份tests/fixtures/f12_5档案，执行G01–G08。F12.5 VERIFIED，F13 READY未启动。

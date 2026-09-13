@@ -4,7 +4,7 @@ Godot 4.6.1 / Windows 单机黑白线稿 RPG。三个原房间支持二维地面
 
 ## 运行
 
-当前分支 feature/f12-5-ground-depth-movement。Godot导入 project.godot 后F6/F5运行主场景src/world/world.tscn。最终验收包将位于builds/F12_5/OffDutyPermit.exe（保留同目录PCK）；ZIP builds/OffDutyPermit-Windows-F12_5.zip。当前验收进度见docs/PROJECT_STATE.md。
+当前分支 feature/f12-5-ground-depth-movement。Godot导入 project.godot 后F6/F5运行主场景src/world/world.tscn。已验收 Windows 包位于builds/F12_5/OffDutyPermit.exe（保留同目录PCK）；ZIP builds/OffDutyPermit-Windows-F12_5.zip。F12.5 VERIFIED；实际证据见docs/PROJECT_STATE.md。
 
 WASD / 四方向键走动，斜向等速；E靠近互动，关闭后须松开再按。I背包、C人物、K技能、Esc暂停/保存；鼠标或方向键+Enter选择选项。失焦会清移动键并在稳定探索打开暂停。
 
@@ -16,4 +16,4 @@ WASD / 四方向键走动，斜向等速；E靠近互动，关闭后须松开再
 
 保存继续回该房间的稳定安全入口，未承诺原像素点；root6/schema5旧档无需加版本，库存/HP/装备/XP/技能/账本/Buff剩余场数保留。发布包未签名，仅本机验证，人类试玩/实际听音单列NOT_RUN。
 
-测试：pwsh -File tools/verify.ps1 -BranchId F12.5；导出：pwsh -File tools/export_windows.ps1 -BranchId F12_5。实际证据见docs/test_reports/F12_5.md；制作说明docs/ROOM_GROUND_AUTHORING.md。F13任务卡docs/branches/F13.md，当前等待本轮最终验收，不自动启动。
+测试：pwsh -File tools/verify.ps1 -BranchId F12.5；导出：pwsh -File tools/export_windows.ps1 -BranchId F12_5。实际证据见docs/test_reports/F12_5.md；制作说明docs/ROOM_GROUND_AUTHORING.md。F13任务卡docs/branches/F13.md，READY，尚未启动。

@@ -1,4 +1,4 @@
-> F12.5 插队增补（2026-09-14）：当前 F13 PLANNED。仅从 F12.5 已 VERIFIED 且安全的真实最新 HEAD 派生；下文旧 F12 直接前置记录由此取代。本轮不执行 F13。先读 docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md。
+> F12.5 插队增补（2026-09-14）：当前 F13 READY，尚未启动。仅从 F12.5 已 VERIFIED 且安全的真实最新 HEAD 派生；下文旧 F12 直接前置记录由此取代。本轮不执行 F13。先读 docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md。
 
 # F13 Codex 完整启动 Prompt
 
@@ -47,3 +47,7 @@
 | F13-G06 | F12.5旧档继续、archive中途保存重启 | RPG状态和剩余Buff不变，站位符合已说明契约 |
 | F13-G07 | 冻结后新增archive及其数据/素材 | 通用移动、交互、深度和安全出生核心零特例diff |
 | F13-G08 | 三分辨率及最终Windows包的档案室路线 | 真实地图、门、提示、遮挡和回归都可运行 |
+
+## F12.5 最终继承证据
+
+49阶段2286/0、GPU2550/0、最终包九个原生阶段PASS。tests/fixtures/f12_5/有26份真实末版档案及PROVENANCE，迁移须覆盖三房间入口、两主线、胜败、Buff剩1，不能只使用旧F12夹具。详见docs/test_reports/F12_5.md；最终继承HEAD取本分支实际Git及artifacts/F12_5/evidence.json的handoff_commit。新增房间使用ground_room_template及ROOM_GROUND_AUTHORING，保留本卡原24项和G01–G08验收。本轮未开始F13。
