@@ -85,7 +85,8 @@ function Shot([string]$name) {
 function BattleWait { Start-Sleep -Milliseconds 1600 }
 function BattleItem([int]$index) {
  ClickGame 475 620
- ClickGame 160 550
+ ClickGame 270 550
+ ClickGame 205 550
  for($i=0;$i -lt $index;$i++){Key 40}
  Key 39;Enter
  BattleWait
@@ -121,7 +122,8 @@ try {
   BattleItem 0
   Shot 'cleansed'
   BattleItem 1
-  ClickGame 300 620;Key 39;Enter;BattleWait
+  ClickGame 300 620;ClickGame 200 565;Key 39;Enter;BattleWait
+  Shot 'skill-used'
   ClickGame 122 620;BattleWait
   ClickGame 122 620;BattleWait
   Shot 'victory'

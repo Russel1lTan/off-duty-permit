@@ -36,3 +36,20 @@ F08完成映射：
 - 保存根5/schema4；SaveService保留slot.f07/f08/f09/f10.original.json，纯迁移与所有交叉不变量验证后一次更新。
 - tests/f11_tests.gd及f11_process.gd、tools/verify.ps1 37阶段、verify_f11_package.ps1原生流程。真实夹具tests/fixtures/f11共13份。
 - 受测947bbfdca7218944a4891735edd7be10f7401349，Windows builds/F11/OffDutyPermit.exe；详见docs/test_reports/F11.md。
+
+
+## F12 实际接口（VERIFIED 2026-09-14）
+
+- content/statuses.json四定义；content/items.json三用品；rewards.json唯一小架source；encounters.status_actions敌方规则。
+- src/rpg/status_service.gd独立实例、refresh_max、meal互斥、快照/代数、事件去重、finish、persistent/restore、可读view。
+- src/rpg/effect_resolver.gd有限op全候选预演；GameStateModel.try_use_item再验证/扣一件/一次changed通知，保留快照。
+- GameStateModel.statuses唯一玩家状态；敌人只在BattleState.enemy_statuses。get_effective_stats/preview_equip/normalize_save全部使用统一第五来源。
+- BattleState按角色开始/结束管理时钟与DOT死亡；BattleController负责反馈与等待。新状态立即生效，旧snapshot不扣刷新后的期限。
+- GameStateModel.settle_battle在独立奖、目标绑定奖、演练和失败共同入口先锁清理；一场一次，失败HP1；奖励/XP随后提交。
+- SaveService根6/schema5，仅encounters进探索快照；F11旧档空状态，slot.f11.original.json保留，恢复序号防覆盖。
+- office急救架x990/radius60，重复领取拒绝；world交互不改变旧热点。
+- BattleUI血条旁4状态与+N列表；名称/增减/期限、焦点说明及滚动详情。CharacterPanel首屏状态；ItemPicker依op显示，不再假设全是治疗。
+- tests/f12_tests.gd纯模型+真新游戏路线+真演练+三尺寸；f12_process.gd状态/F11跨进程；verify.ps1 F12共41阶段；verify_f12_package.ps1最终原生键鼠。
+
+
+根6/schema5，20份真实迁移夹具。F13实际继承卡见docs/branches/F13.md；默认敌人模板/外观/奖励入口的阶段A适配不属于已完成的新敌人内容。
