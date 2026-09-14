@@ -1,0 +1,40 @@
+{
+	"dev_indoor_npc": {
+		"dialogue_id": "",
+		"display_name": "室内文员",
+		"entry_rules": [
+			{
+				"condition": "always",
+				"node": "start"
+			}
+		],
+		"inspection_text": "这里是制作预览。两个房间共用地面规则，正式任务不会改变。",
+		"legacy_visual": false,
+		"parts": {
+			"glasses": true,
+			"hat": "cap",
+			"head": "round",
+			"held": "paper"
+		},
+		"visual_scene": "res://src/world/templates/npc_visual.tscn"
+	},
+	"dev_outdoor_npc": {
+		"dialogue_id": "",
+		"display_name": "室外访客",
+		"entry_rules": [
+			{
+				"condition": "always",
+				"node": "start"
+			}
+		],
+		"inspection_text": "这里是制作预览。两个房间共用地面规则，正式任务不会改变。",
+		"legacy_visual": false,
+		"parts": {
+			"glasses": false,
+			"hat": "none",
+			"head": "hair",
+			"held": "cup"
+		},
+		"visual_scene": "res://src/world/templates/npc_visual.tscn"
+	}
+}

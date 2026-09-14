@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://ew5w7a7dkd4r"]
+
+[ext_resource type="Script" uid="uid://bp1nwqak05mnu" path="res://src/world/rooms/room_base.gd" id="1_uqem3"]
+[ext_resource type="Script" uid="uid://cengasptgof7w" path="res://src/world/rooms/ground_background.gd" id="2_d5a4w"]
+[ext_resource type="Script" uid="uid://dfjyfpeu526fn" path="res://src/world/rooms/ground_visual.gd" id="3_qq5d2"]
+[ext_resource type="PackedScene" path="res://src/world/templates/npc_actor.tscn" id="4_2mq5m"]
+[ext_resource type="Script" uid="uid://n4i0tyjgnekm" path="res://src/world/templates/npc_actor.gd" id="5_gp7fk"]
+[ext_resource type="PackedScene" path="res://src/world/templates/blocking_prop.tscn" id="6_kfbkj"]
+[ext_resource type="Script" uid="uid://c47h2vc8637fc" path="res://src/world/templates/prop_actor.gd" id="7_oxj1q"]
+[ext_resource type="PackedScene" path="res://src/world/templates/decoration.tscn" id="8_mklvx"]
+[ext_resource type="PackedScene" path="res://src/world/templates/exit_actor.tscn" id="9_7r5ck"]
+[ext_resource type="Script" uid="uid://bcmrafcr7oys8" path="res://src/world/templates/exit_actor.gd" id="10_m5o3t"]
+
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(1232, 24)
+
+[sub_resource type="RectangleShape2D" id="Bottom"]
+size = Vector2(1232, 24)
+
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(24, 268)
+
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(24, 268)
+
+[node name="dev_outdoor_room" type="Node2D" unique_id=403853487]
+y_sort_enabled = true
+script = ExtResource("1_uqem3")
+room_id = "dev_outdoor_room"
+display_name = "制作室外"
+
+[node name="Background" type="Node2D" parent="." unique_id=1680903885]
+z_index = -10
+script = ExtResource("2_d5a4w")
+room_style = "street"
+
+[node name="GroundVisual" type="Node2D" parent="." unique_id=664006504]
+z_index = -9
+script = ExtResource("3_qq5d2")
+street_texture = true
+
+[node name="Borders" type="StaticBody2D" parent="." unique_id=1950447167]
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Borders" unique_id=1777998150]
+position = Vector2(640, 416)
+shape = SubResource("Top")
+
+[node name="Bottom" type="CollisionShape2D" parent="Borders" unique_id=1851305208]
+position = Vector2(640, 660)
+shape = SubResource("Bottom")
+
+[node name="Left" type="CollisionShape2D" parent="Borders" unique_id=275469253]
+position = Vector2(12, 538)
+shape = SubResource("Left")
+
+[node name="Right" type="CollisionShape2D" parent="Borders" unique_id=1991419850]
+position = Vector2(1268, 538)
+shape = SubResource("Right")
+
+[node name="Entrances" type="Node2D" parent="." unique_id=718319069]
+
+[node name="default" type="Marker2D" parent="Entrances" unique_id=2061604971]
+position = Vector2(110, 588)
+
+[node name="from_corridor" type="Marker2D" parent="Entrances" unique_id=1856908235]
+position = Vector2(1160, 584)
+
+[node name="default_safe" type="Marker2D" parent="Entrances" unique_id=92196837]
+position = Vector2(110, 588)
+
+[node name="dev_outdoor_room_visitor" type="Node2D" parent="." unique_id=2081271241 instance=ExtResource("4_2mq5m")]
+position = Vector2(380, 500)
+script = ExtResource("5_gp7fk")
+definition_path = "res://examples/content_authoring/npcs.json"
+npc_id = "dev_outdoor_npc"
+placement_id = "dev_outdoor_room_visitor"
+footprint = Rect2(-12, -12, 24, 12)
+interaction_id = "dev_outdoor_room_visitor"
+display_name = "室外访客"
+
+[node name="dev_outdoor_room_table" type="Node2D" parent="." unique_id=1739017519 instance=ExtResource("6_kfbkj")]
+position = Vector2(600, 550)
+script = ExtResource("7_oxj1q")
+placement_id = "dev_outdoor_room_table"
+
+[node name="dev_outdoor_room_grass" type="Node2D" parent="." unique_id=1016002968 instance=ExtResource("8_mklvx")]
+position = Vector2(750, 560)
+script = ExtResource("7_oxj1q")
+placement_id = "dev_outdoor_room_grass"
+kind = "grass"
+solid_enabled = false
+caption = "装饰"
+
+[node name="dev_outdoor_room_exit" type="Node2D" parent="." unique_id=1837328782 instance=ExtResource("9_7r5ck")]
+position = Vector2(1100, 428)
+script = ExtResource("10_m5o3t")
+target_room_id = "dev_indoor_room"
+placement_id = "dev_outdoor_room_exit"
+kind = "door"
+solid_enabled = false
+caption = "出口"
+interaction_id = "dev_outdoor_room_exit"
+display_name = "通往另一房间"

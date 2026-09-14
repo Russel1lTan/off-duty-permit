@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://cgkhhcsvds27d"]
+
+[ext_resource type="Script" uid="uid://bp1nwqak05mnu" path="res://src/world/rooms/room_base.gd" id="1_1t430"]
+[ext_resource type="Script" uid="uid://cengasptgof7w" path="res://src/world/rooms/ground_background.gd" id="2_srmxn"]
+[ext_resource type="Script" uid="uid://dfjyfpeu526fn" path="res://src/world/rooms/ground_visual.gd" id="3_cjdp0"]
+[ext_resource type="PackedScene" path="res://src/world/templates/npc_actor.tscn" id="4_2dtl6"]
+[ext_resource type="Script" uid="uid://n4i0tyjgnekm" path="res://src/world/templates/npc_actor.gd" id="5_xrstm"]
+[ext_resource type="PackedScene" path="res://src/world/templates/blocking_prop.tscn" id="6_8p8pb"]
+[ext_resource type="Script" uid="uid://c47h2vc8637fc" path="res://src/world/templates/prop_actor.gd" id="7_y34bn"]
+[ext_resource type="PackedScene" path="res://src/world/templates/counter.tscn" id="8_nqxq8"]
+[ext_resource type="PackedScene" path="res://src/world/templates/exit_actor.tscn" id="9_hji7f"]
+[ext_resource type="Script" uid="uid://bcmrafcr7oys8" path="res://src/world/templates/exit_actor.gd" id="10_mpph6"]
+
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(1232, 24)
+
+[sub_resource type="RectangleShape2D" id="Bottom"]
+size = Vector2(1232, 24)
+
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(24, 268)
+
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(24, 268)
+
+[node name="dev_indoor_room" type="Node2D" unique_id=403853487]
+y_sort_enabled = true
+script = ExtResource("1_1t430")
+room_id = "dev_indoor_room"
+display_name = "制作室内"
+
+[node name="Background" type="Node2D" parent="." unique_id=1680903885]
+z_index = -10
+script = ExtResource("2_srmxn")
+
+[node name="GroundVisual" type="Node2D" parent="." unique_id=664006504]
+z_index = -9
+script = ExtResource("3_cjdp0")
+
+[node name="Borders" type="StaticBody2D" parent="." unique_id=1950447167]
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Borders" unique_id=1777998150]
+position = Vector2(640, 416)
+shape = SubResource("Top")
+
+[node name="Bottom" type="CollisionShape2D" parent="Borders" unique_id=1851305208]
+position = Vector2(640, 660)
+shape = SubResource("Bottom")
+
+[node name="Left" type="CollisionShape2D" parent="Borders" unique_id=275469253]
+position = Vector2(12, 538)
+shape = SubResource("Left")
+
+[node name="Right" type="CollisionShape2D" parent="Borders" unique_id=1991419850]
+position = Vector2(1268, 538)
+shape = SubResource("Right")
+
+[node name="Entrances" type="Node2D" parent="." unique_id=718319069]
+
+[node name="default" type="Marker2D" parent="Entrances" unique_id=2061604971]
+position = Vector2(110, 588)
+
+[node name="from_corridor" type="Marker2D" parent="Entrances" unique_id=1856908235]
+position = Vector2(1160, 584)
+
+[node name="default_safe" type="Marker2D" parent="Entrances" unique_id=92196837]
+position = Vector2(110, 588)
+
+[node name="dev_indoor_room_visitor" type="Node2D" parent="." unique_id=1791228671 instance=ExtResource("4_2dtl6")]
+position = Vector2(380, 500)
+script = ExtResource("5_xrstm")
+definition_path = "res://examples/content_authoring/npcs.json"
+npc_id = "dev_indoor_npc"
+placement_id = "dev_indoor_room_visitor"
+access_anchor = NodePath("../dev_indoor_room_counter_access")
+footprint = Rect2(-12, -12, 24, 12)
+interaction_id = "dev_indoor_room_visitor"
+display_name = "室内文员"
+
+[node name="dev_indoor_room_table" type="Node2D" parent="." unique_id=2104692321 instance=ExtResource("6_8p8pb")]
+position = Vector2(600, 550)
+script = ExtResource("7_y34bn")
+placement_id = "dev_indoor_room_table"
+
+[node name="dev_indoor_room_counter" type="Node2D" parent="." unique_id=79050021 instance=ExtResource("8_nqxq8")]
+position = Vector2(380, 540)
+script = ExtResource("7_y34bn")
+placement_id = "dev_indoor_room_counter"
+kind = "counter"
+
+[node name="dev_indoor_room_counter_access" type="Marker2D" parent="." unique_id=495911896]
+position = Vector2(380, 584)
+
+[node name="dev_indoor_room_exit" type="Node2D" parent="." unique_id=1896716739 instance=ExtResource("9_hji7f")]
+position = Vector2(1100, 428)
+script = ExtResource("10_mpph6")
+target_room_id = "dev_outdoor_room"
+placement_id = "dev_indoor_room_exit"
+kind = "door"
+solid_enabled = false
+caption = "出口"
+interaction_id = "dev_indoor_room_exit"
+display_name = "通往另一房间"
