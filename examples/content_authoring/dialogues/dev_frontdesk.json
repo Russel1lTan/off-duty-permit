@@ -1,0 +1,33 @@
+{
+	"start": {
+		"options": [
+			{
+				"action": "close",
+				"id": "leave",
+				"text": "返回探索"
+			},
+			{
+				"action": "goto",
+				"id": "choice_1",
+				"next": "start",
+				"text": "你负责什么？"
+			},
+			{
+				"action": "goto",
+				"check_id": "dev_observe_wits3",
+				"id": "choice_2",
+				"next": "start",
+				"text": "观察登记簿（机敏3）"
+			},
+			{
+				"action": "objective",
+				"id": "choice_3",
+				"method_id": "claim",
+				"objective_id": "dev_intro_reward",
+				"text": "领取凉茶（本会话一次）"
+			}
+		],
+		"speaker": "旁白",
+		"text": "这里不处理问题，只处理问题的编号。"
+	}
+}
