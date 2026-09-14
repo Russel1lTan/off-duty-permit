@@ -4,7 +4,7 @@ var errors := 0
 var dock: Control
 var panel
 func _enter_tree() -> void:
-	if "--ct-c-ui" in OS.get_cmdline_user_args() or "--ct-c-authoring" in OS.get_cmdline_user_args() or "--ct-c-selector" in OS.get_cmdline_user_args() or "--ct-c-layout" in OS.get_cmdline_user_args() or "--ct-c-reparent" in OS.get_cmdline_user_args(): call_deferred("run")
+	if "--ct-c-ui" in OS.get_cmdline_user_args() or "--ct-c-authoring" in OS.get_cmdline_user_args() or "--ct-c-selector" in OS.get_cmdline_user_args() or "--ct-c-layout" in OS.get_cmdline_user_args() or "--ct-c-reparent" in OS.get_cmdline_user_args() or "--ct-c-safety" in OS.get_cmdline_user_args(): call_deferred("run")
 func frames(count: int = 3) -> void:
 	for i in count: await get_tree().process_frame
 func key(code: int, unicode: int = 0, ctrl: bool = false) -> void:
@@ -68,6 +68,10 @@ func run() -> void:
 	panel = tabs.get_tab_control(5).get_child(0).get_child(0)
 	get_editor_interface().get_base_control().get_window().size = Vector2i(1920,1080)
 	await frames(10)
+	if "--ct-c-safety" in OS.get_cmdline_user_args():
+		await safety_checks()
+		print("EDITOR_C_SAFETY errors=",errors)
+		get_tree().quit(1 if errors else 0); return
 	if "--ct-c-reparent" in OS.get_cmdline_user_args():
 		expect(is_instance_valid(panel.doc.undo),"history alive before reparent")
 		var original_parent = panel.get_parent()
@@ -159,6 +163,34 @@ func mouse(point: Vector2, down: bool, button: bool = false) -> void:
 	else: event = InputEventMouseMotion.new()
 	event.position = point; event.global_position = point; event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 	dock.get_viewport().push_input(event,true); await frames(4)
+func safety_checks() -> void:
+	const Repo = preload("res://src/content/content_repository.gd")
+	for pair in [[5,"dev_paper_dummy"],[6,"dev_lab_dummy_01"]]:
+		await tab(pair[0]); await select("definitions",pair[1])
+		var path: String = panel.doc.path
+		var original = FileAccess.get_file_as_string(path)
+		await type_into("name","未保存安全草稿")
+		await click("undo"); expect(panel.doc.data[pair[1]].name != "未保存安全草稿","C24 UI undo")
+		await click("redo"); expect(panel.doc.data[pair[1]].name == "未保存安全草稿","C24 UI redo")
+		await click("reload"); await click("restore")
+		expect(panel.doc.data[pair[1]].name == "未保存安全草稿" and FileAccess.get_file_as_string(path) == original,"C24 UI draft recovery without disk write")
+		var external = JSON.parse_string(original); external[pair[1]].name = "外部编辑"
+		Repo.new()._write(path,JSON.stringify(external))
+		await click("save")
+		expect(panel.message.text.contains("CONFLICT") and panel.doc.data[pair[1]].name == "未保存安全草稿","C24 UI conflict retains draft")
+		expect(Repo.Catalog.read(path)[pair[1]].name == "外部编辑","C24 external version preserved")
+		Repo.new()._write(path,original)
+		await click("reload"); await select("definitions",pair[1])
+		await type_into("name","失败草稿")
+		for fault in ["write","replace"]:
+			panel.doc.repo.fault = fault; await click("save")
+			expect(panel.message.text.contains("IO_ERROR") and FileAccess.get_file_as_string(path) == original,"C24 UI "+fault+" preserves original")
+		panel.doc.repo.fault = ""; await click("reload")
+	await tab(5); await select("definitions","dev_paper_dummy")
+	await type_into("new_id","dev_copy_probe"); await click("copy")
+	expect(panel.doc.data.has("dev_copy_probe"),"C02 UI copy new ID")
+	await click("copy"); expect(panel.message.text.contains("DUPLICATE_ID"),"C02 UI duplicate refused")
+	await click("reload")
 func layout_checks() -> void:
 	var window = get_editor_interface().get_base_control().get_window()
 	await tab(5); await select("definitions","dev_paper_dummy")

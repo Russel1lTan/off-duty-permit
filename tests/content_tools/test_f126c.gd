@@ -148,6 +148,7 @@ func run() -> void:
 	check(preview_state.turn == 1 and preview_model.xp_total == 0,"C08 duplicate/stale visual completion never advances logic")
 	check(not preload("res://src/battle/presentation/arena_contract.gd").validate("res://src/world/world.tscn").is_empty(),"C10 reject exploration tree as arena")
 	battle_ui.free()
+	await additional_checks()
 	print("F126C_TESTS passed=%d failed=%d" % [passed,failed])
 	quit(1 if failed else 0)
 func Repo_hash(path: String) -> String:
@@ -164,3 +165,71 @@ func fight(model: RefCounted, id: String) -> void:
 		state.next_turn()
 	check(state.outcome == "victory" and model.settle_battle().ok,"settle real turns "+id)
 	model.end_battle()
+func additional_checks() -> void:
+	const Preview = preload("res://src/content/battle_preview.gd")
+	const Repo = preload("res://src/content/content_repository.gd")
+	var data = preload("res://tests/content_tools/combat_fixture.gd").bundle()
+	for mutation in ["infinite_hp","zero_every","missing_arena","missing_item","missing_objective"]:
+		var invalid = data.duplicate(true)
+		match mutation:
+			"infinite_hp": invalid.enemies.dev_paper_dummy.hp = INF
+			"zero_every": invalid.enemies.dev_paper_dummy.status_actions = [{"op":"apply_status","status_id":"bureaucracy","first":1,"every":0,"practice_only":false}]
+			"missing_arena": invalid.encounters.dev_lab_dummy_01.arena_id = "missing"
+			"missing_item": invalid.encounters.dev_lab_dummy_01.reward.drops[0].item_id = "missing"
+			"missing_objective": invalid.encounters.dev_gate_battle.victory_resolution.objective_id = "missing"
+		check(not Preview.configure(Model.new(),invalid).is_empty(),"C06/C12 reject "+mutation)
+	var doc = preload("res://addons/project_content_tools/combat/document.gd").new()
+	doc.open("res://.godot/content_tools/tests/c_copy_%d/encounters.json"%Time.get_ticks_usec())
+	check(doc.create("dev_copy_one",data.encounters.dev_lab_dummy_01).ok and doc.create("dev_copy_two",data.encounters.dev_lab_dummy_01).ok,"C13 copy encounters")
+	check(doc.data.dev_copy_one.reward_source != doc.data.dev_copy_two.reward_source,"C13 independent sources")
+	check(not doc.create("dev_copy_two",data.encounters.dev_lab_dummy_01).ok,"C02 duplicate copy refuses")
+	doc.dispose()
+	var request = {"mode":"battle","target":"dev_lab_dummy_01","room":"tavern","fixture":"new_game","bundle":data}
+	var frozen = Preview.prepare(request,false)
+	check(frozen.ok,"C25 prepare first snapshot")
+	data.enemies.dev_paper_dummy.hp = 35
+	var newer = Preview.prepare(request,false)
+	check(newer.ok and newer.payload.directory != frozen.payload.directory,"G08 independent sessions")
+	var older_data = Repo.Catalog.read(frozen.payload.directory+"/overlay/battle.json")
+	var newer_data = Repo.Catalog.read(newer.payload.directory+"/overlay/battle.json")
+	check(older_data.enemies.dev_paper_dummy.hp == 24 and newer_data.enemies.dev_paper_dummy.hp == 35,"C25 frozen catalog stable while new preview takes edits")
+	var ui = preload("res://src/battle/battle_ui.gd").new(); root.add_child(ui)
+	var model = Model.new(); var state = Battle.new(); state.configure(model,false)
+	ui.refresh(state,false)
+	for arena_path in ["res://src/battle/presentation/battle_arena.tscn","res://examples/content_authoring/combat/dev_indoor_arena.tscn","res://src/battle/presentation/battle_arena.tscn"]:
+		ui.stage.set_arena(arena_path,"worker")
+		await process_frame
+		check(ui.stage.get_child_count() == 1,"C11 previous arena removed "+arena_path)
+	var actor = ui.stage.enemy_actor
+	ui.show()
+	actor.get_node("Visual").free()
+	ui.stage.present({"action":"attack","target":"enemy","amount":4})
+	await create_timer(0.7).timeout
+	print("C09_DIAGNOSTIC actor_remaining=",actor.remaining," stage_elapsed=",ui.stage.elapsed," visible=",ui.stage.is_visible_in_tree())
+	check(actor.remaining <= 0 and ui.stage.elapsed > ui.stage.DURATION,"C09 removed visual and absent animation finish without model dependency")
+	ui.free()
+	# Two physical entries must explicitly opt into the same completion identity.
+	var room = load("res://examples/content_authoring/dev_combat_lab.tscn").instantiate()
+	room.get_node("dummy_2").encounter_id = "dev_lab_dummy_01"
+	var scope = "res://.godot/content_tools/tests/c_shared_%d"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(scope)
+	var packed = PackedScene.new(); packed.pack(room); ResourceSaver.save(packed,scope+"/room.tscn")
+	var rooms = {"dev_combat_lab":scope+"/room.tscn"}
+	check(not Repo.new().validate_rooms(rooms,Repo.DEV+"rooms.json").is_empty(),"C20 duplicate trigger requires shared")
+	room.get_node("dummy_1").shared_encounter = true; room.get_node("dummy_2").shared_encounter = true
+	packed.pack(room); ResourceSaver.save(packed,scope+"/room.tscn"); room.free()
+	check(Repo.new().validate_rooms(rooms,Repo.DEV+"rooms.json").is_empty(),"C20 explicit shared entries accepted")
+	var custom = Node2D.new(); var shape = Polygon2D.new()
+	shape.polygon = PackedVector2Array([Vector2(-35,0),Vector2(35,0),Vector2(0,-110)])
+	custom.add_child(shape); shape.owner = custom
+	packed = PackedScene.new(); packed.pack(custom); ResourceSaver.save(packed,scope+"/visual.tscn"); custom.free()
+	check(preload("res://src/battle/presentation/arena_contract.gd").validate_visual(scope+"/visual.tscn").is_empty(),"C07 nonhumanoid visual scene contract")
+	var view = preload("res://src/battle/presentation/battle_actor_view.tscn").instantiate(); root.add_child(view)
+	var anchors = []
+	for name in ["FootAnchor","ImpactAnchor","FloatingTextAnchor","StatusAnchor"]: anchors.append(view.get_node(name).position)
+	view.visual_scene = scope+"/visual.tscn"; view.facing_left = true; view.play_feedback("hurt")
+	check(view.get_node_or_null("Visual/Custom") != null and view.get_node("Visual").scale.x == -1,"C07 custom visual loads and flips")
+	var index = 0
+	for name in ["FootAnchor","ImpactAnchor","FloatingTextAnchor","StatusAnchor"]:
+		check(view.get_node(name).position == anchors[index],"C07 stable "+name); index += 1
+	view.free()

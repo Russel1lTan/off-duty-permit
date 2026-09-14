@@ -14,6 +14,7 @@ func run() -> void:
 	if not context.valid: quit(1); return
 	var hashes := {}
 	for path in ["user://save/slot.json",OS.get_executable_path().get_base_dir()+"/save/slot.json","res://content/encounters.json","res://content/enemies.json"]: hashes[path] = Repo.hash_file(path)
+	watch_content("res://content",hashes)
 	var h = Harness.new(); h.tree = self; h.report = check
 	h.world = preload("res://src/world/world.tscn").instantiate(); root.add_child(h.world); await h.frames(25)
 	var world = h.world
@@ -64,7 +65,15 @@ func run() -> void:
 	check(world.menu.service.load_save().ok,"C15 private reload")
 	for path in hashes: check(Repo.hash_file(path) == hashes[path],"G08 unchanged "+path)
 	var file = FileAccess.open(context.session_dir+"/logs/result.json",FileAccess.WRITE)
-	file.store_string(JSON.stringify({"passed":passed,"failed":failed,"pid":OS.get_process_id(),"token":context.request.token,"state":world.model.to_save_dict()})); file.close()
+	file.store_string(JSON.stringify({"passed":passed,"failed":failed,"pid":OS.get_process_id(),"token":context.request.token,"state":world.model.to_save_dict(),"hashes":hashes})); file.close()
+	if "--crash-ready" in OS.get_cmdline_user_args() and failed == 0:
+		var marker = FileAccess.open(context.session_dir+"/crash_ready_c.json",FileAccess.WRITE)
+		marker.store_string(JSON.stringify({"pid":OS.get_process_id(),"token":context.request.token})); marker.close()
+		print("C_CRASH_READY PID=",OS.get_process_id())
+		return
 	world.queue_free(); await h.frames()
 	print("C_PREVIEW passed=",passed," failed=",failed)
 	quit(1 if failed else 0)
+func watch_content(directory: String, hashes: Dictionary) -> void:
+	for name in DirAccess.get_files_at(directory): hashes[directory+"/"+name] = Repo.hash_file(directory+"/"+name)
+	for name in DirAccess.get_directories_at(directory): watch_content(directory+"/"+name,hashes)

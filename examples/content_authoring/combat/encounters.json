@@ -1,0 +1,48 @@
+{
+	"dev_lab_dummy_01": {
+		"arena_id": "dev_indoor_arena",
+		"condition": "always",
+		"enemy_id": "dev_paper_dummy",
+		"id": "dev_lab_dummy_01",
+		"name": "纸包挑战1",
+		"reward": {
+			"drops": [
+				{
+					"chance_bp": 10000.0,
+					"item_id": "cool_tea",
+					"max_qty": 1.0,
+					"min_qty": 1.0
+				}
+			],
+			"xp": 7.0
+		},
+		"reward_mode": "standalone_once",
+		"reward_source": "encounter:dev_lab_dummy_01:v1",
+		"victory_resolution": {
+
+		}
+	},
+	"dev_lab_dummy_02": {
+		"arena_id": "dev_indoor_arena",
+		"condition": "always",
+		"enemy_id": "dev_paper_dummy",
+		"id": "dev_lab_dummy_02",
+		"name": "纸包挑战2",
+		"reward": {
+			"drops": [
+				{
+					"chance_bp": 10000.0,
+					"item_id": "cool_tea",
+					"max_qty": 1.0,
+					"min_qty": 1.0
+				}
+			],
+			"xp": 11.0
+		},
+		"reward_mode": "standalone_once",
+		"reward_source": "encounter:dev_lab_dummy_02:v1",
+		"victory_resolution": {
+
+		}
+	}
+}

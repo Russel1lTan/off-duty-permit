@@ -1,0 +1,6 @@
+{
+	"dev_indoor_arena": {
+		"id": "dev_indoor_arena",
+		"scene": "res://examples/content_authoring/combat/dev_indoor_arena.tscn"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"dev_paper_dummy": {
+		"attack_power": 4.0,
+		"defense": 0.0,
+		"hp": 24.0,
+		"id": "dev_paper_dummy",
+		"name": "纸包练习员",
+		"status_actions": [],
+		"visual_id": "paper_dummy",
+		"visual_scene": ""
+	}
+}

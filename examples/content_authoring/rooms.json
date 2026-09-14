@@ -1,4 +1,5 @@
 {
+	"dev_combat_lab": "res://examples/content_authoring/dev_combat_lab.tscn",
 	"dev_indoor_room": "res://examples/content_authoring/dev_indoor_room.tscn",
 	"dev_outdoor_room": "res://examples/content_authoring/dev_outdoor_room.tscn"
 }

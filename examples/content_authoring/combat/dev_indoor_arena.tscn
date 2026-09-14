@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dkqmq0sgm2uqr"]
+
+[ext_resource type="Script" uid="uid://cxwlve2g0knto" path="res://src/battle/presentation/battle_arena.gd" id="1_8y228"]
+[ext_resource type="PackedScene" path="res://src/battle/presentation/battle_actor_view.tscn" id="2_r32jf"]
+
+[node name="BattleArena" type="Node2D" unique_id=781993572]
+script = ExtResource("1_8y228")
+wall_title = "纸包练习室"
+
+[node name="PlayerFoot" type="Marker2D" parent="." unique_id=898538702]
+position = Vector2(340, 420)
+
+[node name="EnemyFoot" type="Marker2D" parent="." unique_id=1509960870]
+position = Vector2(930, 422)
+
+[node name="PlayerActor" parent="." unique_id=2051481023 instance=ExtResource("2_r32jf")]
+position = Vector2(340, 420)
+
+[node name="EnemyActor" parent="." unique_id=776252529 instance=ExtResource("2_r32jf")]
+position = Vector2(930, 422)
+visual_id = "deadline_cabinet"
+
+[node name="ImpactAnchor" parent="EnemyActor" index="2"]
+position = Vector2(-72, -142)
+
+[node name="FloatingTextAnchor" parent="EnemyActor" index="3"]
+position = Vector2(-86, -184)
+
+[editable path="PlayerActor"]
+[editable path="EnemyActor"]
