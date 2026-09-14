@@ -1,5 +1,5 @@
-# 当前继续 F12.6B
+# 下一分支 F12.6C（READY，尚未启动）
 
-IN_PROGRESS：B36 和全部 editor checks 已修复，统一回归、Windows 导出及最终 EXE 已通过。尚需恢复后只执行 F126G-08 的“对话预览保存后终止已验证 PID，再跨进程恢复”单项；上次命令在启动前被自动审批服务容量错误阻断，不是代码失败或用户拒绝。详见 `docs/test_reports/F12_6B.md`。
+F12.6B全部必测已有实际证据，最后的F126G-08异常退出恢复已通过，状态VERIFIED。受测代码47cc670，authoring baseline d61e051；后续文档提交未改变受测实现。
 
-完成该必测并核对文档/Git 后才能将 B 置 VERIFIED、C 置 READY。不启动 C/F13。
+下一轮完整读取 `docs/branches/F12_6C.md` 及其引用的C启动文本，从B实际最终HEAD串行创建 `feature/f12-6c-encounter-authoring`。保留用户六份配置/场景未提交差异与原规格文件，不从main重建。C READY仅代表可在下一轮启动，本轮未创建C分支或实现C内容。F13等待C验收。

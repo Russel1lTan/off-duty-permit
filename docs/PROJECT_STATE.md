@@ -1,10 +1,24 @@
+# 项目当前状态：F12.6B VERIFIED
+
+当前分支 `feature/f12-6b-dialogue-editor`。受测代码 `47cc6709f715e45a29e5ac2f437b4e54eac56eca`，authoring baseline `d61e05192eda8b232823408df7e0b44de1b0123a`，最终交接为文档提交。
+
+F126G-08 已完成：测试新建会话 token 与 PID17152 双重匹配后精确异常终止，另一进程恢复后完整私有状态一致、无重复奖励、正式存档/内容hash与正式模型保持。初次测试的JSON数值类型比较失败已定向修正，同一会话恢复重测 failures=0；临时会话归档后清理。没有产品代码变更，没有重跑大型回归。
+
+此前必测已核对：EDITOR_B_CHECKS errors=0、专项55/0、七类图形预览、51/51阶段、核心2286/0、Windows导出与9个原生EXE阶段。EXE/PCK hash与报告一致；37份用户基线文件全部保持原hash。详见 `docs/test_reports/F12_6B.md`。试玩 `builds/F12_6B/OffDutyPermit.exe`。
+
+下一分支F12.6C READY但未启动，完整任务卡 `docs/branches/F12_6C.md`；从B真实最终HEAD串行派生，保留用户未提交配置/场景与原规格文件。F13等待C。未push、merge、reset、stash。
+
+---
+
+以下为历史检查点，仅用于追溯，不代表当前状态。
+
 检查点2：B实现已集成，专项53/0、初轮51阶段与真实编辑器演练通过；最终冻结/包验收尚未完成，继续B。
 
-## 当前执行：F12.6B / IN_PROGRESS
+## 历史执行：F12.6B / IN_PROGRESS
 
 2026-09-14：用户启动 B；分支 feature/f12-6b-dialogue-editor，父 HEAD 0b184586ec209b2febb5041ee8f8a1abc8cb443f。A 基线历史 2286/0、制作工具 49/0 复验通过；37 份用户文件备份及 hash 在 artifacts/F12_6B/baseline.json。C 尚未 READY；F13 等待 C。当前进行对白文档/引用与真实运行适配。
 
-# 项目实际状态
+# 历史：F12.6A完成时状态
 
 当前分支：feature/f12-6a-npc-room-authoring。F12.6A **VERIFIED**，本轮只完成A；F12.6B READY但未启动，C/F13 PLANNED。F13直接前置C，旧F12.5→F13 READY记录已撤回。
 

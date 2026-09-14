@@ -187,3 +187,7 @@ F12.5实施决策（2026-09-14）：
 - `OptionButton.set_focused_item()` 只改 popup 的聚焦行，不等于用户选择；B36 必须观察真实 `item_selected`、metadata 和 active document，不用 `select()` 或手动发 signal 代替 UI。
 - 原生按键 helper 必须按实际 Godot PID 显式聚焦窗口再发 Enter，并保留非零退出码；否则后台窗口会出现“helper 退出 0 但 selector 未变”。
 - 该修复只属于测试自动化，不改 DialoguePanel、DialogueDocument、Repository 或权威内容。因此 `d61e05192eda8b232823408df7e0b44de1b0123a` authoring freeze 仍有效，冻结后只有 barkeep 文案和 dev_frontdesk 数据差异。
+
+## F12.6B F126G-08最终验收
+
+以测试新建GUI进程对象为唯一终止目标，request/owner/marker token精确相等且marker PID等于实际创建PID才终止；缺失、错误或已退出时安全失败，不批量操作。此次PID17152异常退出后私有状态完整恢复、重复奖励拒绝，正式存档/内容hash与正式模型均保持。测试JSON表示比较修正不改变产品或存档逻辑；同一崩溃会话恢复重测通过后归档并清理。旧大型验收对应47cc670且实现未变，不重复运行。F12.6B VERIFIED，C READY但未启动；F13继续等待C。
