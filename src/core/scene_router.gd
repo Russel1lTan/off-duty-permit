@@ -1,10 +1,6 @@
 extends Node
 signal transition_finished(success: bool)
-const ROOMS: Dictionary = {
-	"tavern": "res://src/world/rooms/tavern.tscn",
-	"street": "res://src/world/rooms/street.tscn",
-	"office": "res://src/world/rooms/office.tscn"
-}
+var ROOMS: Dictionary = preload("res://src/content/authoring_catalog.gd").read("res://content/rooms.json")
 var world: Node2D
 var transitioning: bool = false
 var last_error: String = ""
@@ -12,6 +8,8 @@ var last_warning: String = ""
 
 func configure(owner_world: Node2D) -> void:
 	world = owner_world
+	var context = world.get_node("/root/GameState").context
+	ROOMS = context.rooms.duplicate(true) if context.active else preload("res://src/content/authoring_catalog.gd").read("res://content/rooms.json")
 	transitioning = false
 	last_error = ""
 	last_warning = ""
@@ -20,7 +18,8 @@ func request_transition(scene_id: String, spawn_id: String) -> bool:
 	return _request(scene_id, spawn_id, false)
 
 func request_restart() -> bool:
-	return _request("tavern", "default", true)
+	var context = world.get_node("/root/GameState").context if is_instance_valid(world) else null
+	return _request(context.request.target if context != null and context.active else "tavern", "default_safe" if context != null and context.active else "default", true)
 
 func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
 	if not is_instance_valid(world) or transitioning or world.battle_active() or (world.inventory_active() or world.character_active() or world.skills_active()) or world.modal.visible:
@@ -84,7 +83,12 @@ func _perform(scene_id: String, spawn_id: String, restart: bool, snapshot: Dicti
 	else:
 		if restart:
 			world.model.reset()
-		world.model.set_location(scene_id, resolved_spawn)
+		var context = world.get_node("/root/GameState").context
+		if context.active:
+			context.room_id = scene_id
+			context.spawn_id = resolved_spawn
+		else:
+			world.model.set_location(scene_id, resolved_spawn)
 	old_room.queue_free()
 	await get_tree().process_frame
 	transitioning = false
@@ -111,5 +115,6 @@ func request_restore(snapshot: Dictionary) -> bool:
 	last_warning = ""
 	transitioning = true
 	world.sync_input_lock()
-	_perform.call_deferred(snapshot.scene_id, snapshot.spawn_id, false, snapshot.duplicate(true))
+	var context = world.get_node("/root/GameState").context
+	_perform.call_deferred(context.room_id if context.active else snapshot.scene_id, context.spawn_id if context.active else snapshot.spawn_id, false, snapshot.duplicate(true))
 	return true

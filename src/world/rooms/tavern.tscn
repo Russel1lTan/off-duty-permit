@@ -1,8 +1,10 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 [ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/templates/npc_actor.gd" id="authoring_npc"]
+[ext_resource type="Script" path="res://src/world/templates/prop_actor.gd" id="authoring_prop"]
 [sub_resource type="RectangleShape2D" id="Top"]
 size = Vector2(1232, 24)
 [sub_resource type="RectangleShape2D" id="Bottom"]
@@ -47,13 +49,15 @@ position = Vector2(1268.0, 538.0)
 shape = SubResource("Right")
 [node name="Barkeep" type="Node2D" parent="."]
 position = Vector2(380.0, 472)
-script = ExtResource("2")
+script = ExtResource("authoring_npc")
 interaction_id = "barkeep"
 display_name = "老板 · 老栓"
 kind = "bar"
 caption = "老板 · 老栓"
 footprint = Rect2(-100.0, -28, 200, 28)
 solid_enabled = true
+placement_id = "tavern_barkeep_01"
+npc_id = "barkeep"
 [node name="Base" type="StaticBody2D" parent="Barkeep"]
 collision_layer = 1
 collision_mask = 0
@@ -81,13 +85,14 @@ shape = SubResource("Toolbox")
 position = Vector2(0.0, 36)
 [node name="Cabinet" type="Node2D" parent="."]
 position = Vector2(880.0, 478)
-script = ExtResource("2")
+script = ExtResource("authoring_prop")
 interaction_id = "cabinet"
 display_name = "申请表柜"
 kind = "cabinet"
 caption = "申请表"
 footprint = Rect2(-55.0, -32, 110, 32)
 solid_enabled = true
+placement_id = "tavern_cabinet_01"
 [node name="Base" type="StaticBody2D" parent="Cabinet"]
 collision_layer = 1
 collision_mask = 0

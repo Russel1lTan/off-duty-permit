@@ -19,3 +19,6 @@ WASD / 四方向键走动，斜向等速；E靠近互动，关闭后须松开再
 测试：pwsh -File tools/verify.ps1 -BranchId F12.5；导出：pwsh -File tools/export_windows.ps1 -BranchId F12_5。实际证据见docs/test_reports/F12_5.md；制作说明docs/ROOM_GROUND_AUTHORING.md。F13任务卡docs/branches/F13.md，READY，尚未启动。
 
 最新门口坐标小更新见docs/test_reports/F12_5_EXIT_ACCESS.md，采用用户校准的Exit Access；原F12.5包保留为历史验收版本。
+
+## F12.6A 内容工具箱（验收进行中）
+Godot 4.6.1打开project.godot后，右侧“内容工具箱”提供NPC定义、地面房间、家具/出口模板、校验和隔离预览。详见[操作指南](docs/CONTENT_TOOLS_USER_GUIDE.md)。正式游戏保留原三房间与全部RPG玩法，WASD/方向键走动、E互动、Esc返回。制作样例不进正式目录和导出包。当前测试与交付门槛见[进度](docs/PROJECT_STATE.md)；F13等待F12.6C。

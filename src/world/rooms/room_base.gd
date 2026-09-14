@@ -1,4 +1,7 @@
+@tool
 extends Node2D
+@export var room_id := ""
+@export var display_name := ""
 @export var floor_rect := Rect2(24,428,1232,220)
 @export var debug_ground := false
 var model: GameStateModel

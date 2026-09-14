@@ -1,6 +1,6 @@
 @tool
 extends "res://src/interaction/interactable.gd"
-@export_enum("table","cabinet","toolbox","bar","clerk","notice","cache","gatekeeper","door","drawer","coat","supplies","rules","deadline","barrels") var kind := "table"
+@export_enum("table","cabinet","toolbox","bar","clerk","notice","cache","gatekeeper","door","drawer","coat","supplies","rules","deadline","barrels","counter","grass") var kind := "table"
 @export var footprint := Rect2(-60,-32,120,32)
 @export var solid_enabled := true
 @export var caption := ""
@@ -11,6 +11,9 @@ func _ready() -> void:
 	if not interaction_id.is_empty():
 		super._ready()
 func ground_rect() -> Rect2:
+	var shape_node = get_node_or_null("Base/CollisionShape2D")
+	if shape_node != null and shape_node.shape is RectangleShape2D:
+		return Rect2(position + shape_node.position - shape_node.shape.size/2,shape_node.shape.size)
 	return Rect2(position + footprint.position,footprint.size)
 func bind_state(state: GameStateModel) -> void:
 	model = state
@@ -41,14 +44,18 @@ func person(origin: Vector2,glasses: bool = false) -> void:
 func _draw() -> void:
 	var w := footprint.size.x
 	match kind:
-		"bar", "clerk":
-			person(Vector2(0,-45),kind == "clerk")
+		"bar", "clerk", "counter":
+			if kind != "counter":person(Vector2(0,-45),kind == "clerk")
 			box(Rect2(-w/2,-64,w,64))
 			box(Rect2(-w/2-8,-78,w+16,14))
 			for x in [-w/2+15,w/2-15]:
 				line(Vector2(x,-55),Vector2(x,-10),1)
 			box(Rect2(w/2-40,-98,20,20))
 			words(caption,Vector2(-w/2+18,-22),20)
+		"grass":
+			for x in [-35,-14,10,31]:
+				line(Vector2(x,0),Vector2(x-7,-18),2)
+				line(Vector2(x,0),Vector2(x+6,-23),2)
 		"table":
 			box(Rect2(-w/2+9,-35,12,35))
 			box(Rect2(w/2-21,-35,12,35))

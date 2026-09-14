@@ -1,8 +1,9 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 [ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/templates/npc_actor.gd" id="authoring_npc"]
 [sub_resource type="RectangleShape2D" id="Top"]
 size = Vector2(1232, 24)
 [sub_resource type="RectangleShape2D" id="Bottom"]
@@ -81,13 +82,15 @@ shape = SubResource("office_rules")
 position = Vector2(0.0, 40)
 [node name="clerk" type="Node2D" parent="."]
 position = Vector2(330.0, 480)
-script = ExtResource("2")
+script = ExtResource("authoring_npc")
 interaction_id = "clerk"
 display_name = "办事员 · 阿章"
 kind = "clerk"
 caption = "办事员 · 阿章"
 footprint = Rect2(-160.0, -34, 320, 34)
 solid_enabled = true
+placement_id = "office_clerk_01"
+npc_id = "clerk"
 [node name="Base" type="StaticBody2D" parent="clerk"]
 collision_layer = 1
 collision_mask = 0

@@ -61,3 +61,6 @@
 读取 CODEX_F12_5_GROUND_MOVEMENT.md 与 docs/rpg_expansion/f12_5 的规格；实际制作见 docs/ROOM_GROUND_AUTHORING.md。正式替换固定脚底Y；F12→F12.5→F13串行。F13须等F12.5必测和安全基线通过，沿用通用移动/二维锚点/排序/安全出生；本轮不开发档案室。
 
 门口制作补充：Exit Access必须与可见门洞前方的合法脚点对齐，不能用更靠下的Entrances出生点代替；新增/调整门需逐门观察玩家站在锚点处的画面并验证E交互与往返。当前用户校准位置及步骤见docs/ROOM_GROUND_AUTHORING.md的Exit Access校准节；不得恢复旧104/94/170像素偏移。
+
+## F12.6 制作工具顺序
+F13前必须串行完成F12.6A NPC/房间、F12.6B对白、F12.6C战斗内容工具。规格见CODEX_F12_6_CONTENT_TOOLS.md和docs/rpg_expansion/f12_6；实际接口/操作见docs/content_tools/IMPLEMENTATION_MAP.md与docs/CONTENT_TOOLS_USER_GUIDE.md。每轮公共G与当轮全部验收通过后才VERIFIED；冻结实现后只改样例演练。F13等C完成，本轮不开发档案室。

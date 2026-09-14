@@ -4,6 +4,10 @@ const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const ObjectiveInteractions = preload("res://src/world/objective_interactions.gd")
 var interact_armed := true
+var pending_exit := {}
+var preview_context
+var preview_badge: Label
+var preview_poll := 0.0
 var objectives: RefCounted
 const Quest = preload("res://src/world/quest_interactions.gd")
 const GameAudio = preload("res://src/audio/game_audio.gd")
@@ -41,6 +45,12 @@ var quest: RefCounted
 @onready var room: Node2D = $Rooms/Tavern
 
 func _ready() -> void:
+	preview_context = get_node("/root/GameState").context
+	if preview_context.active and not preview_context.valid:
+		set_physics_process(false)
+		get_tree().quit(2)
+		return
+	preview_context.configure_world(self)
 	if not InputMap.has_action("character"):
 		InputMap.add_action("character")
 		var binding := InputEventKey.new()
@@ -53,7 +63,7 @@ func _ready() -> void:
 		InputMap.action_add_event("skills",binding)
 	get_window().title = "下班许可证"
 	get_window().focus_exited.connect(on_focus_lost)
-	if "--portable" in OS.get_cmdline_user_args():
+	if not preview_context.active and "--portable" in OS.get_cmdline_user_args():
 		save_directory = OS.get_executable_path().get_base_dir().path_join("save")
 	model = get_node("/root/GameState").model
 	items = JSON.parse_string(FileAccess.get_file_as_string("res://content/items.json"))
@@ -106,6 +116,14 @@ func _ready() -> void:
 	quest = Quest.new(self)
 	objectives = ObjectiveInteractions.new(self)
 	menu = SessionMenu.new(self, save_directory)
+	if preview_context.active:
+		menu.service = preload("res://src/content/preview_save_service.gd").new(preview_context)
+		preview_badge = Label.new()
+		preview_badge.text = "制作预览 / 不影响正式进度 · 新游戏 · " + preview_context.request.session_id
+		preview_badge.position = Vector2(20,120)
+		preview_badge.add_theme_font_size_override("font_size",16)
+		ui.add_child(preview_badge)
+		preview_context.write_owner()
 	router.transition_finished.connect(menu.transition_done)
 	modal.action_selected.connect(on_action)
 	modal.closed.connect(sync_input_lock)
@@ -116,6 +134,8 @@ func _ready() -> void:
 		menu.mode = "content_error"
 		show_panel("内容校验失败",model.registry.error,[option("退出游戏","menu_quit")],"content_error")
 		return
+	if preview_context.active:
+		router.request_transition(preview_context.room_id,preview_context.spawn_id)
 	if start_with_title:
 		menu.open_title()
 
@@ -148,6 +168,12 @@ func refresh() -> void:
 	room.queue_redraw()
 
 func _physics_process(_delta: float) -> void:
+	if preview_context != null and preview_context.active:
+		preview_poll += _delta
+		if preview_poll > 0.5:
+			preview_poll = 0.0
+			var stop = preload("res://src/content/authoring_catalog.gd").read(preview_context.session_dir+"/stop.json")
+			if stop.get("token","") == preview_context.request.token: get_tree().quit()
 	if not Input.is_action_pressed("interact"):
 		interact_armed = true
 	update_target()
@@ -253,6 +279,10 @@ func interact(id: String) -> void:
 	if battle_active() or character_active() or skills_active() or inventory_active():
 		return
 	sound.play("interact")
+	var bound = room.target_by_id(id)
+	if bound != null and bound.has_method("open_interaction"):
+		bound.open_interaction(self)
+		return
 	if objectives.interact(id):
 		return
 	if quest.interact(id):
@@ -325,6 +355,12 @@ func item_picker_closed() -> void:
 	sync_input_lock()
 
 func on_action(action: String, next_id: String) -> void:
+	if action == "authoring_travel":
+		if not pending_exit.is_empty() and preload("res://src/content/authoring_catalog.gd").condition(pending_exit.condition,model):
+			modal.close_panel()
+			router.request_transition(pending_exit.target,pending_exit.spawn)
+		pending_exit = {}
+		return
 	if battle_active() or character_active() or skills_active() or inventory_active():
 		return
 	if menu.handle(action):

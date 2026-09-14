@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 @export var interaction_id: String = ""
 @export var display_name: String = ""

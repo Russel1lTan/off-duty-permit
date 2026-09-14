@@ -1,0 +1,5 @@
+{
+  "tavern": "res://src/world/rooms/tavern.tscn",
+  "street": "res://src/world/rooms/street.tscn",
+  "office": "res://src/world/rooms/office.tscn"
+}

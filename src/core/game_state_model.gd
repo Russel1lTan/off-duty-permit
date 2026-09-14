@@ -510,7 +510,7 @@ func brief_clerk() -> bool:
 	return true
 
 func set_location(new_scene_id: String, new_spawn_id: String) -> bool:
-	if new_scene_id not in ["tavern", "street", "office"] or new_spawn_id.is_empty():
+	if not preload("res://src/content/authoring_catalog.gd").read("res://content/rooms.json").has(new_scene_id) or new_spawn_id.is_empty():
 		return false
 	scene_id = new_scene_id
 	spawn_id = new_spawn_id
@@ -552,6 +552,16 @@ func complete_game() -> bool:
 	return true
 
 const SAVE_FIELDS = ["cabinet_open", "cabinet_loot_taken", "clerk_briefed", "gate_resolved", "quest_completed"]
+static func _registered_spawn(room_id: String,entry_id: String) -> bool:
+	var catalog = preload("res://src/content/authoring_catalog.gd").read("res://content/rooms.json")
+	if not catalog.has(room_id): return false
+	var packed = ResourceLoader.load(catalog[room_id],"PackedScene") as PackedScene
+	if packed == null: return false
+	var state = packed.get_state()
+	for i in state.get_node_count():
+		if str(state.get_node_path(i)).trim_prefix("./") == "Entrances/"+entry_id and state.get_node_type(i) == &"Marker2D": return true
+	return false
+
 const SAVE_SPAWNS = {"tavern":["default","from_street"], "street":["default","from_tavern","from_office"], "office":["default","from_street"]}
 const SAVE_SOURCES = {"barkeep_key":"cabinet_key","toolbox_crowbar":"crowbar","cabinet_form":"blank_form","clerk_permit":"stamped_permit","noticeboard_sign":"closed_sign"}
 
@@ -579,7 +589,7 @@ static func validate_world(data: Variant, legacy: bool) -> String:
 	for field in ["scene_id","spawn_id","cabinet_method","gate_method"]:
 		if not data.get(field) is String:
 			return "存档标识类型错误：" + field
-	if not SAVE_SPAWNS.has(data.scene_id) or data.spawn_id not in SAVE_SPAWNS[data.scene_id]:
+	if not _registered_spawn(data.scene_id,data.spawn_id):
 		return "存档地点或入口无效。"
 	if not data.get("inventory") is Dictionary or not data.get("applied_effect_ids") is Dictionary:
 		return "存档物品或领取记录类型错误。"

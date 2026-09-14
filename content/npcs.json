@@ -1,0 +1,71 @@
+{
+  "barkeep": {
+    "display_name": "老板 · 老栓",
+    "visual_scene": "res://src/world/templates/npc_visual.tscn",
+    "legacy_visual": true,
+    "dialogue_id": "barkeep",
+    "entry_rules": [
+      {
+        "condition": "always",
+        "node": "start"
+      }
+    ],
+    "visibility_condition": "always",
+    "parts": {
+      "head": "round",
+      "hat": "cap",
+      "glasses": false,
+      "held": "none"
+    }
+  },
+  "clerk": {
+    "display_name": "办事员 · 阿章",
+    "visual_scene": "res://src/world/templates/npc_visual.tscn",
+    "legacy_visual": true,
+    "dialogue_id": "clerk",
+    "entry_rules": [
+      {
+        "condition": "has_stamped_permit",
+        "node": "issued"
+      },
+      {
+        "condition": "clerk_briefed",
+        "node": "reminder"
+      },
+      {
+        "condition": "always",
+        "node": "start"
+      }
+    ],
+    "visibility_condition": "always",
+    "parts": {
+      "head": "round",
+      "hat": "cap",
+      "glasses": true,
+      "held": "none"
+    }
+  },
+  "gatekeeper": {
+    "display_name": "守门人 · 老关",
+    "visual_scene": "res://src/world/templates/npc_visual.tscn",
+    "legacy_visual": true,
+    "dialogue_id": "gatekeeper",
+    "entry_rules": [
+      {
+        "condition": "gate_resolved",
+        "legacy": "gatekeeper"
+      },
+      {
+        "condition": "always",
+        "node": "start"
+      }
+    ],
+    "visibility_condition": "always",
+    "parts": {
+      "head": "round",
+      "hat": "cap",
+      "glasses": false,
+      "held": "none"
+    }
+  }
+}

@@ -1,8 +1,9 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 [ext_resource type="Script" path="res://src/world/rooms/room_base.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_prop.gd" id="2"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_background.gd" id="3"]
 [ext_resource type="Script" path="res://src/world/rooms/ground_visual.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/templates/npc_actor.gd" id="authoring_npc"]
 [sub_resource type="RectangleShape2D" id="Top"]
 size = Vector2(1232, 24)
 [sub_resource type="RectangleShape2D" id="Bottom"]
@@ -86,13 +87,15 @@ solid_enabled = false
 position = Vector2(0.0, 52)
 [node name="gatekeeper" type="Node2D" parent="."]
 position = Vector2(1038.0, 550)
-script = ExtResource("2")
+script = ExtResource("authoring_npc")
 interaction_id = "gatekeeper"
 display_name = "守门人 · 老关"
 kind = "gatekeeper"
 caption = "守门人"
 footprint = Rect2(-16.0, -16, 32, 16)
 solid_enabled = true
+placement_id = "street_gatekeeper_01"
+npc_id = "gatekeeper"
 [node name="Base" type="StaticBody2D" parent="gatekeeper"]
 collision_layer = 1
 collision_mask = 0

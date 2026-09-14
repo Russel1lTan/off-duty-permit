@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://src/world/templates/prop_actor.gd" id="1"]
+[sub_resource type="RectangleShape2D" id="Shape"]
+resource_local_to_scene = true
+size = Vector2(120,32)
+[node name="Table" type="Node2D"]
+script = ExtResource("1")
+kind = "table"
+placement_id = "furniture_01"
+[node name="Base" type="StaticBody2D" parent="."]
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Base"]
+position = Vector2(0,-16)
+shape = SubResource("Shape")
+[node name="Access" type="Marker2D" parent="."]
+position = Vector2(0,47)
