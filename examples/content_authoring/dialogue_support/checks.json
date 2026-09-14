@@ -1,0 +1,12 @@
+{
+  "dev_observe_wits3": {
+    "id": "dev_observe_wits3",
+    "attribute": "wits",
+    "threshold": 3,
+    "resolution_id": "objective:dev_intro_reward:v1",
+    "objective_id": "dev_intro_reward",
+    "method_id": "observe",
+    "success_text": "看清了登记簿。",
+    "failure_text": "机敏不足3。"
+  }
+}

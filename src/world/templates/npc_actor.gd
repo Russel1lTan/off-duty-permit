@@ -62,10 +62,9 @@ func open_interaction(world: Node2D) -> void:
   if Catalog.condition(rule.get("condition","always"),world.model):
    if rule.has("legacy"):
     world.quest.interact(rule.legacy);return
-   var nodes = Catalog.read("res://content/dialogues/"+dialogue_id+".json")
+   var nodes = world.load_dialogue(dialogue_id)
    if not nodes.has(rule.get("node","")): return
    world.dialogues[dialogue_id] = nodes
-   nodes[rule.node].speaker = d.get("display_name",nodes[rule.node].speaker)
    world.show_dialogue(rule.node,dialogue_id)
    return
 func _draw() -> void:

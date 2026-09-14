@@ -1,6 +1,7 @@
 extends RefCounted
 const Model = preload("res://src/core/game_state_model.gd")
 var directory: String
+var validation_catalog: RefCounted
 
 func _init(save_directory: String = "user://save") -> void:
 	directory = ProjectSettings.globalize_path(save_directory)
@@ -20,13 +21,14 @@ func _read(path: String) -> Dictionary:
 	file.close()
 	if code != OK:
 		return _error("存档 JSON 损坏。")
-	var reason: String = Model.validate_save(parser.data)
+	var reason: String = Model.normalize_save(parser.data,validation_catalog).error
 	if not reason.is_empty():
 		return _error(reason)
 	# Endings are intentionally not a stable exploration save point.
 	if parser.data.quest_completed:
 		return _error("结尾状态不能作为探索存档。")
 	var canonical := Model.new()
+	if validation_catalog != null:canonical.registry=validation_catalog
 	canonical.load_from_dict(parser.data)
 	return {"ok":true, "data":canonical.to_save_dict(), "error":"", "backup":false, "raw":raw_text, "legacy":parser.data.version < 6, "source_version":int(parser.data.version)}
 
@@ -55,7 +57,7 @@ func _replace(from: String, to: String) -> Error:
 	return DirAccess.rename_absolute(from, to)
 
 func save_snapshot(data: Dictionary) -> Dictionary:
-	var reason: String = Model.validate_save(data)
+	var reason: String = Model.normalize_save(data,validation_catalog).error
 	if not reason.is_empty() or data.get("quest_completed",false):
 		return _error("无法保存当前快照。" + reason)
 	var ancestor := directory

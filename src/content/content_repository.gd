@@ -24,12 +24,15 @@ func load_document(path: String) -> Dictionary:
  if not FileAccess.file_exists(path): return result(false,"IO_ERROR","文件不存在："+path)
  var raw = FileAccess.get_file_as_string(path)
  var parser = JSON.new()
- if parser.parse(raw) != OK or not parser.data is Dictionary: return result(false,"INVALID_VALUE","JSON错误："+parser.get_error_message())
+ if parser.parse(raw) != OK or not parser.data is Dictionary: return result(false,"INVALID_VALUE","JSON错误（行%d）："%parser.get_error_line()+parser.get_error_message())
+ var duplicate=duplicate_json_key(raw)
+ if not duplicate.is_empty():return result(false,"DUPLICATE_ID","JSON重复键："+duplicate)
  return result(true,"OK","已读取",{"path":path,"source_hash":hash_file(path),"data":parser.data,"format":"json","dirty":false})
 func validate_document(document: Dictionary) -> Array:
  var path: String = document.get("path","")
  var data = document.get("data",{})
  if not data is Dictionary: return [Catalog.issue("INVALID_VALUE",path,"","data","需要JSON对象")]
+ if "/dialogues/" in path: return preload("res://src/content/dialogue_contract.gd").validate(data,path)
  if path.get_file() == "rooms.json": return validate_rooms(data,path)
  return Catalog.npc_issues(data,path)
 func validate_rooms(rooms: Dictionary,path: String,definitions_seen: Dictionary = {}) -> Array:
@@ -125,3 +128,26 @@ func find_references(kind: String,id: String) -> Array:
    var d = Catalog.read(path)[npc]
    if kind == "dialogue" and d.get("dialogue_id","") == id: found.append({"file":path,"object_id":npc,"field":"dialogue_id"})
  return found
+
+static func duplicate_json_key(raw:String) -> String:
+ # JSON.parse has already checked syntax. Preserve escaped key identity before a
+ # Dictionary could silently collapse duplicate node/choice fields.
+ var objects=[];var i=0
+ while i<raw.length():
+  var ch=raw[i]
+  if ch=="{":objects.append({})
+  elif ch=="}":objects.pop_back()
+  elif ch=='"':
+   var start=i;i+=1
+   while i<raw.length():
+    if raw[i]=="\\":i+=2;continue
+    if raw[i]=='"':break
+    i+=1
+   var after=i+1
+   while after<raw.length() and raw[after] in [" ","\t","\n","\r"]:after+=1
+   if after<raw.length() and raw[after]==":" and not objects.is_empty():
+    var key=JSON.parse_string(raw.substr(start,i-start+1))
+    if objects[-1].has(key):return str(key)
+    objects[-1][key]=true
+  i+=1
+ return ""

@@ -19,3 +19,20 @@
 正式保持save root6/schema5。只保留旧正式身份，dev空间不写入正式模型。原三NPC使用legacy_visual维持识别，原酒馆Cabinet接入prop_actor而不重写取表事务。对话开始时选择入口；共享定义不共享临时游标。
 
 A只能预览已发布room/new_game，未知模式或请求字段拒绝；B/C扩展须沿同一入口显式添加白名单，不另外启动正式世界。原定义中的entry_rules/visibility_condition可以沿JSON字段编辑，工具显示完整只读JSON，不提前提供B/C空界面。
+
+## F12.6B 实际适配（开发检查点）
+
+| 原权威字段/职责 | 实际接口 |
+|---|---|
+| 根 node_id → {speaker,text,options} | 无新剧情容器；DialogueContract.validate/references；speaker是自由显示文字，speaker_id可选引用 |
+| options.text/action/next/condition/item_id | 表单保留现有字段及未知元数据；next支持原局部节点及显式file:node；旧选项无id仍兼容 |
+| 新 options.id/check_id/skill_id/objective_id/method_id | id仅显式新建分配；check复用CheckService，objective复用ObjectiveService，不提供任意奖励脚本 |
+| 文档操作 | dialogue/document.gd open/edit/new_node/add_choice/move_choice/delete_node/save/save_as/restore；每文档UndoRedo，按输入字段/1秒合并 |
+| 编辑器UI | dialogue/panel.gd；同一插件第5页“对白”，中文TextEdit、OptionButton、确认对话框、上下工具栏 |
+| 保护保存 | ContentRepository检测重复JSON键与行错误；对白显式分派到薄校验层，仍单文件hash/临时/备份/替换 |
+| 真实运行 | World.show_dialogue/on_dialogue_choice；面板传回冻结选择token，执行前重检；旧事务仍由World/Quest/Objectives处理 |
+| 隔离预览 | PreviewLauncher.start dialogue请求6字段；生成10字段私有会话请求和冻结documents/support/npcs；不是Godot内置参数 |
+| 合法夹具 | dialogue_preview.gd，原取表/办证/状态补给+薄荷茶/目标事务；机敏2或4，不直接伪造属性/XP |
+| 保存 | SaveService.validation_catalog只在PreviewSaveService注入；同normalize_save、同root6/schema5；正式默认catalog拒绝dev账本 |
+
+正式NPC互动提示使用NPC display_name；对白标题由正文节点speaker拥有，避免编辑器说话人被隐藏覆盖。新会话/新交谈加载，正在显示的快照不热换。dev_intro_reward及dev_observe_wits3只在examples/content_authoring/dialogue_support；凉茶1/XP0，固定objective来源。不新增正式奖励或F13内容。

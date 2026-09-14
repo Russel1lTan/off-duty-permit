@@ -23,7 +23,7 @@ func _enter_tree() -> void:
  dock.name = "内容工具箱"
  dock.custom_minimum_size = Vector2(290,360)
  dock.add_to_group("content_tools_dock")
- var title = Label.new();title.text = "内容工具箱 · NPC / 房间";title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;dock.add_child(title)
+ var title = Label.new();title.text = "内容工具箱 · NPC / 房间 / 对话";title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;dock.add_child(title)
  tabs = TabContainer.new();tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL;dock.add_child(tabs)
  var npc = page("NPC")
  choice(npc,"scope","编辑范围",["制作样例","正式定义"]).item_selected.connect(func(i): switch_document(Repo.DEV+"npcs.json" if i == 0 else Repo.Catalog.NPCS))
@@ -90,6 +90,9 @@ func _enter_tree() -> void:
  status = RichTextLabel.new();status.name="Result";status.custom_minimum_size.y=95;status.bbcode_enabled=false;status.text="等待操作";dock.add_child(status)
  add_control_to_dock(DOCK_SLOT_RIGHT_UL,dock)
  add_tool_menu_item("内容工具箱：刷新目录",refresh_targets)
+ var dialogue_page=page("对白")
+ var dialogue_editor=preload("res://addons/project_content_tools/dialogue/panel.gd").new()
+ dialogue_page.add_child(dialogue_editor);dialogue_editor.setup(self)
  switch_document(active_path)
  refresh_targets()
 func _exit_tree() -> void:
@@ -134,6 +137,10 @@ func switch_document(path: String) -> void:
   documents[path]=loaded.payload if loaded.ok else {"path":path,"source_hash":"","data":{},"dirty":false}
   if history.has(path):history[path].clear_history();history[path].free()
   history[path]=UndoRedo.new()
+ controls.dialogue.clear();controls.dialogue.add_item("（无：检查式提示）")
+ for dialogue_path in preload("res://src/content/dialogue_contract.gd").paths():
+  if path.begins_with("res://content/") and dialogue_path.begins_with("res://examples/"):continue
+  controls.dialogue.add_item(dialogue_path.get_file().get_basename())
  controls.npc_list.clear()
  for id in documents[path].data: controls.npc_list.add_item(id)
  if controls.npc_list.item_count: select_npc(selected_id if documents[path].data.has(selected_id) else controls.npc_list.get_item_text(0))

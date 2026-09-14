@@ -3,6 +3,10 @@ const Selector = preload("res://src/interaction/interaction_controller.gd")
 const ModalPanel = preload("res://src/dialogue/dialogue_panel.gd")
 const Ending = preload("res://src/ui/ending_screen.gd")
 const ObjectiveInteractions = preload("res://src/world/objective_interactions.gd")
+const DialogueContract = preload("res://src/content/dialogue_contract.gd")
+var dialogue_token := 0
+var dialogue_id := "barkeep"
+var dialogue_node := ""
 var interact_armed := true
 var pending_exit := {}
 var preview_context
@@ -120,11 +124,14 @@ func _ready() -> void:
 		menu.service = preload("res://src/content/preview_save_service.gd").new(preview_context)
 		preview_badge = Label.new()
 		preview_badge.text = "制作预览 / 不影响正式进度 · 新游戏 · " + preview_context.request.session_id
-		preview_badge.position = Vector2(20,120)
-		preview_badge.add_theme_font_size_override("font_size",16)
+		preview_badge.position = Vector2(20,102)
+		preview_badge.custom_minimum_size.x=1220
+		preview_badge.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		preview_badge.add_theme_font_size_override("font_size",14)
 		ui.add_child(preview_badge)
 		preview_context.write_owner()
 	router.transition_finished.connect(menu.transition_done)
+	modal.dialogue_choice.connect(on_dialogue_choice)
 	modal.action_selected.connect(on_action)
 	modal.closed.connect(sync_input_lock)
 	model.changed.connect(refresh)
@@ -134,6 +141,8 @@ func _ready() -> void:
 		menu.mode = "content_error"
 		show_panel("内容校验失败",model.registry.error,[option("退出游戏","menu_quit")],"content_error")
 		return
+	if preview_context.active and preview_context.request.mode=="dialogue":
+		router.transition_finished.connect(open_preview_dialogue,CONNECT_ONE_SHOT)
 	if preview_context.active:
 		router.request_transition(preview_context.room_id,preview_context.spawn_id)
 	if start_with_title:
@@ -264,16 +273,76 @@ func _unhandled_input(event: InputEvent) -> void:
 				interact(selector.target.interaction_id)
 		get_viewport().set_input_as_handled()
 
+func load_dialogue(npc: String) -> Dictionary:
+	if preview_context.active and preview_context.request.mode=="dialogue" and preview_context.dialogues.has(npc):
+		return preview_context.dialogues[npc].duplicate(true)
+	return preload("res://src/content/authoring_catalog.gd").read("res://content/dialogues/"+npc+".json")
+
 func show_dialogue(id: String, npc: String = "") -> void:
+	if ":" in id:
+		npc=id.get_slice(":",0);id=id.get_slice(":",1)
 	if not npc.is_empty():
-		dialogue = dialogues[npc]
-	var node: Dictionary = dialogue[id]
-	var options: Array = []
-	var conditions: Dictionary = {"has_blank_form":"blank_form", "has_stamped_permit":"stamped_permit", "has_closed_sign":"closed_sign"}
-	for opt in node.options:
-		if not opt.has("condition") or (conditions.has(opt.condition) and model.has_item(conditions[opt.condition])):
-			options.append(opt)
-	show_panel(node.speaker, node.text, options)
+		dialogue_id=npc
+		if not dialogues.has(npc):dialogues[npc]=load_dialogue(npc)
+		dialogue=dialogues[npc].duplicate(true)
+	if not dialogue.get(id) is Dictionary:
+		show_panel("对白不可用","节点不存在："+id,[option("返回探索","close")]);return
+	dialogue_node=id;dialogue_token+=1
+	var node:Dictionary=dialogue[id]
+	var options:Array=[]
+	for raw in node.get("options",[]):
+		if not raw is Dictionary:continue
+		var opt:Dictionary=raw.duplicate(true)
+		var allowed=DialogueContract.available(opt,model)
+		# Preserve old conditional visibility; new stable choices show their reason.
+		if not allowed.ok and opt.has("condition") and not opt.has("id"):continue
+		opt.disabled=not allowed.ok
+		if not allowed.reason.is_empty():
+			opt.hint=allowed.reason
+			if not allowed.ok:opt.text+=" · "+allowed.reason
+		opt._dialogue_token=dialogue_token
+		options.append(opt)
+	if options.is_empty() or not options.any(func(o):return not o.disabled):options.append(option("返回探索","close"))
+	show_panel(str(node.get("speaker","旁白")),str(node.get("text","")),options)
+	update_preview_badge("")
+
+func on_dialogue_choice(opt: Dictionary) -> void:
+	if not modal.visible or opt.get("_dialogue_token",-1)!=dialogue_token:return
+	dialogue_token+=1
+	var allowed=DialogueContract.available(opt,model)
+	if not allowed.ok:
+		show_panel("条件已变化",allowed.reason,[option("返回探索","close")]);update_preview_badge(allowed.reason);return
+	if opt.action=="objective":
+		var result=model.try_resolve_objective(opt.objective_id,opt.method_id,"dialogue:%d:%d"%[Time.get_ticks_usec(),dialogue_token])
+		if result.ok and not opt.get("next","").is_empty():show_dialogue(opt.next)
+		else:show_panel("事务结果",result.message,[option("返回探索","close")])
+		update_preview_badge(result.message)
+	else:
+		on_action(opt.action,opt.get("next",""))
+		if opt.action not in ["goto","borrow_key","brief_clerk","close"] and not opt.get("next","").is_empty():show_dialogue(opt.next)
+		update_preview_badge("已执行："+opt.action)
+
+func update_preview_badge(result: String) -> void:
+	if preview_badge==null:return
+	preview_badge.text="制作预览 / 不影响正式进度 · "+preview_context.request.fixture+" · "+preview_context.request.session_id
+	if preview_context.request.mode=="dialogue":
+		preview_badge.text+="\n入口 "+dialogue_id+":"+dialogue_node+" · 凉茶 %d · XP %d · 账本 %d"%[model.get_item_count("cool_tea"),model.xp_total,model.reward_ledger.size()]
+		if not result.is_empty():preview_badge.text+="\n"+result.replace("\n","；").left(100)
+
+func open_preview_dialogue(success: bool) -> void:
+	if not success:return
+	var request=preview_context.request
+	var npc=request.target.get_file().get_basename()
+	var node=request.node
+	if request.entry=="正式NPC入口":
+		var definitions=preview_context.npcs
+		for definition in definitions.values():
+			if definition.get("dialogue_id","")!=npc:continue
+			for rule in definition.get("entry_rules",[]):
+				if DialogueContract.Catalog.condition(rule.get("condition","always"),model):node=rule.node;break
+			break
+	dialogues[npc]=load_dialogue(npc)
+	show_dialogue(node,npc)
 
 func interact(id: String) -> void:
 	if battle_active() or character_active() or skills_active() or inventory_active():

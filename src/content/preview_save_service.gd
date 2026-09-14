@@ -3,6 +3,7 @@ var context
 func _init(session_context) -> void:
  context = session_context
  super(context.session_dir+"/saves")
+ validation_catalog=context.registry
 func save_snapshot(data: Dictionary) -> Dictionary:
  var result = super.save_snapshot(data)
  if result.ok:

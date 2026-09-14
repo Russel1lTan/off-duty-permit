@@ -1,0 +1,30 @@
+{
+  "dev_intro_reward": {
+    "id": "dev_intro_reward",
+    "name": "制作预览凉茶",
+    "resolution_id": "objective:dev_intro_reward:v1",
+    "description": "隔离预览中一次性领取凉茶。",
+    "success_text": "凉茶已收入本会话背包。",
+    "completed_text": "本会话已经领过凉茶。",
+    "methods": {
+      "claim": {
+        "id": "claim",
+        "text": "领取一杯凉茶",
+        "kind": "interaction",
+        "check_id": "",
+        "conditions": [],
+        "item_costs": [],
+        "effects": []
+      },
+      "observe": {
+        "id": "observe",
+        "text": "观察登记簿",
+        "kind": "interaction",
+        "check_id": "dev_observe_wits3",
+        "conditions": [],
+        "item_costs": [],
+        "effects": []
+      }
+    }
+  }
+}

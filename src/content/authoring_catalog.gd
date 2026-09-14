@@ -34,7 +34,8 @@ static func npc_issues(data: Dictionary, path: String) -> Array:
   var dialogue = d.get("dialogue_id","")
   if not dialogue is String or (not dialogue.is_empty() and not valid_id(dialogue)):
    issues.append(issue("INVALID_VALUE",path,id,"dialogue_id","非法对话ID")); continue
-  var nodes := read("res://content/dialogues/"+dialogue+".json") if not dialogue.is_empty() else {}
+  var dialogue_root = "res://examples/content_authoring/dialogues/" if dialogue.begins_with("dev_") and not path.begins_with("res://content/") else "res://content/dialogues/"
+  var nodes := read(dialogue_root+dialogue+".json") if not dialogue.is_empty() else {}
   if not dialogue.is_empty() and nodes.is_empty(): issues.append(issue("MISSING_REFERENCE",path,id,"dialogue_id","对话不存在"))
   var rules = d.get("entry_rules",[{"condition":"always","node":"start"}])
   if not rules is Array or rules.is_empty():

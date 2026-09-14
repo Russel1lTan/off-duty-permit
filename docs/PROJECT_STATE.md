@@ -1,3 +1,9 @@
+检查点2：B实现已集成，专项53/0、初轮51阶段与真实编辑器演练通过；最终冻结/包验收尚未完成，继续B。
+
+## 当前执行：F12.6B / IN_PROGRESS
+
+2026-09-14：用户启动 B；分支 feature/f12-6b-dialogue-editor，父 HEAD 0b184586ec209b2febb5041ee8f8a1abc8cb443f。A 基线历史 2286/0、制作工具 49/0 复验通过；37 份用户文件备份及 hash 在 artifacts/F12_6B/baseline.json。C 尚未 READY；F13 等待 C。当前进行对白文档/引用与真实运行适配。
+
 # 项目实际状态
 
 当前分支：feature/f12-6a-npc-room-authoring。F12.6A **VERIFIED**，本轮只完成A；F12.6B READY但未启动，C/F13 PLANNED。F13直接前置C，旧F12.5→F13 READY记录已撤回。

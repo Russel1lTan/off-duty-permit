@@ -19,7 +19,7 @@ func request_transition(scene_id: String, spawn_id: String) -> bool:
 
 func request_restart() -> bool:
 	var context = world.get_node("/root/GameState").context if is_instance_valid(world) else null
-	return _request(context.request.target if context != null and context.active else "tavern", "default_safe" if context != null and context.active else "default", true)
+	return _request(context.room_id if context != null and context.active else "tavern", context.spawn_id if context != null and context.active else "default", true)
 
 func _request(scene_id: String, spawn_id: String, restart: bool) -> bool:
 	if not is_instance_valid(world) or transitioning or world.battle_active() or (world.inventory_active() or world.character_active() or world.skills_active()) or world.modal.visible:
@@ -83,6 +83,8 @@ func _perform(scene_id: String, spawn_id: String, restart: bool, snapshot: Dicti
 	else:
 		if restart:
 			world.model.reset()
+			world.preview_context.configure_model(world.model)
+			if world.preview_context.active:world.menu.service.validation_catalog=world.model.registry
 		var context = world.get_node("/root/GameState").context
 		if context.active:
 			context.room_id = scene_id
@@ -108,7 +110,7 @@ func _fail(message: String) -> void:
 func request_restore(snapshot: Dictionary) -> bool:
 	if not is_instance_valid(world) or transitioning or world.battle_active() or (world.inventory_active() or world.character_active() or world.skills_active()) or world.modal.visible:
 		return false
-	if not GameStateModel.validate_save(snapshot).is_empty() or snapshot.get("quest_completed",false):
+	if not GameStateModel.normalize_save(snapshot,world.model.registry).error.is_empty() or snapshot.get("quest_completed",false):
 		_fail("存档快照无效，当前进度保留。")
 		return false
 	last_error = ""

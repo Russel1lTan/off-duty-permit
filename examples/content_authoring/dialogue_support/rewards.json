@@ -1,0 +1,13 @@
+{
+  "objective:dev_intro_reward:v1": {
+    "xp": 0,
+    "drops": [
+      {
+        "item_id": "cool_tea",
+        "min_qty": 1,
+        "max_qty": 1,
+        "chance_bp": 10000
+      }
+    ]
+  }
+}
