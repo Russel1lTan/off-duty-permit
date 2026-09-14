@@ -9,6 +9,8 @@ func run() -> void:
 	for id in ["dev_lab_dummy_01","dev_lab_dummy_02"]:
 		ok = ok and model.battle_results.get(id) == "victory" and not model.battle_available(id)
 	var proof = preload("res://src/content/authoring_catalog.gd").read(context.session_dir+"/logs/result.json")
+	var formal_state = preload("res://src/core/game_state_model.gd").new().to_save_dict()
+	ok = ok and JSON.stringify(JSON.parse_string(JSON.stringify(formal_state)),"",true) == JSON.stringify(proof.get("formal_state",{}),"",true)
 	# Normalize both sides through JSON, because persisted integer-valued JSON numbers are floats.
 	ok = ok and JSON.stringify(JSON.parse_string(JSON.stringify(model.to_save_dict())),"",true) == JSON.stringify(proof.get("state",{}),"",true)
 	for path in proof.get("hashes",{}):

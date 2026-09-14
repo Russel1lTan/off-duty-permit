@@ -4,7 +4,7 @@ var errors := 0
 var dock: Control
 var panel
 func _enter_tree() -> void:
-	if "--ct-c-ui" in OS.get_cmdline_user_args() or "--ct-c-authoring" in OS.get_cmdline_user_args() or "--ct-c-selector" in OS.get_cmdline_user_args() or "--ct-c-layout" in OS.get_cmdline_user_args() or "--ct-c-reparent" in OS.get_cmdline_user_args() or "--ct-c-safety" in OS.get_cmdline_user_args(): call_deferred("run")
+	if "--ct-c-ui" in OS.get_cmdline_user_args() or "--ct-c-authoring" in OS.get_cmdline_user_args() or "--ct-c-selector" in OS.get_cmdline_user_args() or "--ct-c-layout" in OS.get_cmdline_user_args() or "--ct-c-reparent" in OS.get_cmdline_user_args() or "--ct-c-safety" in OS.get_cmdline_user_args() or "--ct-c-snapshot" in OS.get_cmdline_user_args(): call_deferred("run")
 func frames(count: int = 3) -> void:
 	for i in count: await get_tree().process_frame
 func key(code: int, unicode: int = 0, ctrl: bool = false) -> void:
@@ -68,6 +68,10 @@ func run() -> void:
 	panel = tabs.get_tab_control(5).get_child(0).get_child(0)
 	get_editor_interface().get_base_control().get_window().size = Vector2i(1920,1080)
 	await frames(10)
+	if "--ct-c-snapshot" in OS.get_cmdline_user_args():
+		await snapshot_checks()
+		print("EDITOR_C_SNAPSHOT errors=",errors)
+		get_tree().quit(1 if errors else 0); return
 	if "--ct-c-safety" in OS.get_cmdline_user_args():
 		await safety_checks()
 		print("EDITOR_C_SAFETY errors=",errors)
@@ -190,6 +194,38 @@ func safety_checks() -> void:
 	await type_into("new_id","dev_copy_probe"); await click("copy")
 	expect(panel.doc.data.has("dev_copy_probe"),"C02 UI copy new ID")
 	await click("copy"); expect(panel.message.text.contains("DUPLICATE_ID"),"C02 UI duplicate refused")
+	await click("reload")
+func snapshot_checks() -> void:
+	const Catalog = preload("res://src/content/authoring_catalog.gd")
+	await tab(5); await select("definitions","dev_paper_dummy")
+	var before_hash = FileAccess.get_sha256(panel.doc.path)
+	await click("preview")
+	var first = panel.plugin.launcher.sessions.values()[-1]
+	await get_tree().create_timer(4).timeout
+	var first_observed = Catalog.read(first.directory+"/logs/observed.json")
+	expect(first_observed.get("active",false) and first_observed.get("max_hp",0) == 24,"C25 first actual preview battle HP24")
+	# Return to the observed blank editor toolbar before opening a native popup.
+	# Focusing a popup while another process owns the foreground is not a user selection.
+	var focus_output := []
+	var focus_code = OS.execute("pwsh",PackedStringArray(["-NoProfile","-File",ProjectSettings.globalize_path("res://tests/content_tools/native_drag.ps1"),"-EditorPid",str(OS.get_process_id()),"-FromX","800","-FromY","12","-ToX","800","-ToY","12"]),focus_output,true,false)
+	expect(focus_code == 0,"C25 native mouse returns to editor toolbar")
+	await frames(5)
+	await type_into("hp","35")
+	await select("status_id","bureaucracy")
+	await type_into("every","2")
+	await frames(10)
+	var still = Catalog.read(first.directory+"/logs/observed.json")
+	expect(still.get("max_hp",0) == 24 and still.get("actions",[]).is_empty(),"C25 live battle snapshot unchanged after UI edits")
+	await click("preview")
+	var second = panel.plugin.launcher.sessions.values()[-1]
+	await get_tree().create_timer(4).timeout
+	var next = Catalog.read(second.directory+"/logs/observed.json")
+	expect(next.get("active",false) and next.get("max_hp",0) == 35 and next.get("actions",[]).size() == 1,"C25 new actual preview receives edited HP/actions")
+	expect(first.session_id != second.session_id and FileAccess.get_sha256(panel.doc.path) == before_hash,"C25 draft preview independent and source unchanged")
+	for session in [first,second]:
+		expect(panel.plugin.launcher.stop(session.session_id).ok,"G08 cooperative stop owned preview")
+	await get_tree().create_timer(2).timeout
+	for session in [first,second]: expect(not OS.is_process_running(session.pid),"G08 owned preview exited")
 	await click("reload")
 func layout_checks() -> void:
 	var window = get_editor_interface().get_base_control().get_window()

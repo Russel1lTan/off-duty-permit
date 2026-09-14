@@ -13,6 +13,7 @@ func run() -> void:
 	check(context.active and context.valid and context.request.mode == "battle","C25 context precedes world")
 	if not context.valid: quit(1); return
 	var hashes := {}
+	var formal_before = preload("res://src/core/game_state_model.gd").new().to_save_dict()
 	for path in ["user://save/slot.json",OS.get_executable_path().get_base_dir()+"/save/slot.json","res://content/encounters.json","res://content/enemies.json"]: hashes[path] = Repo.hash_file(path)
 	watch_content("res://content",hashes)
 	var h = Harness.new(); h.tree = self; h.report = check
@@ -63,9 +64,10 @@ func run() -> void:
 	check(world.model.xp_total == 18 and world.model.get_item_count("cool_tea") == 2,"C14 graphical pair total18 tea2")
 	check(world.menu.save_current().ok,"C15 private save")
 	check(world.menu.service.load_save().ok,"C15 private reload")
+	check(preload("res://src/core/game_state_model.gd").new().to_save_dict() == formal_before,"G08 independent formal model inventory XP quests unchanged")
 	for path in hashes: check(Repo.hash_file(path) == hashes[path],"G08 unchanged "+path)
 	var file = FileAccess.open(context.session_dir+"/logs/result.json",FileAccess.WRITE)
-	file.store_string(JSON.stringify({"passed":passed,"failed":failed,"pid":OS.get_process_id(),"token":context.request.token,"state":world.model.to_save_dict(),"hashes":hashes})); file.close()
+	file.store_string(JSON.stringify({"passed":passed,"failed":failed,"pid":OS.get_process_id(),"token":context.request.token,"state":world.model.to_save_dict(),"formal_state":formal_before,"hashes":hashes})); file.close()
 	if "--crash-ready" in OS.get_cmdline_user_args() and failed == 0:
 		var marker = FileAccess.open(context.session_dir+"/crash_ready_c.json",FileAccess.WRITE)
 		marker.store_string(JSON.stringify({"pid":OS.get_process_id(),"token":context.request.token})); marker.close()
