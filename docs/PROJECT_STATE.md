@@ -25,3 +25,14 @@ NPC/家具/出口模板、旧三NPC与酒馆柜子接入、同一地面底板、
 37份开工原文件受保护：33字节不变，3房间最小绑定及project插件后缀可完整还原；六份用户编辑器重存差异继续未提交。原始扩展规格目录/根文档未改未提交。无push/merge/stash/reset，历史feature分支保留。
 
 下一轮读docs/NEXT_BRANCH.md、docs/branches/F12_6B.md和用户完整B Prompt，核对真实最终HEAD后串行创建feature/f12-6b-dialogue-editor。本轮不自动启动。
+
+
+## 2026-09-14 B36 定向诊断检查点
+
+B 保持 IN_PROGRESS（桌面复验受阻），C 不启动。B36 单项真实复现为错误文档 barkeep（7 选项），磁盘样例仍保留 4 选项；未证明序列化丢失。三次隔离诊断均 exit 1；尚无成功修复。桌面权限复验在启动前被自动审批服务容量错误阻断，不是用户拒绝。未修改产品代码或用户场景。详细步骤、原始错误、证据及恢复动作见 `artifacts/F12_6B/B36_DIAGNOSIS.md`。完整回归与导出尚未重跑，不沿用旧证据标记通过。
+
+## 2026-09-14 B36 修复后最终验收检查点
+
+B36 根因确认为测试输入驱动未聚焦 Godot 窗口就发送全局 Enter，不是保存、序列化或 dock binding 缺陷。真实鼠标点击会触发 `item_selected(3)` 并切换到 dev_frontdesk；自动 helper 现按实际 Godot PID 聚焦窗口后发送按键。收紧后单项先红，桌面连续 3 次绿；新鲜隔离副本 `EDITOR_B_CHECKS errors=0`。修复提交 `47cc6709f715e45a29e5ac2f437b4e54eac56eca`，只改测试驱动，authoring baseline 仍为 `d61e05192eda8b232823408df7e0b44de1b0123a`。
+
+最终 B 专项 55/0，7 类图形预览为 18/0×6 与 16/0×1，奖励私有存档跨进程恢复 PASS；统一验证 51/51 阶段，核心回归 2286/0。Windows 导出 PASS，最终 EXE 9 个原生阶段 PASS，PCK 审计 PASS，伪造预览参数退出码 2 PASS。新增的“对话预览保存后终止已验证 PID”异常退出测试在命令启动前被自动审批服务容量错误阻断，不是代码失败或用户拒绝。因 F126G-08 未完整重验，B 保持 IN_PROGRESS，C 保持 PLANNED，不启动。

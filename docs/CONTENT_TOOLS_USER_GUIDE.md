@@ -43,3 +43,20 @@ Exit Access必须在可见门洞前的合法脚点，不能拿偏下的Entrances
 ## 文件与范围
 
 正式定义 content/npcs.json；正式房间目录 content/rooms.json；模板 src/world/templates/；底板 src/world/rooms/ground_room_template.tscn；插件 addons/project_content_tools/。运行逻辑不依赖EditorPlugin，导出排除addons、examples、测试和草稿。F12.6B/C未在本轮实现，F13等C完成。
+
+## F12.6B 对话编辑（最终验收中）
+
+同一个“内容工具箱”新增“对白”页；窄dock用标签右侧箭头找。原生右上菜单Make Floating可以扩宽。文件选择器下方有保存/撤销/重做/预览快捷按钮，长表单底部保留完整工具栏。
+
+1. 选barkeep或clerk及节点，改说话人、多行正文、备注。稳定节点ID锁定。Ctrl+S只在本面板保存；Ctrl+Z/Shift+Ctrl+Z只改当前对白，方向键移动文本光标。
+2. 填唯一小写ID新增/复制节点；复制保留原目标和奖励来源。新增选项自动分配稳定id，排序不换身份，旧无id选项原样保留。
+3. 选条件/已有属性check/已学技能，再选一个事务或goto/close。goto需要next，close必须清空next；objective选择已有目标和非战斗解法，不能任意发XP或执行脚本。跨文件next为file:node。
+4. 先“查看全目录引用”。删除有实际摘要确认，可撤销；同文件填写重定向目标后一次删除。外部引用必须在所属文件修改并保存后再删。
+5. 保存走结构/引用校验、字节hash、临时写读回、备份、替换。路径下显示CLEAN/DIRTY/CONFLICT。外改/外删不强制覆盖；另存必须未占用，不自动改NPC绑定。
+6. “重载磁盘”保留旧草稿恢复副本；“恢复未保存草稿”只恢复内存和原hash，可能仍CONFLICT。插件关闭重开可恢复，正式文件只在明确保存时写入。
+7. 选择当前节点或正式NPC入口、已保存版本或当前草稿，以及七种预设。每次预览独立进程/模型、冻结内容；继续打字不改变当前会话。Esc关对白后才能保存，仅写.godot/content_tools/sessions/<id>/saves。
+8. 常驻隔离标记显示预设/入口/物品/XP/账本/最后动作；不可用选项直接显示原因。“停止本工具预览”只停止自己启动的会话，不写回正式游戏。
+
+样例dev_frontdesk由实际面板创建，机敏阈值3；满足夹具使用原薄荷茶达到4。dev_intro_reward仅凉茶1/XP0，共同objective来源防止复制节点多领。正式老板why仅增加“柜子比老板还准时上锁”，主线/奖励不变。speaker属于对白显示文字，NPC display_name继续用于互动提示。
+
+未知非执行元字段在只读完整节点中展示并保留；未知动作、重复键、坏JSON/类型/引用不能覆盖好文件。外部错误结构无法安全展示时明确报错。未实现跨文件批量迁移、任意脚本或全局场景锁；人类试玩/输入法候选体验另记NOT_RUN。

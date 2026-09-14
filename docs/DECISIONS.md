@@ -181,3 +181,9 @@ F12.5实施决策（2026-09-14）：
 - 以aa739040c65aca5c5707858be313cea51cfe4898冻结；真实控件创建两NPC/两房间、柜台外Marker及互连，c6b916fad251565b04e4ae05a0bfe63d1830f1d3只加样例/记录。全部核心/工具哈希不变。
 - 42项必测通过：统一50阶段、逻辑/GPU各2286/0、专项49/0、空间错误12/0、预览60/0、双会话13/0、真实编辑器重开/原生拖放/浮动/Inspector、26旧档双进程、Windows包9原生阶段与隔离PCK审计。人工试玩/听音/IME候选体验NOT_RUN；中文控件Unicode输入已执行。
 - 用户37文件核对：33字节不变，另4仅可还原增量；六份原差异保持未提交。没有推送/合并，最终文档HEAD写artifacts/F12_6A/evidence.json。B卡READY未启动；F13等待C。
+
+## F12.6B selector 测试输入决策（2026-09-14）
+
+- `OptionButton.set_focused_item()` 只改 popup 的聚焦行，不等于用户选择；B36 必须观察真实 `item_selected`、metadata 和 active document，不用 `select()` 或手动发 signal 代替 UI。
+- 原生按键 helper 必须按实际 Godot PID 显式聚焦窗口再发 Enter，并保留非零退出码；否则后台窗口会出现“helper 退出 0 但 selector 未变”。
+- 该修复只属于测试自动化，不改 DialoguePanel、DialogueDocument、Repository 或权威内容。因此 `d61e05192eda8b232823408df7e0b44de1b0123a` authoring freeze 仍有效，冻结后只有 barkeep 文案和 dev_frontdesk 数据差异。
