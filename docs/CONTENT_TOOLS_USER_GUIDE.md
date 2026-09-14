@@ -1,10 +1,10 @@
-# 内容工具箱：F12.6A 操作指南
+# 内容工具箱：F12.6A–C 操作指南
 
-状态：F12.6A VERIFIED。全部必测及真实编辑器/EXE验收见test_reports/F12_6A.md。
+状态：F12.6A/B/C均VERIFIED。当前完整证据见test_reports/F12_6C.md，A/B历史报告保留。下一轮F13 READY但未启动。
 
 ## 打开工具
 
-用锁定的 Godot 4.6.1 打开根目录 project.godot。右侧出现“内容工具箱”；项目设置 → Plugins 可开关 Project Content Tools。只有 NPC、房间、模板、校验／预览四页。面板可滚动；Godot dock 右上角菜单 → Make Floating 可浮动后拉宽。系统150%显示缩放下，请求1280×720的编辑器实际最小窗口为1536×900；1920×1080与660×900浮动面板已实际验证。
+用锁定的 Godot 4.6.1 打开根目录 project.godot。右侧出现“内容工具箱”；项目设置 → Plugins 可开关 Project Content Tools。现在有 NPC、房间、模板、校验／预览、对白、敌人、遭遇七页；标签右侧箭头可翻页。面板可滚动；Godot dock 右上角菜单 → Make Floating 可浮动后拉宽。系统150%显示缩放下，请求1280×720的编辑器实际最小窗口为1536×900；较窄停靠区会裁切长字段，应拖宽或使用660×900浮动面板，1920×1080也已实际验证。
 
 ## 创建角色与摆放
 
@@ -42,9 +42,9 @@ Exit Access必须在可见门洞前的合法脚点，不能拿偏下的Entrances
 
 ## 文件与范围
 
-正式定义 content/npcs.json；正式房间目录 content/rooms.json；模板 src/world/templates/；底板 src/world/rooms/ground_room_template.tscn；插件 addons/project_content_tools/。运行逻辑不依赖EditorPlugin，导出排除addons、examples、测试和草稿。F12.6B/C未在本轮实现，F13等C完成。
+正式定义 content/npcs.json；正式房间目录 content/rooms.json；模板 src/world/templates/；底板 src/world/rooms/ground_room_template.tscn；插件 addons/project_content_tools/。运行逻辑不依赖EditorPlugin，导出排除addons、examples、测试和草稿。B已验收；C当前真实状态以PROJECT_STATE为准，F13需等C全部验收。
 
-## F12.6B 对话编辑（最终验收中）
+## F12.6B 对话编辑
 
 同一个“内容工具箱”新增“对白”页；窄dock用标签右侧箭头找。原生右上菜单Make Floating可以扩宽。文件选择器下方有保存/撤销/重做/预览快捷按钮，长表单底部保留完整工具栏。
 
@@ -60,3 +60,27 @@ Exit Access必须在可见门洞前的合法脚点，不能拿偏下的Entrances
 样例dev_frontdesk由实际面板创建，机敏阈值3；满足夹具使用原薄荷茶达到4。dev_intro_reward仅凉茶1/XP0，共同objective来源防止复制节点多领。正式老板why仅增加“柜子比老板还准时上锁”，主线/奖励不变。speaker属于对白显示文字，NPC display_name继续用于互动提示。
 
 未知非执行元字段在只读完整节点中展示并保留；未知动作、重复键、坏JSON/类型/引用不能覆盖好文件。外部错误结构无法安全展示时明确报错。未实现跨文件批量迁移、任意脚本或全局场景锁；人类试玩/输入法候选体验另记NOT_RUN。
+
+## F12.6C 敌人、舞台与遭遇
+
+1. **敌人页**选“制作样例”，填写唯一英文ID并“新建”。显示名字、HP、攻击原伤害、防御、外观可编辑；HP必须正整数。纸包样例为24/4/0。外观预览显示脚点及锚点；worker、deadline_cabinet、paper_dummy可直接选。自定义视觉只接受无脚本Node2D表现树（例如Polygon2D、Sprite2D），不接受碰撞、探索行为或业务脚本。保存使用同一权威enemies.json，未保存输入只在草稿。
+2. 已有周期状态使用status_id、首次行动序号、每N次行动，N至少1。面板编辑第一条周期规则，原催办柜后续单次练习规则保留；完整规则在底部只读JSON可核对。不是任意AI或效果编辑器。旧敌人reward元字段保留，但**有效奖励只属于遭遇或目标，不叠加敌人奖励**。
+3. **遭遇页**新建独立ID，选敌人、舞台、条件。standalone_once填写XP及物品数量/概率；复制会分配新的encounter来源，来源字段只读。objective绑定已有目标及combat方法，不再附加普通奖；practice不发XP或掉落，仍真实消耗物品与参与的Buff次数。新目标本身由既有目标数据制作，不在此页生成任务系统。
+4. 从已选舞台创建独立场景：填新舞台ID，点击创建，Godot打开新tscn。修改标题/双方脚点后点击应用，使用场景撤销；或在2D/Inspector编辑场景。根模板为src/battle/presentation/battle_arena.tscn，双方使用battle_actor_view.tscn，保留Visual、FootAnchor、ImpactAnchor、FloatingTextAnchor、StatusAnchor。只允许表现节点，不能把整个探索场景当舞台。脚点X范围100–1180、Y范围320–435、水平间距至少260。
+5. 打开A创建的地面房间，在遭遇页填唯一placement_id和合法脚点，点击“放入当前房间”，Ctrl+S后由房间页加入候选并发布。节点为src/world/templates/encounter_actor.tscn；Inspector可调整Access和底座。复制入口指向相同encounter时，双方必须显式shared_encounter，才共用一次完成状态；一般独立场请复制遭遇定义取得新ID。
+6. 白页选项action=encounter，选择已有encounter_id，清空next。游戏先显示可取消的挑战确认，确认后共用原BattleController。可选followup_dialogue字段为已有file:node，战后按原模态锁显示；不是第二套对白。
+7. 敌人或遭遇页“启动当前草稿隔离战斗”冻结当前战斗目录与舞台/房间场景，每次独立会话。敌人页自动创建仅本会话使用的无奖励练习遭遇，无需先保存关联遭遇。预览默认在酒馆发起确认；要试玩制作房间，使用下面准备命令。运行中再改HP不会热改当前快照。保存、继续均只在session/saves；新预览从新游戏开始。
+
+实际UI样例：examples/content_authoring/combat/{enemies,arenas,encounters}.json、dev_indoor_arena.tscn及examples/content_authoring/dev_combat_lab.tscn。房间内靠近左右挑战点按E；两战之间找中间老板免费休息，不喝奖励凉茶，完成恰18XP/凉茶2。样例不在正式地图或EXE中。
+
+命令行复现同一隔离房间（PowerShell，Godot路径替换为本机锁定版本）：
+
+```powershell
+& $godot --headless --path . --script tests/content_tools/prepare_c.gd -- --authored
+$request = (Get-Content artifacts/F12_6C/request.txt -Raw).Trim()
+& $godot --path . -- --content-preview=$request
+```
+
+正常退出后再次使用同一request可从本会话菜单继续；重新prepare会创建全新会话。正式release拒绝该私有参数。测试自动化脚本preview_c.gd、restore_c.gd不是玩家启动所必需。
+
+C的“撤销草稿/重做草稿”只操作当前定义文档；面板重挂、浮动或插件关闭不会释放仍需使用的历史。外改CONFLICT须先保留两份并显式重载；恢复不写盘。写入/替换失败会保持原文件及dirty草稿。C不提供强制覆盖、跨文件事务或通用RPG编辑器。

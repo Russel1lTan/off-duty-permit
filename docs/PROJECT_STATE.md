@@ -1,8 +1,10 @@
-# 项目当前状态：F12.6C IN_PROGRESS
+# 项目当前状态：F12.6C VERIFIED
 
 2026-09-14：用户启动C，实际分支 `feature/f12-6c-encounter-authoring`，继承B最终HEAD `04a30688548b0980b5b93eec64233110c71c8a11`。37份用户文件hash记录在 `artifacts/F12_6C/baseline.json`，全部保留。B前置复验51阶段通过，日志 `artifacts/F12_6C/b-baseline-verify.log`；这不是C验收。
 
-C已接入敌人/舞台目录、独立遭遇结算、严格存档目录、敌人/遭遇表单、对白/地图入口和隔离战斗预览。2026-09-15实现冻结于 `1d203250fc1be85ac896059f67f254aee23c4d24`。冻结后真实UI创建敌人、舞台、两个遭遇及房间，核心/插件零diff；图形双战斗18XP/茶2、跨进程恢复、PID/token匹配的异常退出恢复已通过。C表单保存保护、双尺寸/浮动、B编辑器复验通过；补充专项77/0。仍待最终统一回归、Windows包和最终证据汇总，不标VERIFIED。见 `docs/test_reports/F12_6C.md`；F13继续等待C。
+C已完成敌人/舞台目录、独立遭遇结算、严格存档目录、敌人/遭遇表单、对白/地图入口和隔离战斗预览。2026-09-15实现冻结于 `1d203250fc1be85ac896059f67f254aee23c4d24`，受测提交 `1b8b0601aa014b64a97bac6620080eb4499b8138`。冻结UI样例核心/插件零diff；图形双战斗18XP/茶2、跨进程恢复、PID/token匹配的异常退出恢复通过。C保存保护/双尺寸/浮动/双预览快照与B编辑器复验通过；最终52阶段、核心2286/0、A49/B55/C77、新最终Windows包9原生阶段及PCK审计/私参拒绝全部通过。详见 `docs/test_reports/F12_6C.md`。
+
+试玩 `builds/F12_6C/OffDutyPermit.exe`，工具与dev练习房间入口见 `docs/CONTENT_TOOLS_USER_GUIDE.md`。用户37原文件hash保持；当前分支保留。下一分支F13 READY但未启动，完整卡 `docs/branches/F13.md`。从C最终真实HEAD串行继承，保留原24项、地面8项、工具8项与102XP预算，不自动开始F13。
 
 ## 已验收的 B 历史记录
 

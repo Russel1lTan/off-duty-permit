@@ -191,3 +191,17 @@ F12.5实施决策（2026-09-14）：
 ## F12.6B F126G-08最终验收
 
 以测试新建GUI进程对象为唯一终止目标，request/owner/marker token精确相等且marker PID等于实际创建PID才终止；缺失、错误或已退出时安全失败，不批量操作。此次PID17152异常退出后私有状态完整恢复、重复奖励拒绝，正式存档/内容hash与正式模型均保持。测试JSON表示比较修正不改变产品或存档逻辑；同一崩溃会话恢复重测通过后归档并清理。旧大型验收对应47cc670且实现未变，不重复运行。F12.6B VERIFIED，C READY但未启动；F13继续等待C。
+
+## F12.6C 制作与冻结（2026-09-15）
+
+- 只实现C：静态Enemy/Arena/Encounter分开，沿唯一BattleState/Controller、库存、Buff、Reward/Objective/SaveService。新普通奖嵌入encounter.reward并映射到既有奖励目录，单文件保存；旧柜子rewards来源、HP30/raw7、周期状态保持。敌人旧reward只保真，不叠加。
+- battle_actor_view与battle_arena是薄表现模板，Visual可换无脚本二维场景，脚点/命中/数字/状态锚点稳定。动画完成回调不能驱动回合或发奖；视觉移除有通用反馈，真实图形战斗仍能完成。
+- 显式standalone_once/objective/practice三模式。两独立dev遭遇7+11XP/茶2；目标多解仅5XP/钉1；练习无奖但消耗真实物品与Buff。正式目录不增加dev经验，不影响F13的102XP预算。
+- 地图encounter_actor与对白encounter动作共用可取消确认入口；复用F12.5安全返回与模态锁。正式三房间及用户Exit Access校准不重建。
+- 同一工具箱两页，每文档UndoRedo和hash安全保存。实际输入发现重填导致倒序，避免自身输入时fill；浮动重挂误在_exit_tree释放历史，改为PREDELETE才释放（B同根因一起修复并回归）。UI原生selector必须确认实际foreground PID，切预览后先真实回编辑器，不能把popup焦点当选择成功。
+- 1d20325冻结产品/插件；真实UI创建纸包/舞台/两遭遇/房间，authoring-audit核心零diff。947d3c3仅样例及验收，1b8b060只补测试/UID。之后不为样例修改核心。
+- battle预览冻结战斗目录与舞台/房间场景，私有目录注入相同root6/schema5验证器。C25真实编辑时旧会话24HP/无状态不变，新会话35HP/周期状态；源文件未保存不变。G08 PID12984/token匹配后异常终止自身，完整状态与正式hash保持。
+- 最终再导出PCK hash变化，不能沿用旧包9阶段；对新包重新原生验收，报告保留两次SHA及原始失败。没有通过忽略错误/容量服务/修改权限制造PASS。
+- 窄dock在本机最小1536×900可裁切长字段，指南要求扩宽/浮动并滚动；浮动660×900实测。自定义视觉不支持任意业务脚本，未开发通用RPG数据编辑器。人类试玩/听音/IME候选体验NOT_RUN。
+
+最终收尾审计：52统一阶段、核心2286/0、A49/B55/C77、新最终包9阶段及PCK/私参复核通过；37用户hash保持，冻结核心零diff。F12.6C VERIFIED；F13 READY但未开始，保留原24+8地面+8工具验收。最终包PCK 68BEE401795684AE7C2AA238CDD3A0517A3CE04247CAB7FE056914BB825F6236，详见C报告。仅文档交接提交，不push/merge。

@@ -1,4 +1,4 @@
-> 最新前置：F12.6C（经过A/B/C真实验收）。F13 PLANNED，不得从F12.5直接启动。保留原地面G01–G08，并追加docs/rpg_expansion/f12_6/F13_HANDOFF.md的CT01–CT08；下文旧READY记录由本条取代。
+> 最新前置：F12.6C VERIFIED；F13 READY但本轮未启动。执行时重新核对C最终报告/Git与用户修改，完整工程卡docs/branches/F13.md。保留原24项、地面G01–G08和工具CT01–CT08。
 
 
 # F13 Codex 完整启动 Prompt

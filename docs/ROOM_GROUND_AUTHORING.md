@@ -82,3 +82,11 @@ F13新增档案门及之后所有出口必须逐门交付“玩家走到Access�
 
 ## F12.6A 制作入口
 已接入NPC/家具模板、房间创建/复制/候选目录发布，实际操作见CONTENT_TOOLS_USER_GUIDE.md。F13前还有B/C，不从F12.5直接启动。Exit Access校准规则及以上三房间原坐标保持。
+
+## F12.6C 遭遇摆放与F13衔接
+
+同一地面房间可由“遭遇”页放入encounter_actor.tscn；placement_id区分物理节点，encounter_id区分完成与奖励，不能把enemy_id当一次性身份。两个入口共享一个encounter时双方显式shared_encounter，否则发布校验拒绝。Access仍必须是合法二维脚点，不放到底座里；位置只在tscn。
+
+战斗舞台是独立battle_arena.tscn表现树，不能直接加载整个探索房间带入出口/NPC。结束回探索按既有F12.5安全位置策略；保存继续仍回稳定入口，不承诺原像素。C的练习房间dev_combat_lab只在制作目录；不增加正式门，也不移动用户校准Exit Access。
+
+F13直接继承C真实已验收HEAD。现行完整卡docs/branches/F13.md，继续保留G01–G08及工具CT01–CT08（docs/rpg_expansion/f12_6/F13_HANDOFF.md），本轮不创建档案室。

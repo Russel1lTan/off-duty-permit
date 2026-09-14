@@ -1,4 +1,4 @@
-# F12.6A 实际实现映射
+# F12.6A–C 实际实现映射
 
 | 契约 | 实现与调用者 |
 |---|---|
@@ -36,3 +36,23 @@ A只能预览已发布room/new_game，未知模式或请求字段拒绝；B/C扩
 | 保存 | SaveService.validation_catalog只在PreviewSaveService注入；同normalize_save、同root6/schema5；正式默认catalog拒绝dev账本 |
 
 正式NPC互动提示使用NPC display_name；对白标题由正文节点speaker拥有，避免编辑器说话人被隐藏覆盖。新会话/新交谈加载，正在显示的快照不热换。dev_intro_reward及dev_observe_wits3只在examples/content_authoring/dialogue_support；凉茶1/XP0，固定objective来源。不新增正式奖励或F13内容。
+
+## F12.6C 实际适配
+
+| 职责 | 权威接口 |
+|---|---|
+| 敌人参数 | content/enemies.json → ContentRegistry.enemies → BattleState.configure → 新Fighter；id/name/hp/attack_power/defense/visual_id/可选visual_scene/status_actions |
+| 舞台 | content/arenas.json的id/scene；battle_arena.tscn/gd持有脚点、标题、颜色；ArenaContract验证表现树与锚点 |
+| 视觉 | battle_actor_view.tscn/gd包装actor_visual.gd或无脚本自定义视觉，动画完成信号不推进Model/Controller；Stage使用锚点绘制数字和血条 |
+| 遭遇 | content/encounters.json → battle_available/begin_battle/settle_battle；enemy_id/arena_id/condition/reward_mode/reward_source/victory_resolution |
+| 普通奖励 | 新遭遇内reward={xp,drops}由install_encounter_rewards映射到同一RewardService目录；旧柜子仍用原rewards.json来源encounter:office_urge_cabinet:v1 |
+| 目标/练习 | objective模式复用ObjectiveService及真实胜利上下文；practice不记录完成/奖励，但沿原状态和物品消耗 |
+| 编辑器 | combat/panel.gd第6/7页；combat/document.gd每文档草稿/UndoRedo/恢复；ContentRepository显式CombatContract分派与原安全保存协议 |
+| 地图/对白触发 | encounter_actor.tscn继承prop_actor；World.request_encounter → confirm_encounter → BattleController.start；DialogueContract action=encounter同入口 |
+| 冻结预览 | BattlePreview.prepare接收5字段mode/target/room/fixture/bundle，生成9字段request；冻结enemies/encounters/arenas/objectives/rewards/checks及场景；PreviewContext在保存与World之前注入 |
+| 存档 | 同root6/schema5；normalize_save接受仅预览注入目录；新合法遭遇完成/奖励账本复用原模型，正式目录拒绝dev来源 |
+| 动态生产资源 | export_presets包含content/*.json；排除addons/examples/tests/artifacts及草稿；运行端不实例化EditorPlugin |
+
+默认催办柜HP30/raw7/def0及周期规则保持，BattleData默认仅兼容原调用。新敌人不能靠改BattleData或写ID分支实现。旧encounter.status_actions仍可读取，现行默认来自enemy.status_actions；原every=0单次练习规则显式mode=once，不允许普通周期N0。
+
+制作注册目录examples/content_authoring/combat/，地面房间仍由examples/content_authoring/rooms.json注册。正式新增内容必须显式进入content对应目录，不自动把dev复制进生产。C不改F13的102XP预算。冻结点1d203250fc1be85ac896059f67f254aee23c4d24，样例/测试提交947d3c386b109e9fc56f820ba89ec55e65a90d5a；最终验收版本以C报告为准。
