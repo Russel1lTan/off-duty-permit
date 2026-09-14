@@ -2,7 +2,7 @@
 extends RefCounted
 const Catalog = preload("res://src/content/authoring_catalog.gd")
 const ROOTS = ["res://content/dialogues/", "res://examples/content_authoring/dialogues/"]
-const ACTIONS = ["close","goto","borrow_key","brief_clerk","issue_permit","show_permit","hang_sign","supplies","rest","work_kit","organize_supplies","open_bonus_hint","objective"]
+const ACTIONS = ["close","goto","borrow_key","brief_clerk","issue_permit","show_permit","hang_sign","supplies","rest","work_kit","organize_supplies","open_bonus_hint","objective","encounter"]
 const CONDITIONS = ["always","has_blank_form","has_stamped_permit","has_closed_sign","clerk_briefed","gate_resolved","gate_closed","cabinet_open"]
 static func paths() -> Array:
  var found=[]
@@ -26,6 +26,7 @@ static func tables(dev: bool) -> Dictionary:
  for kind in ["checks","objectives","items","skills","encounters"]:
   data[kind]=Catalog.read("res://content/"+kind+".json")
   if dev and kind in ["checks","objectives"]:data[kind].merge(Catalog.read("res://examples/content_authoring/dialogue_support/"+kind+".json"),false)
+  if dev and kind=="encounters":data[kind].merge(Catalog.read("res://examples/content_authoring/combat/encounters.json"),false)
  return data
 static func references(path: String,node: String,overlay: Dictionary = {}) -> Array:
  var result=[]
@@ -95,6 +96,7 @@ static func validate(data: Dictionary,path: String,overlay: Dictionary = {}) -> 
      issues.append(Catalog.issue("MISSING_REFERENCE",path,id,at+".next","目标节点不存在或正式引用样例"))
    if o.get("action","") in ["goto","borrow_key","brief_clerk"] and next.is_empty():issues.append(Catalog.issue("MISSING_REFERENCE",path,id,at+".next","此动作需要后续节点"))
    if o.get("action","")=="close" and not next.is_empty():issues.append(Catalog.issue("INVALID_VALUE",path,id,at,"关闭与跳转冲突"))
+   if o.get("action","")=="encounter" and (not catalog.encounters.has(o.get("encounter_id","")) or not next.is_empty()):issues.append(Catalog.issue("MISSING_REFERENCE",path,id,at+".encounter_id","开战需要已注册遭遇；后续对白在遭遇中设置"))
    if o.get("condition","always") not in CONDITIONS:issues.append(Catalog.issue("UNSUPPORTED_OPERATION",path,id,at+".condition","未知条件"))
    for pair in [["check_id","checks"],["item_id","items"],["skill_id","skills"],["objective_id","objectives"],["encounter_id","encounters"]]:
     if o.has(pair[0]) and not str(o[pair[0]]).is_empty() and not catalog[pair[1]].has(o[pair[0]]):issues.append(Catalog.issue("MISSING_REFERENCE",path,id,at+"."+pair[0],"引用未注册"))
@@ -117,4 +119,8 @@ static func available(o: Dictionary,model: RefCounted) -> Dictionary:
  if o.get("action","")=="objective":
   var r=model.preview_objective(o.get("objective_id",""),o.get("method_id",""))
   return {"ok":r.ok,"reason":r.message}
+ if o.get("action","")=="encounter":
+  var id=o.get("encounter_id","")
+  var practice=model.registry.encounters.get(id,{}).get("reward_mode","")=="practice"
+  return {"ok":model.battle_available(id,practice),"reason":"" if model.battle_available(id,practice) else "遭遇已完成或条件未满足"}
  return {"ok":true,"reason":""}

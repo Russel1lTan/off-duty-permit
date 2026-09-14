@@ -10,6 +10,8 @@ func _init(data: Dictionary) -> void:
 	id = data.id
 	display_name = data.name
 	max_hp = data.hp
+	attack_power = int(data.get("attack_power",6))
+	defense = int(data.get("defense",0))
 	hp = max_hp
 func change_hp(amount: int) -> int:
 	var before := hp

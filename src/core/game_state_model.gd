@@ -369,7 +369,7 @@ func begin_battle(state: RefCounted) -> RefCounted:
 	var binding: Dictionary = registry.encounters[state.encounter_id].victory_resolution
 	if state.victory_resolution != binding or (not state.practice and not binding.is_empty() and objective_resolutions.has(binding.objective_id)):
 		return null
-	if _battle != null or quest_completed or not registry.encounters.has(state.encounter_id) or (battle_results.has(state.encounter_id) != state.practice) or state.player != player:
+	if _battle != null or quest_completed or not battle_available(state.encounter_id,state.practice) or state.player != player:
 		return null
 	_battle = state
 	_battle_token = RefCounted.new()
@@ -377,6 +377,14 @@ func begin_battle(state: RefCounted) -> RefCounted:
 	battle_serial += 1
 	state.begin_status_clock(self,"battle_%d" % battle_serial)
 	return _battle_token
+
+func battle_available(encounter_id: String, practice: bool = false) -> bool:
+	if not registry.encounters.has(encounter_id): return false
+	var d: Dictionary = registry.encounters[encounter_id]
+	if not preload("res://src/content/authoring_catalog.gd").condition(d.get("condition","always"),self): return false
+	if not d.victory_resolution.is_empty() and objective_resolutions.has(d.victory_resolution.objective_id): return false
+	if d.get("reward_mode","") == "practice": return practice
+	return battle_results.has(encounter_id) == practice
 
 func end_battle() -> void:
 	if _battle != null and _battle.outcome == "defeat":
@@ -394,16 +402,21 @@ func apply_reward_once(source: String, receipt: Dictionary, resolution: Dictiona
 		return command_result("WRONG_PHASE","尚未放行，不能领取放行经验。")
 	if not registry.rewards.has(source):
 		return command_result("INVALID_DATA","未知奖励来源。")
-	if source == ENCOUNTER_SOURCE:
-		if _battle == null or _battle.practice or not _battle.victory_resolution.is_empty() or _battle.phase != "finished" or _battle.outcome != "victory" or _battle.enemy.hp != 0 or resolution.get("encounter") != "office_deadline":
+	var encounter_id := ""
+	for id in registry.encounters:
+		if registry.encounters[id].reward_source == source:
+			encounter_id = id
+			break
+	if not encounter_id.is_empty():
+		if _battle == null or _battle.encounter_id != encounter_id or _battle.practice or not _battle.victory_resolution.is_empty() or _battle.phase != "finished" or _battle.outcome != "victory" or _battle.enemy.hp != 0 or resolution.get("encounter") != encounter_id:
 			return command_result("WRONG_PHASE","尚未取得战斗胜利。")
 	elif _battle != null or quest_completed:
 		return command_result("WRONG_PHASE","现在不能领取补给。")
 	var prepared: Dictionary = rewards.prepare(receipt,registry.items,inventory,xp_total)
 	if not prepared.ok:
 		return command_result("INVALID_DATA",prepared.error)
-	if source == ENCOUNTER_SOURCE:
-		battle_results["office_deadline"] = "victory"
+	if not encounter_id.is_empty():
+		battle_results[encounter_id] = "victory"
 	return commit_prepared_reward(source,receipt,prepared)
 
 func commit_prepared_reward(source: String, receipt: Dictionary, prepared: Dictionary) -> Dictionary:
@@ -431,6 +444,8 @@ func grant_supplies() -> Dictionary:
 func settle_battle() -> Dictionary:
 	if _committing:
 		return command_result("WRONG_PHASE","正在提交结果。")
+	if _battle == null and reward_ledger.has(ENCOUNTER_SOURCE):
+		return command_result("ALREADY_APPLIED","遭遇已经结算。")
 	if _battle != null and _battle.phase == "finished" and not _battle.statuses_settled:
 		_battle.statuses_settled = true
 		statuses.finish(registry.statuses,_battle.battle_id)
@@ -452,23 +467,27 @@ func settle_battle() -> Dictionary:
 		if _battle.phase != "finished":
 			return command_result("WRONG_PHASE","演练尚未结束。")
 		return command_result("OK","演练结束，无战利品与经验；消耗品不返还。",true)
-	if reward_ledger.has(ENCOUNTER_SOURCE):
-		return command_result("ALREADY_APPLIED","遭遇已经结算。")
 	if _battle == null or _battle.phase != "finished":
 		return command_result("WRONG_PHASE","战斗尚未结束。")
+	var source: String = registry.encounters[_battle.encounter_id].reward_source
+	if reward_ledger.has(source):
+		return command_result("ALREADY_APPLIED","遭遇已经结算。")
 	if _battle.outcome == "defeat":
-		reward_ledger[ENCOUNTER_SOURCE] = {"status":"defeat","items":{},"xp":0}
-		battle_results["office_deadline"] = "defeat"
+		# Preserve the released cabinet's defeat/paid-practice save contract.
+		# New encounters remain unresolved after defeat and can be retried.
+		if source == ENCOUNTER_SOURCE:
+			reward_ledger[source] = {"status":"defeat","items":{},"xp":0}
+			battle_results[_battle.encounter_id] = "defeat"
 		emit_change()
 		var result := command_result("OK","败退：没有奖励，返回探索时保留 1 HP。",true)
 		result.changed = true
 		return result
 	if _receipt.is_empty():
-		var rolled: Dictionary = rewards.calculate(registry.rewards[ENCOUNTER_SOURCE],registry.items,run_seed,ENCOUNTER_SOURCE)
+		var rolled: Dictionary = rewards.calculate(registry.rewards[source],registry.items,run_seed,source)
 		if not rolled.ok:
 			return command_result("INVALID_DATA",rolled.error)
 		_receipt = rolled.receipt
-	return apply_reward_once(ENCOUNTER_SOURCE,_receipt,{"encounter":"office_deadline"})
+	return apply_reward_once(source,_receipt,{"encounter":_battle.encounter_id})
 
 func has_item(item_id: String) -> bool:
 	return get_item_count(item_id) > 0
@@ -572,7 +591,8 @@ func to_save_dict() -> Dictionary:
 		result[field] = get(field)
 	return result
 
-static func validate_world(data: Variant, legacy: bool) -> String:
+static func validate_world(data: Variant, legacy: bool, catalog: RefCounted = null) -> String:
+	if catalog == null: catalog = Registry.new()
 	if not data is Dictionary:
 		return "存档内容不是对象。"
 	if not Registry.integer(data.get("version"),1,6):
@@ -581,7 +601,7 @@ static func validate_world(data: Variant, legacy: bool) -> String:
 	if not battles is Dictionary:
 		return "战斗记录类型错误。"
 	for encounter in battles:
-		if not Registry.new().encounters.has(encounter) or battles[encounter] not in ["victory","defeat"]:
+		if not catalog.encounters.has(encounter) or battles[encounter] not in ["victory","defeat"]:
 			return "战斗记录无效。"
 	for field in SAVE_FIELDS:
 		if not data.get(field) is bool:
@@ -686,7 +706,7 @@ static func normalize_save(raw: Variant, catalog: RefCounted = null) -> Dictiona
 		for id in data.inventory.keys():
 			if definitions.has(id) and Registry.integer(data.inventory[id],0,0):
 				data.inventory.erase(id)
-	var reason := validate_world(data,legacy)
+	var reason := validate_world(data,legacy,catalog)
 	if not reason.is_empty():
 		return {"ok":false,"error":reason}
 	if legacy:
@@ -792,7 +812,7 @@ static func normalize_save(raw: Variant, catalog: RefCounted = null) -> Dictiona
 		return failure
 	var ledger_xp: int = 0
 	for source in rpg.reward_ledger:
-		if source not in [SUPPLIES_SOURCE,ENCOUNTER_SOURCE,KIT_SOURCE,COAT_SOURCE,HANDBOOK_SOURCE,ORGANIZE_SOURCE,GATE_SOURCE,STATUS_SOURCE] and not catalog.objective_source(source):
+		if source not in [SUPPLIES_SOURCE,ENCOUNTER_SOURCE,KIT_SOURCE,COAT_SOURCE,HANDBOOK_SOURCE,ORGANIZE_SOURCE,GATE_SOURCE,STATUS_SOURCE] and not catalog.objective_source(source) and not catalog.encounter_source(source):
 			return failure
 		var receipt: Variant = rpg.reward_ledger[source]
 		if not receipt is Dictionary or receipt.get("status") not in ["granted","legacy_settled","defeat"] or not receipt.get("items") is Dictionary or not Registry.integer(receipt.get("xp"),0,Registry.MAX_XP):
@@ -847,10 +867,17 @@ static func normalize_save(raw: Variant, catalog: RefCounted = null) -> Dictiona
 			return failure
 	for encounter in catalog.encounters:
 		var d: Dictionary = catalog.encounters[encounter]
+		if d.get("reward_mode","") == "practice":
+			if battles.has(encounter): return failure
+			continue
 		if d.victory_resolution.is_empty():
 			if battles.has(encounter) != rpg.reward_ledger.has(d.reward_source):
 				return failure
 			if battles.has(encounter):
+				if d.reward_source != ENCOUNTER_SOURCE:
+					var expected: Dictionary = Rewards.new().calculate(catalog.rewards[d.reward_source],definitions,int(rpg.run_seed),d.reward_source)
+					if not expected.ok or expected.receipt != rpg.reward_ledger[d.reward_source]:
+						return failure
 				var status: String = rpg.reward_ledger[d.reward_source].status
 				if (status == "granted" and battles[encounter] != "victory") or (status == "defeat" and battles[encounter] != "defeat"):
 					return failure

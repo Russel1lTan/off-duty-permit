@@ -139,8 +139,8 @@ func show_details(action: String) -> void:
 			detail_rows[i].text = result_lines[i] if i < result_lines.size() else ""
 		return
 	var descriptions := {
-		"attack":"敲柜门 / 普通攻击
-目标：催办柜 · 伤害 %d · 不限次数" % maxi(1,state.player.attack_power-state.enemy.defense),
+		"attack":"普通攻击
+目标：%s · 伤害 %d · 不限次数" % [state.enemy.display_name.split(" · ")[0],maxi(1,state.player.attack_power-state.enemy.defense)],
 		"skill":"技能 / 选择已学主动技能
 默认据理力争 · 伤害 %d · 每技能每场一次" % maxi(1,preload("res://src/rpg/progression_service.gd").skill_raw(state.definitions.reasoned_appeal,int(state.learned.get("reasoned_appeal",1)),state.player)-state.enemy.defense),
 		"item":"道具 / 共用背包
@@ -150,10 +150,8 @@ func show_details(action: String) -> void:
 	}
 	details.text = descriptions[action]
 	if action != "return":
-		details.text += "
-" + availability(action)
-	var lines := details.text.split("
-")
+		details.text += "\n" + availability(action)
+	var lines := details.text.replace("\r\n","\n").split("\n")
 	for i in 3:
 		detail_rows[i].text = lines[i] if i < lines.size() else ""
 
@@ -161,9 +159,9 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 	state = battle
 	busy = is_busy
 	stage.state = battle
-	heading.text = "演练 / 无奖励" if battle.practice else "可选遭遇 / 催办柜"
+	heading.text = "演练 / 无奖励" if battle.practice else "可选遭遇 / "+battle.enemy.display_name
 	turn_label.text = "第 %02d 回合 · %s" % [battle.turn,"行动结算中" if busy else "轮到你行动"]
-	hp_label.text = "你 %d / %d · 催办柜 %d / %d" % [battle.player.hp,battle.player.max_hp,battle.enemy.hp,battle.enemy.max_hp]
+	hp_label.text = "你 %d / %d · %s %d / %d" % [battle.player.hp,battle.player.max_hp,battle.enemy.display_name,battle.enemy.hp,battle.enemy.max_hp]
 	var names := ["
 
 敲柜门","
@@ -172,6 +170,7 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 
 道具","返回探索"]
 	var finished: bool = not battle.outcome.is_empty() and not busy
+	if battle.enemy.id != "deadline_cabinet": names[0] = "\n\n攻击"
 	for i in 4:
 		var button: Button = options_box.get_child(i)
 		var action: String = button.get_meta("action")
@@ -181,9 +180,9 @@ func refresh(battle: RefCounted,is_busy: bool) -> void:
 		button.tooltip_text = availability(action) if i < 3 else "返回探索后按 Esc 保存"
 		button.queue_redraw()
 	if finished:
-		heading.text = "胜利 / 催办柜获准安静" if battle.outcome == "victory" else "败退 / 你拒绝继续加班"
+		heading.text = "胜利 / "+battle.enemy.display_name if battle.outcome == "victory" else "败退 / 你拒绝继续加班"
 		turn_label.text = "遭遇结束"
-		log_label.text = "催办柜停止催办。你保住了下班的权利。" if battle.outcome == "victory" else "你退后一步，决定把精力留给下班。"
+		log_label.text = "对手停止行动。你保住了下班的权利。" if battle.outcome == "victory" else "你退后一步，决定把精力留给下班。"
 		hint.text = "Enter 返回 / 鼠标点击"
 	else:
 		hint.text = "结算中，请等待" if busy else "方向键选择 · Enter 确认 · C 人物"

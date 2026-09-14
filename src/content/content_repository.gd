@@ -33,11 +33,14 @@ func validate_document(document: Dictionary) -> Array:
  var data = document.get("data",{})
  if not data is Dictionary: return [Catalog.issue("INVALID_VALUE",path,"","data","需要JSON对象")]
  if "/dialogues/" in path: return preload("res://src/content/dialogue_contract.gd").validate(data,path)
+ if path.get_file().get_basename() in ["enemies","encounters","arenas"]: return preload("res://src/content/combat_contract.gd").validate(data,path)
  if path.get_file() == "rooms.json": return validate_rooms(data,path)
  return Catalog.npc_issues(data,path)
 func validate_rooms(rooms: Dictionary,path: String,definitions_seen: Dictionary = {}) -> Array:
  var issues := []
  var loaded := {}
+ var encounter_placements := {}
+ var encounter_catalog = preload("res://src/content/combat_contract.gd").catalog_for("res://content/encounters.json",Catalog.read("res://content/encounters.json")) if path == Catalog.ROOMS else preload("res://src/content/combat_contract.gd").catalog_for(DEV+"combat/encounters.json",Catalog.read(DEV+"combat/encounters.json"))
  for id in rooms:
   var resource = rooms[id]
   if not Catalog.valid_id(id) or not resource is String or not resource.begins_with("res://") or ".." in resource or not ResourceLoader.exists(resource,"PackedScene"):
@@ -53,6 +56,11 @@ func validate_rooms(rooms: Dictionary,path: String,definitions_seen: Dictionary 
   if room.find_spawn("default" if production else "default_safe") == null: issues.append(Catalog.issue("INVALID_VALUE",resource,id,"Entrances/default_safe","缺少安全默认入口"))
   var placements := {}
   for child in room.get_children():
+   if child.get("encounter_id") != null:
+    var encounter_id: String=child.encounter_id
+    if not encounter_catalog.encounters.has(encounter_id):issues.append(Catalog.issue("MISSING_REFERENCE",resource,str(child.name),"encounter_id","遭遇未注册"))
+    if encounter_placements.has(encounter_id) and not (encounter_placements[encounter_id] and child.shared_encounter):issues.append(Catalog.issue("DUPLICATE_ID",resource,str(child.name),"encounter_id","重复遭遇入口需要双方显式shared"))
+    encounter_placements[encounter_id]=child.shared_encounter
    if child.get("placement_id") != null:
     var placement: String = child.placement_id
     if not Catalog.valid_id(placement) or placements.has(placement): issues.append(Catalog.issue("DUPLICATE_ID",resource,placement,"placement_id","摆放ID为空/非法/重复"))

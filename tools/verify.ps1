@@ -1,15 +1,15 @@
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateSet('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')][string]$BranchId = 'F08',
+    [ValidateSet('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')][string]$BranchId = 'F08',
     [int]$TimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 if (-not $GodotPath) { $GodotPath = (Get-Command godot -ErrorAction Stop).Source }
 $GodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
-$isAuthoring = $BranchId -in @('F12.6A','F12_6A','F12.6B','F12_6B')
+$isAuthoring = $BranchId -in @('F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')
 $feature = if ($isAuthoring -or $BranchId -in @('F12.5','F12_5')) { 'F12.5' } else { $BranchId }
-$artifactId = if ($BranchId -in @('F12.6B','F12_6B')) { 'F12_6B' } elseif ($isAuthoring) { 'F12_6A' } elseif ($feature -eq 'F12.5') { 'F12_5' } else { $BranchId }
+$artifactId = if ($BranchId -in @('F12.6C','F12_6C')) { 'F12_6C' } elseif ($BranchId -in @('F12.6B','F12_6B')) { 'F12_6B' } elseif ($isAuthoring) { 'F12_6A' } elseif ($feature -eq 'F12.5') { 'F12_5' } else { $BranchId }
 $logDir = Join-Path $projectRoot "artifacts/$artifactId"
 New-Item $logDir -ItemType Directory -Force | Out-Null
 $stages = @(
@@ -17,8 +17,8 @@ $stages = @(
     @{Name='tests'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/run_tests.gd','--',"--feature=$feature")},
     @{Name='smoke'; Args=@('--headless','--path',$projectRoot,'--quit-after','180')}
 )
-if ($BranchId -in @('F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
-if ($BranchId -in @('F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) { $stages += @{Name='exit'; Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/exit_tests.gd')} }
+if ($BranchId -in @('F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $testScope = "res://artifacts/F04/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('before','open','form','permit','sign','gate')) {
         foreach ($phase in @('write','read')) {
@@ -27,7 +27,7 @@ if ($BranchId -in @('F04','F05','F06','F07','F08','F09','F10','F11','F12','F12.5
     }
     $stages += @{Name='cross-title-exit';Args=@('--headless','--path',$projectRoot,'--fixed-fps','60','--script','res://tests/save_process.gd','--','title_exit','before',"$testScope/empty")}
 }
-if ($BranchId -in @('F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $battleScope = "res://artifacts/F06/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($outcome in @('victory','defeat')) {
         foreach ($phase in @('write','read')) {
@@ -35,7 +35,7 @@ if ($BranchId -in @('F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F
         }
     }
 }
-if ($BranchId -in @('F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $legacyScope = "res://artifacts/F08/legacy-cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($fixture in @('before','victory')) {
         foreach ($phase in @('write','read')) {
@@ -43,7 +43,7 @@ if ($BranchId -in @('F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_
         }
     }
 }
-if ($BranchId -in @('F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $gearScope = "res://artifacts/F09/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('equipment','f08')) {
         foreach ($phase in @('write','read')) {
@@ -51,7 +51,7 @@ if ($BranchId -in @('F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F
         }
     }
 }
-if ($BranchId -in @('F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $growthScope = "res://artifacts/F10/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('growth','f09')) {
         foreach ($phase in @('write','read')) {
@@ -59,7 +59,7 @@ if ($BranchId -in @('F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B'
         }
     }
 }
-if ($BranchId -in @('F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $checkScope = "res://artifacts/F11/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('checks','f10')) {
         foreach ($phase in @('write','read')) {
@@ -67,7 +67,7 @@ if ($BranchId -in @('F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_
         }
     }
 }
-if ($BranchId -in @('F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')) {
+if ($BranchId -in @('F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')) {
     $statusScope = "res://artifacts/F12/cross-$([Guid]::NewGuid().ToString('N'))"
     foreach ($checkpoint in @('statuses','f11')) {
         foreach ($phase in @('write','read')) {
@@ -88,7 +88,8 @@ if ($feature -eq 'F12.5') {
 }
 $results = @()
 if ($isAuthoring) { $stages += @{Name='authoring';Args=@('--headless','--path',$projectRoot,'--script','res://tests/content_tools/test_f126a.gd')} }
-if ($artifactId -eq 'F12_6B') { $stages += @{Name='dialogue-authoring';Args=@('--headless','--path',$projectRoot,'--script','res://tests/content_tools/test_f126b.gd')} }
+if ($artifactId -in @('F12_6B','F12_6C')) { $stages += @{Name='dialogue-authoring';Args=@('--headless','--path',$projectRoot,'--script','res://tests/content_tools/test_f126b.gd')} }
+if ($artifactId -eq 'F12_6C') { $stages += @{Name='combat-authoring';Args=@('--headless','--path',$projectRoot,'--script','res://tests/content_tools/test_f126c.gd')} }
 foreach ($stage in $stages) {
     $info = [System.Diagnostics.ProcessStartInfo]::new()
     $info.FileName = $GodotPath

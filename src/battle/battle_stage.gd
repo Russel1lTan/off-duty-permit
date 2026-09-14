@@ -8,6 +8,23 @@ var elapsed: float = 1.0
 const DURATION = 0.55
 var player_bar: Rect2 = Rect2(276,439,188,12)
 var enemy_bar: Rect2 = Rect2(807,439,188,12)
+var arena: Node2D
+var player_actor: Node2D
+var enemy_actor: Node2D
+func set_arena(path: String, enemy_visual: String, custom_visual: String = "") -> void:
+	if is_instance_valid(arena):
+		remove_child(arena)
+		arena.queue_free()
+	arena = load(path).instantiate()
+	add_child(arena)
+	player_actor = arena.get_node("PlayerActor")
+	enemy_actor = arena.get_node("EnemyActor")
+	enemy_actor.visual_id = enemy_visual
+	enemy_actor.visual_scene = custom_visual
+	player_bar.position = arena.get_node("PlayerFoot").position+Vector2(-94,19)
+	enemy_bar.position = arena.get_node("EnemyFoot").position+Vector2(-93,17)
+	for actor in [player_actor,enemy_actor]:
+		if actor.get_node("Visual").get_script() == preload("res://src/battle/presentation/actor_visual.gd"): actor.get_node("Visual").font = get_theme_default_font()
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _process(delta: float) -> void:
@@ -17,6 +34,8 @@ func _process(delta: float) -> void:
 func present(value: Dictionary) -> void:
 	event = value
 	elapsed = 0.0
+	if is_instance_valid(player_actor): player_actor.play_feedback("attack" if value.get("target") == "enemy" else "hurt")
+	if is_instance_valid(enemy_actor): enemy_actor.play_feedback("hurt" if value.get("target") == "enemy" else "attack")
 func line(a: Vector2,b: Vector2,width: float = 2.0,color: Color = INK) -> void:
 	draw_line(a,b,color,width,true)
 func rect(r: Rect2,fill: Color = PAPER) -> void:
@@ -26,6 +45,9 @@ func words(text: String,p: Vector2,font_size: int = 20,color: Color = INK) -> vo
 	draw_string(get_theme_default_font(),p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
 func _draw() -> void:
 	draw_rect(Rect2(0,0,1280,720),PAPER)
+	if is_instance_valid(arena):
+		draw_rect(Rect2(0,128,1280,151),arena.wall_color)
+		draw_rect(Rect2(0,279,1280,239),arena.ground_color)
 	# Original bureaucratic backdrop: wallboards, counter, clock and paper litter.
 	for x in range(20,1280,76):
 		line(Vector2(x,119),Vector2(x+4,277),1,FAINT)
@@ -45,7 +67,7 @@ func _draw() -> void:
 	draw_arc(Vector2(1148,157),31,0,TAU,44,INK,2,true)
 	line(Vector2(1148,157),Vector2(1148,133),2)
 	line(Vector2(1148,157),Vector2(1165,166),2)
-	words("下班许可办事处",Vector2(493,154),22,FAINT)
+	words(arena.wall_title if is_instance_valid(arena) else "下班许可办事处",Vector2(493,154),22,FAINT)
 	line(Vector2(474,166),Vector2(793,166),1,FAINT)
 	for i in 6:
 		var p := Vector2(87+i*216,493-(i%2)*13)
@@ -54,11 +76,13 @@ func _draw() -> void:
 	var active: bool = elapsed < DURATION
 	var pulse: float = sin(clampf(elapsed/DURATION,0,1)*PI)
 	var action: String = event.get("action","")
-	var px := 370.0
-	var ex := 900.0
+	var player_foot: Vector2 = arena.get_node("PlayerFoot").position if is_instance_valid(arena) else Vector2(370,420)
+	var enemy_foot: Vector2 = arena.get_node("EnemyFoot").position if is_instance_valid(arena) else Vector2(900,422)
+	var px: float = player_foot.x
+	var ex: float = enemy_foot.x
 	if active:
 		if action == "attack":
-			px += 400*pulse
+			px += maxf(0,enemy_foot.x-player_foot.x-130)*pulse
 		elif action == "enemy":
 			ex -= 40*pulse
 	var shake: float = sin(elapsed*90)*8*pulse if active else 0.0
@@ -69,8 +93,18 @@ func _draw() -> void:
 			ex += shake
 	draw_ellipse_shadow(Vector2(px,433),62)
 	draw_ellipse_shadow(Vector2(ex,433),74)
-	worker(Vector2(px,420),action if active else "",pulse)
-	cabinet(Vector2(ex,422),action if active else "",pulse)
+	if is_instance_valid(arena):
+		if is_instance_valid(player_actor): player_actor.position = Vector2(px,player_foot.y)
+		if is_instance_valid(enemy_actor): enemy_actor.position = Vector2(ex,enemy_foot.y)
+		for actor in [player_actor,enemy_actor]:
+			if not is_instance_valid(actor): continue
+			var visual = actor.get_node_or_null("Visual")
+			if visual == null:
+				rect(Rect2(actor.position+Vector2(-25,-90),Vector2(50,90)))
+				continue
+			if visual.get_script() == preload("res://src/battle/presentation/actor_visual.gd"):
+				visual.state = state; visual.elapsed = elapsed; visual.action = action if active else ""; visual.pulse = pulse; visual.queue_redraw()
+			visual.modulate.a = 0.55 if not actor.visual_scene.is_empty() and state != null and ((actor == enemy_actor and state.outcome == "victory") or (actor == player_actor and state.outcome == "defeat")) else 1.0
 	if active:
 		if action == "skill":
 			var bubble := Rect2(px+58,220,166,56)
@@ -89,16 +123,18 @@ func _draw() -> void:
 				var p := Vector2(px-30+i*28,300-pulse*55)
 				line(p-Vector2(6,0),p+Vector2(6,0),3)
 				line(p-Vector2(0,6),p+Vector2(0,6),3)
-		var impact := Vector2(px+55,285) if event.get("target") == "player" else Vector2(ex-72,280)
+		var target_actor = player_actor if event.get("target") == "player" else enemy_actor
+		var impact: Vector2 = target_actor.position+target_actor.get_node("ImpactAnchor").position if is_instance_valid(target_actor) else Vector2(ex-72,280)
 		if not event.get("heal",false):
 			for i in 8:
 				var dir := Vector2.from_angle(i*TAU/8)
 				line(impact+dir*16,impact+dir*(26+10*pulse),3)
 		var number := ("+" if event.get("heal",false) else "-")+str(event.get("amount",0))
-		words(number,impact+Vector2(-14,-42-24*elapsed/DURATION),40)
+		var number_position: Vector2 = target_actor.position+target_actor.get_node("FloatingTextAnchor").position if is_instance_valid(target_actor) else impact+Vector2(-14,-42)
+		words(number,number_position-Vector2(0,24*elapsed/DURATION),40)
 	if state != null:
 		health_bar(player_bar,state.player.hp,state.player.max_hp,"你")
-		health_bar(enemy_bar,state.enemy.hp,state.enemy.max_hp,"催办柜")
+		health_bar(enemy_bar,state.enemy.hp,state.enemy.max_hp,state.enemy.display_name.split(" · ")[0])
 		if state.outcome.is_empty() and state.phase == "player":
 			draw_colored_polygon(PackedVector2Array([Vector2(356,217),Vector2(384,217),Vector2(370,231)]),INK)
 		if not state.outcome.is_empty() and not active:
@@ -111,71 +147,6 @@ func _draw() -> void:
 func draw_ellipse_shadow(p: Vector2,radius: float) -> void:
 	draw_set_transform(p,0,Vector2(1,0.10))
 	draw_circle(Vector2.ZERO,radius,Color("d6d3ca"))
-	draw_set_transform(Vector2.ZERO)
-func worker(p: Vector2,action: String,pulse: float) -> void:
-	draw_set_transform(p)
-	var defeated: bool = state != null and state.outcome == "defeat"
-	var lean := 16.0 if defeated else 0.0
-	draw_arc(Vector2(lean,-148),24,0,TAU,40,INK,3,true)
-	# Eyebrows, hair tuft, nose, loose office tie and briefcase.
-	line(Vector2(-21+lean,-160),Vector2(13+lean,-175),3)
-	line(Vector2(2+lean,-173),Vector2(-7+lean,-184),2)
-	line(Vector2(7+lean,-155),Vector2(15+lean,-156),2)
-	draw_circle(Vector2(13+lean,-149),2,INK)
-	line(Vector2(22+lean,-146),Vector2(28+lean,-142),2)
-	line(Vector2(9+lean,-134),Vector2(18+lean,-134),2)
-	line(Vector2(lean,-123),Vector2(0,-58),4)
-	line(Vector2(-1,-113),Vector2(12,-100),2)
-	line(Vector2(12,-100),Vector2(5,-79),3)
-	line(Vector2(0,-58),Vector2(-32,0),4)
-	line(Vector2(0,-58),Vector2(36,0),4)
-	line(Vector2(-33,0),Vector2(-48,0),4)
-	line(Vector2(34,0),Vector2(49,0),4)
-	var hand := Vector2(65,-110) if action == "attack" else Vector2(40,-69)
-	if action == "item":
-		hand = Vector2(40,-136)
-	line(Vector2(0,-107),Vector2(28,-90),4)
-	line(Vector2(28,-90),hand,4)
-	draw_circle(hand,6,INK,false,3,true)
-	line(Vector2(-1,-105),Vector2(-33,-79),4)
-	line(Vector2(-33,-79),Vector2(-39,-39),3)
-	rect(Rect2(-58,-37,42,30))
-	draw_arc(Vector2(-37,-36),9,PI,TAU,16,INK,2,true)
-	if action == "item":
-		rect(Rect2(hand+Vector2(0,-8),Vector2(22,23)))
-		draw_arc(hand+Vector2(23,2),8,-PI/2,PI/2,16,INK,2,true)
-	if action == "attack":
-		line(hand+Vector2(18,-12),hand+Vector2(37,-17),3)
-		line(hand+Vector2(20,8),hand+Vector2(37,13),3)
-	draw_set_transform(Vector2.ZERO)
-func cabinet(p: Vector2,action: String,pulse: float) -> void:
-	var collapsed: bool = state != null and state.outcome == "victory" and elapsed >= DURATION
-	draw_set_transform(p,0.13 if collapsed else -0.03*pulse)
-	rect(Rect2(-61,-179,122,161))
-	for y in [-126,-74]:
-		line(Vector2(-61,y),Vector2(61,y),3)
-	for y in [-151,-99,-47]:
-		rect(Rect2(-19,y-6,38,13))
-		line(Vector2(-9,y),Vector2(9,y),2)
-	if collapsed:
-		for x in [-32,32]:
-			line(Vector2(x-6,-164),Vector2(x+6,-153),2)
-			line(Vector2(x+6,-164),Vector2(x-6,-153),2)
-	else:
-		line(Vector2(-40,-170),Vector2(-17,-164),3)
-		line(Vector2(17,-164),Vector2(40,-170),3)
-		draw_circle(Vector2(-28,-159),3,INK)
-		draw_circle(Vector2(28,-159),3,INK)
-	line(Vector2(-43,-18),Vector2(-55,0),4)
-	line(Vector2(43,-18),Vector2(55,0),4)
-	var hand := Vector2(-94,-110) if action == "enemy" else Vector2(-89,-65)
-	line(Vector2(-61,-110),Vector2(-88,-92),3)
-	line(Vector2(-88,-92),hand,3)
-	rect(Rect2(hand+Vector2(-17,-9),Vector2(28,14)))
-	line(hand+Vector2(-4,-9),hand+Vector2(-4,-23),4)
-	line(Vector2(61,-111),Vector2(85,-90),3)
-	line(Vector2(85,-90),Vector2(91,-62),3)
-	words("催",Vector2(-12,-190),26)
 	draw_set_transform(Vector2.ZERO)
 func health_bar(bar: Rect2,hp: int,maximum: int,title: String) -> void:
 	draw_rect(bar,Color("dedbd3"))

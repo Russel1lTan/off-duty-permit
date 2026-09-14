@@ -3,6 +3,10 @@ extends RefCounted
 const Repo = preload("res://src/content/content_repository.gd")
 var sessions := {}
 func start(request: Dictionary) -> Dictionary:
+ if request.get("mode","")=="battle":
+  var result=preload("res://src/content/battle_preview.gd").prepare(request)
+  if result.ok:sessions[result.payload.session_id]=result.payload
+  return result
  var dialogue_mode=request.get("mode","")=="dialogue"
  if dialogue_mode:return start_dialogue(request)
  if not OS.has_feature("editor") or request.keys().size() != 3 or request.get("mode","") != "room" or request.get("fixture","") != "new_game": return Repo.result(false,"PREVIEW_UNSAFE","仅允许已注册房间/新游戏夹具")

@@ -1,0 +1,14 @@
+{
+  "deadline_cabinet": {
+    "id": "deadline_cabinet",
+    "name": "催办柜 · 自动催办装置",
+    "hp": 30,
+    "attack_power": 7,
+    "defense": 0,
+    "visual_id": "deadline_cabinet",
+    "status_actions": [
+      {"first":2,"every":2,"practice_only":false,"status_id":"bureaucracy"},
+      {"first":1,"every":0,"mode":"once","practice_only":true,"status_id":"paper_cut"}
+    ]
+  }
+}

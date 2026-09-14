@@ -1,4 +1,10 @@
-# 项目当前状态：F12.6B VERIFIED
+# 项目当前状态：F12.6C IN_PROGRESS
+
+2026-09-14：用户启动C，实际分支 `feature/f12-6c-encounter-authoring`，继承B最终HEAD `04a30688548b0980b5b93eec64233110c71c8a11`。37份用户文件hash记录在 `artifacts/F12_6C/baseline.json`，全部保留。B前置复验51阶段通过，日志 `artifacts/F12_6C/b-baseline-verify.log`；这不是C验收。
+
+C已接入敌人/舞台目录、独立遭遇结算、严格存档目录、敌人/遭遇表单、对白/地图入口和隔离战斗预览。局部红绿、真实编辑器输入探测、图形双战斗18XP/茶2已执行；修复旧档返回码、按键重填倒序、伤害说明换行问题。当前正在冻结前完整UI制作演练，尚未冻结/最终验收/导出。证据与待测见 `docs/test_reports/F12_6C.md`。继续本轮C；F13等待C全部必测与安全基线。
+
+## 已验收的 B 历史记录
 
 当前分支 `feature/f12-6b-dialogue-editor`。受测代码 `47cc6709f715e45a29e5ac2f437b4e54eac56eca`，authoring baseline `d61e05192eda8b232823408df7e0b44de1b0123a`，最终交接为文档提交。
 

@@ -16,7 +16,7 @@ func configure(owner_world: Node2D, panel: PanelContainer) -> void:
 	ui = panel
 	ui.action_selected.connect(request_action)
 func start(practice: bool = false, encounter_id: String = Data.ENCOUNTER) -> bool:
-	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or (world.model.battle_results.has(encounter_id) != practice):
+	if active or world.router.transitioning or world.model.quest_completed or world.menu.mode != "" or not world.model.battle_available(encounter_id,practice):
 		return false
 	state = State.new()
 	state.configure(world.model,practice,encounter_id)
@@ -27,9 +27,16 @@ func start(practice: bool = false, encounter_id: String = Data.ENCOUNTER) -> boo
 	settlement.clear()
 	ui.result_lines.clear()
 	ui.status_popup.hide()
+	var encounter: Dictionary = world.model.registry.encounters[encounter_id]
+	var enemy_definition: Dictionary = world.model.registry.enemies[encounter.get("enemy_id",Data.ENEMY.id)]
+	ui.stage.set_arena(world.model.registry.arenas[encounter.get("arena_id","office")].scene,enemy_definition.visual_id,enemy_definition.get("visual_scene",""))
+	for i in 2:
+		var actor = ui.stage.player_actor if i == 0 else ui.stage.enemy_actor
+		ui.status_rows[i].position = actor.position+actor.get_node("StatusAnchor").position-Vector2(195,0)
 	active = true
 	busy = false
-	ui.log_label.text = "催办柜发出挑战。你先行动；敌人攻击 7，减去你的防御（至少 1）。道具来自背包。"
+	ui.log_label.text = "%s发出挑战。你先行动；敌人攻击 %d，减去防御（至少1）。道具来自背包。" % [state.enemy.display_name,state.enemy.attack_power]
+	ui.heading.text = "可选遭遇 / "+state.enemy.display_name
 	ui.show()
 	ui.refresh(state,busy)
 	world.sync_input_lock()
@@ -54,6 +61,8 @@ func request_action(action: String) -> bool:
 		active = false
 		ui.hide()
 		world.sync_input_lock()
+		var followup: String = world.model.registry.encounters[state.encounter_id].get("followup_dialogue","")
+		if not followup.is_empty(): world.show_dialogue(followup)
 		return true
 	if action == "skill":
 		if not state.can_act("skill"):

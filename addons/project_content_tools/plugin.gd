@@ -23,7 +23,7 @@ func _enter_tree() -> void:
  dock.name = "内容工具箱"
  dock.custom_minimum_size = Vector2(290,360)
  dock.add_to_group("content_tools_dock")
- var title = Label.new();title.text = "内容工具箱 · NPC / 房间 / 对话";title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;dock.add_child(title)
+ var title = Label.new();title.text = "内容工具箱 · NPC / 房间 / 对白 / 战斗";title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;dock.add_child(title)
  tabs = TabContainer.new();tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL;dock.add_child(tabs)
  var npc = page("NPC")
  choice(npc,"scope","编辑范围",["制作样例","正式定义"]).item_selected.connect(func(i): switch_document(Repo.DEV+"npcs.json" if i == 0 else Repo.Catalog.NPCS))
@@ -93,6 +93,10 @@ func _enter_tree() -> void:
  var dialogue_page=page("对白")
  var dialogue_editor=preload("res://addons/project_content_tools/dialogue/panel.gd").new()
  dialogue_page.add_child(dialogue_editor);dialogue_editor.setup(self)
+ for entry in [["敌人","enemies"],["遭遇","encounters"]]:
+  var combat_page=page(entry[0])
+  var combat_editor=preload("res://addons/project_content_tools/combat/panel.gd").new()
+  combat_page.add_child(combat_editor);combat_editor.setup(self,entry[1])
  switch_document(active_path)
  refresh_targets()
 func _exit_tree() -> void:

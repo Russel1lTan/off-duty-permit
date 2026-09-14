@@ -36,6 +36,7 @@ func setup(plugin):
  pick("check","属性判定",[""]).item_selected.connect(func(_i):edit_choice())
  pick("skill","已学技能条件",[""]).item_selected.connect(func(_i):edit_choice())
  pick("action","一个事务或纯跳转/关闭",Contract.ACTIONS).item_selected.connect(func(_i):edit_choice())
+ pick("encounter","开始遭遇",[""]).item_selected.connect(func(_i):edit_choice())
  pick("objective","目标（来源固定）",[""]).item_selected.connect(func(_i):refresh_methods();edit_choice())
  pick("method","原子解法",[""]).item_selected.connect(func(_i):edit_choice())
  line("next","下一节点（留空关闭/既有事务结果；跨文件 file:node）").text_changed.connect(func(_t):edit_choice())
@@ -126,7 +127,10 @@ func fill_choice():
  var o=options[current.choice_index] if current.choice_index<options.size() else {}
  for pair in [["choice_text","text"],["next","next"]]:
   if controls[pair[0]].text!=str(o.get(pair[1],"")):controls[pair[0]].text=str(o.get(pair[1],""))
- for pair in [["action","action"],["condition","condition"],["check","check_id"],["skill","skill_id"],["objective","objective_id"]]:select(pair[0],o.get(pair[1],"always" if pair[0]=="condition" else ""))
+ var encounters=Contract.tables(not current.path.begins_with(Contract.ROOTS[0])).encounters
+ controls.encounter.clear();controls.encounter.add_item("")
+ for id in encounters:controls.encounter.add_item(id)
+ for pair in [["action","action"],["condition","condition"],["check","check_id"],["skill","skill_id"],["objective","objective_id"],["encounter","encounter_id"]]:select(pair[0],o.get(pair[1],"always" if pair[0]=="condition" else ""))
  refresh_methods();select("method",o.get("method_id",""));filling=false
 func edit_node(field:String):
  if filling or current==null or not current.data.has(current.selected):return
@@ -137,7 +141,7 @@ func edit_choice():
  if filling or current==null or current.choice_index>=current.data[current.selected].options.size():return
  var next=current.data.duplicate(true);var o=next[current.selected].options[current.choice_index]
  o.text=value("choice_text");o.action=value("action")
- for pair in [["condition","condition"],["check","check_id"],["skill","skill_id"],["next","next"],["objective","objective_id"],["method","method_id"]]:
+ for pair in [["condition","condition"],["check","check_id"],["skill","skill_id"],["next","next"],["objective","objective_id"],["method","method_id"],["encounter","encounter_id"]]:
   var v=value(pair[0])
   if v.is_empty() or (pair[0]=="condition" and v=="always"):o.erase(pair[1])
   else:o[pair[1]]=v
@@ -194,5 +198,8 @@ func _input(event:InputEvent):
   elif event.shift_pressed:current.undo.redo()
   else:current.undo.undo()
 func _exit_tree():
- for d in docs.values():d.recover();d.dispose()
- docs.clear()
+ for d in docs.values():d.recover()
+func _notification(what:int):
+ if what==NOTIFICATION_PREDELETE:
+  for d in docs.values():d.dispose()
+  docs.clear()

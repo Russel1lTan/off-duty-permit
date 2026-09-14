@@ -10,9 +10,21 @@ var progression: Dictionary = {}
 var checks: Dictionary = {}
 var objectives: Dictionary = {}
 var encounters: Dictionary = {}
+var enemies: Dictionary = {}
+var arenas: Dictionary = {}
 var dialogue_nodes: Array = []
 var error: String = ""
 func _init() -> void:
+	var enemy_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/enemies.json"))
+	if not enemy_data is Dictionary:
+		error = "敌人内容表缺失。"
+		return
+	enemies = enemy_data
+	var arena_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/arenas.json"))
+	if not arena_data is Dictionary:
+		error = "舞台内容表缺失。"
+		return
+	arenas = arena_data
 	var status_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/statuses.json"))
 	error = Status.validate_definitions(status_data)
 	if not error.is_empty():
@@ -43,7 +55,13 @@ func _init() -> void:
 			checks = check_data
 			objectives = objective_data
 			encounters = encounter_data
+			install_encounter_rewards()
 			error = validate_objective_content()
+
+func install_encounter_rewards() -> void:
+	for encounter in encounters.values():
+		if encounter is Dictionary and encounter.get("reward_mode","standalone_once") == "standalone_once" and encounter.get("reward") is Dictionary and encounter.get("reward_source") is String:
+			rewards[encounter.reward_source] = encounter.reward.duplicate(true)
 
 static func integer(value: Variant, minimum: int, maximum: int) -> bool:
 	return typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) and floor(float(value)) == float(value) and value >= minimum and value <= maximum
@@ -151,6 +169,31 @@ static func validate_progression(definitions: Variant, growth: Variant) -> Strin
 func skill(id: String) -> Dictionary:
 	return skills.get(id,{}).duplicate(true)
 func validate_objective_content() -> String:
+	for id in enemies:
+		var enemy: Variant = enemies[id]
+		if not preload("res://src/content/authoring_catalog.gd").valid_id(id) or not enemy is Dictionary or enemy.get("id") != id or not enemy.get("name") is String or enemy.name.is_empty():
+			return "enemies[%s]：身份或名字无效。" % id
+		for field in ["hp","attack_power","defense"]:
+			if not integer(enemy.get(field),0 if field == "defense" else 1,1000000):
+				return "enemies[%s].%s：需要范围内有限整数。" % [id,field]
+		if enemy.get("visual_id") not in ["deadline_cabinet","worker","paper_dummy"]:
+			return "enemies[%s].visual_id：未知外观。" % id
+		if not enemy.get("visual_scene","") is String: return "enemies[%s].visual_scene：需要场景路径。" % id
+		if not enemy.get("visual_scene","").is_empty():
+			var visual_error = preload("res://src/battle/presentation/arena_contract.gd").validate_visual(enemy.visual_scene)
+			if not visual_error.is_empty(): return "enemies[%s].visual_scene："%id+visual_error
+		if enemy.has("actions") or enemy.has("script") or enemy.get("attack_kind","physical") != "physical": return "enemies[%s]：未知行动机制。"%id
+		if not enemy.get("status_actions",[]) is Array:
+			return "enemies[%s].status_actions：需要数组。" % id
+		for rule in enemy.get("status_actions",[]):
+			if not rule is Dictionary or rule.get("op","apply_status") != "apply_status" or rule.get("mode","periodic") not in ["periodic","once"] or not integer(rule.get("first"),1,99) or not integer(rule.get("every"),0 if rule.get("mode") == "once" else 1,0 if rule.get("mode") == "once" else 99) or not rule.get("practice_only") is bool or not statuses.has(rule.get("status_id")):
+				return "enemies[%s].status_actions：周期或状态引用无效。" % id
+	for id in arenas:
+		var arena: Variant = arenas[id]
+		if not preload("res://src/content/authoring_catalog.gd").valid_id(id) or not arena is Dictionary or arena.get("id") != id or not arena.get("scene") is String or not ResourceLoader.exists(arena.scene,"PackedScene"):
+			return "arenas[%s]：舞台场景无效。" % id
+		var arena_error = preload("res://src/battle/presentation/arena_contract.gd").validate(arena.scene)
+		if not arena_error.is_empty(): return "arenas[%s]：" % id+arena_error
 	var sources: Array = []
 	for id in objectives:
 		var d: Variant = objectives[id]
@@ -220,18 +263,35 @@ func validate_objective_content() -> String:
 	for id in encounters:
 		var d: Variant = encounters[id]
 		var at := "encounters[%s]" % id
-		if not d is Dictionary or d.get("id") != id or not d.get("reward_source") is String or not d.get("victory_resolution") is Dictionary:
+		if not preload("res://src/content/authoring_catalog.gd").valid_id(id) or not d is Dictionary or d.get("id") != id or not d.get("reward_source") is String or not d.get("victory_resolution") is Dictionary:
 			return at + "：遭遇结构无效。"
+		if not enemies.has(d.get("enemy_id","deadline_cabinet")):
+			return at + ".enemy_id：敌人未注册。"
+		if not arenas.has(d.get("arena_id","office")):
+			return at + ".arena_id：舞台未注册。"
+		if d.get("reward_mode","standalone_once") not in ["standalone_once","objective","practice"]:
+			return at + ".reward_mode：未知模式。"
+		if d.has("reward") and (d.get("reward_mode","standalone_once") != "standalone_once" or not validate_reward(d.reward,items).is_empty()):
+			return at + ".reward：奖励无效或模式冲突。"
+		if d.get("condition","always") not in preload("res://src/content/authoring_catalog.gd").CONDITIONS:
+			return at + ".condition：未知条件。"
+		if not d.get("followup_dialogue","") is String or (not d.get("followup_dialogue","").is_empty() and d.followup_dialogue not in dialogue_nodes):
+			return at + ".followup_dialogue：对白未注册。"
 		if not d.get("status_actions",[]) is Array:
 			return at + "：状态行动列表无效。"
 		for rule in d.get("status_actions",[]):
 			if not rule is Dictionary or not integer(rule.get("first"),1,99) or not integer(rule.get("every"),0,99) or not rule.get("practice_only") is bool or not statuses.has(rule.get("status_id")):
 				return at + "：状态行动引用无效。"
 		var binding: Dictionary = d.victory_resolution
+		if d.get("reward_mode","") == "practice":
+			if not binding.is_empty() or not d.reward_source.is_empty(): return at + "：练习不能带奖励或目标。"
+			continue
 		if binding.is_empty():
-			if not rewards.has(d.reward_source) or d.reward_source in sources:
+			if d.get("reward_mode","") == "objective" or not d.reward_source.begins_with("encounter:") or not rewards.has(d.reward_source) or d.reward_source in sources:
 				return at + "：独立奖励来源无效。"
+			sources.append(d.reward_source)
 		else:
+			if d.get("reward_mode","objective") != "objective": return at + "：目标与奖励模式冲突。"
 			if not d.reward_source.is_empty() or binding.get("kind") != "objective" or not objectives.has(binding.get("objective_id")):
 				return at + "：目标绑定无效或同时配置独立奖励。"
 			var methods: Dictionary = objectives[binding.objective_id].methods
@@ -243,6 +303,12 @@ func objective_source(source: String) -> bool:
 	for d in objectives.values():
 		if d.resolution_id == source:
 			return true
+	return false
+
+func encounter_source(source: String) -> bool:
+	if source.is_empty(): return false
+	for encounter in encounters.values():
+		if encounter.reward_source == source: return true
 	return false
 
 func objective_flags() -> Array:

@@ -143,6 +143,8 @@ func _ready() -> void:
 		return
 	if preview_context.active and preview_context.request.mode=="dialogue":
 		router.transition_finished.connect(open_preview_dialogue,CONNECT_ONE_SHOT)
+	if preview_context.active and preview_context.request.mode=="battle":
+		router.transition_finished.connect(func(success): if success: request_encounter(preview_context.request.target),CONNECT_ONE_SHOT)
 	if preview_context.active:
 		router.request_transition(preview_context.room_id,preview_context.spawn_id)
 	if start_with_title:
@@ -178,6 +180,7 @@ func refresh() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if preview_context != null and preview_context.active:
+		if preview_badge != null: preview_badge.position = Vector2(40,52) if battle_active() else Vector2(20,102)
 		preview_poll += _delta
 		if preview_poll > 0.5:
 			preview_poll = 0.0
@@ -317,6 +320,8 @@ func on_dialogue_choice(opt: Dictionary) -> void:
 		if result.ok and not opt.get("next","").is_empty():show_dialogue(opt.next)
 		else:show_panel("事务结果",result.message,[option("返回探索","close")])
 		update_preview_badge(result.message)
+	elif opt.action=="encounter":
+		request_encounter(opt.get("encounter_id",""))
 	else:
 		on_action(opt.action,opt.get("next",""))
 		if opt.action not in ["goto","borrow_key","brief_clerk","close"] and not opt.get("next","").is_empty():show_dialogue(opt.next)
@@ -379,6 +384,15 @@ func interact(id: String) -> void:
 		"to_street": show_panel("返回街道", "回到告示牌与守门人所在的街道。", [option("走到街道", "go_street"), option("留在办事处", "close")])
 		"office_rules": show_panel("办事须知", "先领表，再盖章，最后向守门人出示许可证。\n请到右边窗口向办事员取得完整指引。", [option("去找办事员", "close"),option("阅读工作手册","read_handbook"),option("读侧边补充说明","read_bonus_hint")])
 
+func request_encounter(id: String) -> void:
+	if battle_active() or not model.registry.encounters.has(id): return
+	var definition: Dictionary = model.registry.encounters[id]
+	var practice: bool = definition.get("reward_mode","") == "practice"
+	if not model.battle_available(id,practice):
+		show_panel("挑战不可用","已完成或尚未满足条件。",[option("返回探索","close")])
+		return
+	show_panel(definition.get("name",id),"挑战是可选的。取消不会消耗物品或回合。",[{"text":"开始挑战","action":"confirm_encounter","next":id},option("暂不挑战","close")])
+
 func option(text: String, action: String) -> Dictionary:
 	return {"text": text, "action": action}
 
@@ -435,6 +449,11 @@ func on_action(action: String, next_id: String) -> void:
 	if menu.handle(action):
 		return
 	if router.transitioning or (model.quest_completed and action not in ["restart_ending", "quit_game", "close"]):
+		return
+	if action == "confirm_encounter":
+		if not model.registry.encounters.has(next_id): return
+		modal.close_panel()
+		battle.start(model.registry.encounters[next_id].get("reward_mode","") == "practice",next_id)
 		return
 	if action == "objective_dialogue" and modal.kind == "objective_result" and next_id in model.registry.dialogue_nodes:
 		var parts := next_id.split(":")

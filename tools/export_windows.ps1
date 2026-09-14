@@ -1,8 +1,9 @@
-param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B')][string]$BranchId='F08')
+param([string]$GodotPath='D:/Code/Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe', [ValidateSet('F05','F06','F07','F08','F09','F10','F11','F12','F12.5','F12_5','F12.6A','F12_6A','F12.6B','F12_6B','F12.6C','F12_6C')][string]$BranchId='F08')
 $ErrorActionPreference='Stop'
 if ($BranchId -eq 'F12.5') { $BranchId = 'F12_5' }
 if ($BranchId -eq 'F12.6A') { $BranchId = 'F12_6A' }
 if ($BranchId -eq 'F12.6B') { $BranchId = 'F12_6B' }
+if ($BranchId -eq 'F12.6C') { $BranchId = 'F12_6C' }
 $root=Split-Path $PSScriptRoot -Parent
 $logs=Join-Path $root "artifacts/$BranchId"
 $output=Join-Path $root "builds/$BranchId"

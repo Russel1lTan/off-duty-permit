@@ -1,4 +1,6 @@
-# 下一分支 F12.6C（READY，尚未启动）
+# 当前执行 F12.6C（IN_PROGRESS）
+
+用户已启动C，当前分支 feature/f12-6c-encounter-authoring，基于04a3068。继续docs/branches/F12_6C.md，不另起分支，不启动F13。C尚未通过完整必测。下方为启动前的B交接记录。
 
 F12.6B全部必测已有实际证据，最后的F126G-08异常退出恢复已通过，状态VERIFIED。受测代码47cc670，authoring baseline d61e051；后续文档提交未改变受测实现。
 

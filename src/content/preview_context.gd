@@ -26,6 +26,9 @@ static func detect():
  c.session_dir = selected.get_base_dir()
  c.request = Repo.Catalog.read(selected)
  var r: Dictionary = c.request
+ if r.get("mode","")=="battle":
+  preload("res://src/content/battle_preview.gd").read_context(c)
+  return c
  var dialogue_mode=r.get("mode","")=="dialogue"
  var allowed_fixture=r.get("fixture","") in preload("res://src/content/dialogue_preview.gd").FIXTURES if dialogue_mode else r.get("fixture","")=="new_game"
  if r.keys().size() != (10 if dialogue_mode else 7) or r.get("mode","") not in ["room","dialogue"] or not allowed_fixture or r.get("session_id","") != c.session_dir.get_file() or not Repo.Catalog.valid_id(r.get("session_id","")) or r.get("seed",-1) != 0 or r.get("catalog","") != c.session_dir+"/overlay/rooms.json":
@@ -61,6 +64,10 @@ func write_owner() -> void:
   file.store_string(JSON.stringify({"pid":OS.get_process_id(),"token":request.token}));file.close()
 
 func configure_model(model:RefCounted) -> void:
+ if active and valid and request.mode=="battle":
+  error=preload("res://src/content/battle_preview.gd").configure(model,support)
+  valid=error.is_empty();registry=model.registry
+  return
  if not active or not valid or request.mode!="dialogue":return
  model.registry=load("res://src/rpg/content_registry.gd").new()
  error=preload("res://src/content/dialogue_preview.gd").configure(model,support,request.fixture)

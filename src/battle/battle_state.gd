@@ -28,12 +28,14 @@ var skill_used: bool:
 
 func configure(model: RefCounted, is_practice: bool, encounter: String = Data.ENCOUNTER) -> void:
 	encounter_id = encounter
+	var enemy_id: String = model.registry.encounters[encounter].get("enemy_id",Data.ENEMY.id)
+	enemy = Fighter.new(model.registry.enemies[enemy_id].duplicate(true))
 	victory_resolution = model.registry.encounters.get(encounter,{}).get("victory_resolution",{}).duplicate(true)
 	player = model.player
 	learned = model.skills.duplicate()
 	definitions = model.registry.skills.duplicate(true)
 	practice = is_practice
-	status_actions = model.registry.encounters[encounter].get("status_actions",[]).duplicate(true)
+	status_actions = model.registry.encounters[encounter].get("status_actions",model.registry.enemies[enemy_id].get("status_actions",[])).duplicate(true)
 
 func can_use_skill(id: String) -> bool:
 	return phase == "player" and outcome.is_empty() and definitions.has(id) and definitions[id].kind == "active" and learned.has(id) and not used_skills.has(id)
@@ -46,7 +48,7 @@ func use_skill(id: String) -> Dictionary:
 	var raw := Progression.skill_raw(definitions[id],int(learned[id]),player)
 	var amount: int = -enemy.change_hp(-preload("res://src/rpg/stat_calculator.gd").resolve_damage(raw,enemy.defense))
 	complete_player_turn()
-	return {"target":"enemy","heal":false,"amount":amount,"text":"%s：催办柜 HP -%d。" % [definitions[id].name,amount]}
+	return {"target":"enemy","heal":false,"amount":amount,"text":"%s：%s HP -%d。" % [definitions[id].name,enemy.display_name,amount]}
 
 func can_act(action: String) -> bool:
 	if action == "skill":
@@ -72,7 +74,7 @@ func enemy_act() -> Dictionary:
 	var damage := start_actor("enemy")
 	if detect_death():
 		return {"target":"enemy","heal":false,"amount":damage,"text":"周期状态：敌人 HP -%d。" % damage}
-	var event: Dictionary = Resolver.enemy_action(player,enemy.attack_power)
+	var event: Dictionary = Resolver.enemy_action(player,enemy.attack_power,enemy.display_name)
 	if model_ref != null and player.hp > 0:
 		var model: RefCounted = model_ref.get_ref()
 		for rule in status_actions:
@@ -98,7 +100,7 @@ func next_turn() -> void:
 		detect_death()
 
 func begin_status_clock(model: RefCounted, id: String) -> void:
-	enemy_base = {"max_hp":enemy.max_hp,"attack_power":Data.ENEMY_DAMAGE,"skill_power":enemy.skill_power,"defense":enemy.defense}
+	enemy_base = {"max_hp":enemy.max_hp,"attack_power":enemy.attack_power,"skill_power":enemy.skill_power,"defense":enemy.defense}
 	model_ref = weakref(model)
 	battle_id = id
 	start_actor("player")
