@@ -5,7 +5,7 @@ var dock
 var panel
 var input_viewport:Viewport
 func _enter_tree():
- if "--ct-b-ui" in OS.get_cmdline_user_args():call_deferred("run")
+ if "--ct-b-ui" in OS.get_cmdline_user_args() or "--ct-b36-only" in OS.get_cmdline_user_args():call_deferred("run")
 func frames(count: int=3) -> void:
  for i in count:await get_tree().process_frame
 func key(code: int,unicode: int=0,ctrl: bool=false) -> void:
@@ -36,16 +36,26 @@ func shot(name: String) -> void:
 func select(id: String,text: String) -> void:
  var c=control(id) as OptionButton
  await reveal(c);c.grab_focus();await frames()
+ var before_text=c.get_item_text(c.selected) if c.selected>=0 else "<none>"
+ var before_meta=c.get_item_metadata(c.selected) if c.selected>=0 else null
+ print("SELECT_BEFORE id=",id," index=",c.selected," text=",before_text," metadata=",before_meta," active=",panel.current.path)
  var index=-1
  for i in c.item_count:
+  print("SELECT_ITEM id=",id," index=",i," text=",c.get_item_text(i)," metadata=",c.get_item_metadata(i))
   if c.get_item_text(i)==text:index=i
  if index<0:print("FAIL dropdown lacks ",id," ",text);errors+=1;return
+ c.item_selected.connect(func(i):print("SELECT_SIGNAL id=",id," index=",i," text=",c.get_item_text(i)," metadata=",c.get_item_metadata(i)," active_after_handler=",panel.current.path),CONNECT_ONE_SHOT)
  await key(KEY_SPACE)
  print("POPUP ",id," visible=",c.get_popup().visible)
  c.get_popup().set_focused_item(index)
+ print("SELECT_CALL id=",id," operation=Space+set_focused_item+native Enter target_index=",index," target_metadata=",c.get_item_metadata(index))
  var output=[]
- OS.execute("pwsh",PackedStringArray(["-NoProfile","-File",ProjectSettings.globalize_path("res://tests/content_tools/native_select.ps1"),"-Index","0"]),output,true,false)
+ var native_exit=OS.execute("pwsh",PackedStringArray(["-NoProfile","-File",ProjectSettings.globalize_path("res://tests/content_tools/native_select.ps1"),"-Index","0","-EditorPid",str(OS.get_process_id())]),output,true,false)
+ print("SELECT_NATIVE exit=",native_exit," output=",output," immediate_index=",c.selected," immediate_active=",panel.current.path)
+ await frames(1)
+ print("SELECT_AFTER_PROCESS id=",id," index=",c.selected," metadata=",c.get_item_metadata(c.selected)," active=",panel.current.path)
  await frames(8)
+ print("SELECT_AFTER_IDLE id=",id," index=",c.selected," metadata=",c.get_item_metadata(c.selected)," active=",panel.current.path)
  if c.get_popup().visible:c.get_popup().hide()
  input_viewport=null
  if c.get_item_text(c.selected)!=text:errors+=1
@@ -75,7 +85,12 @@ func run():
  await get_tree().create_timer(3).timeout;locate()
  var window=get_editor_interface().get_base_control().get_window();window.size=Vector2i(1920,1080);await frames(10)
  await select("files","dev_frontdesk · 样例")
+ expect(control("files").get_item_metadata(control("files").selected)=="res://examples/content_authoring/dialogues/dev_frontdesk.json" and panel.current.path=="res://examples/content_authoring/dialogues/dev_frontdesk.json","B36 selector activates dev_frontdesk by stable metadata")
  expect(panel.current.data.start.options.size()==4,"B36 reopened UI-authored options")
+ var disk=JSON.parse_string(FileAccess.get_file_as_string("res://examples/content_authoring/dialogues/dev_frontdesk.json"))
+ expect(panel.current.data==disk,"B36 reopened document equals authoritative disk including option IDs and order")
+ if "--ct-b36-only" in OS.get_cmdline_user_args():
+  print("B36_ONLY errors=",errors);get_tree().quit(1 if errors else 0);return
  var original=panel.current.data.start.text
  var room=get_editor_interface().get_edited_scene_root();var count=room.get_child_count()
  await type_into("body","尚未保存的中文草稿。\n第二行用来测试恢复。")
