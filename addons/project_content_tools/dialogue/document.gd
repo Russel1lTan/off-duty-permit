@@ -18,6 +18,7 @@ func dispose():
 func open(file: String) -> Dictionary:
  var r=repo.load_document(file)
  if not r.ok:return r
+ if not editable_structure(r.payload.data):return Repo.result(false,"INVALID_VALUE","节点需要文字字段和对象选项数组；原文件未改写，请修复结构后重载")
  path=file;source_hash=r.payload.source_hash;data=r.payload.data;saved=data.duplicate(true)
  selected=data.keys()[0] if not data.is_empty() else ""
  return r
@@ -85,7 +86,14 @@ func recover(force:bool=false):
  repo._write(recovery_path(),JSON.stringify({"path":path,"source_hash":source_hash,"data":data,"saved":saved,"selected":selected}))
 func restore() -> Dictionary:
  var d=Repo.Catalog.read(recovery_path())
- if d.get("path","")!=path or not d.get("data") is Dictionary:return Repo.result(false,"IO_ERROR","没有可恢复草稿")
+ if d.get("path","")!=path or not d.get("data") is Dictionary or not editable_structure(d.data):return Repo.result(false,"IO_ERROR","没有可恢复草稿")
  # Restore into memory with its original hash; never adopt the external hash.
  source_hash=d.source_hash;saved=d.get("saved",{});edit(d.data,"恢复草稿",d.get("selected",selected))
  return Repo.result(true,"OK","已恢复到内存；"+state()+"；磁盘未改写")
+
+static func editable_structure(value:Dictionary) -> bool:
+ for node in value.values():
+  if not node is Dictionary or not node.get("speaker") is String or not node.get("text") is String or not node.get("options") is Array:return false
+  for option in node.options:
+   if not option is Dictionary or not option.get("text") is String:return false
+ return not value.is_empty()
