@@ -1,6 +1,5 @@
 > 最新前置：F12.6C（经过A/B/C真实验收）。F13 PLANNED，不得从F12.5直接启动。保留原地面G01–G08，并追加docs/rpg_expansion/f12_6/F13_HANDOFF.md的CT01–CT08；下文旧READY记录由本条取代。
 
-> F12.5 插队增补（2026-09-14）：当前 F13 READY，尚未启动。仅从 F12.5 已 VERIFIED 且安全的真实最新 HEAD 派生；下文旧 F12 直接前置记录由此取代。本轮不执行 F13。先读 docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md。
 
 # F13 Codex 完整启动 Prompt
 
@@ -8,11 +7,11 @@
 
 ```text
 现在正式执行 F13：档案室支线与数据驱动内容验证。
-先核对 F12.5 的真实最终HEAD、全部适用必测和安全基线；未完成则继续修F12.5。本轮使用已验收二维地面，不恢复固定Y。读取CODEX_F12_5_GROUND_MOVEMENT.md、docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md；落实新增F13-G01至G08。
+先核对F12.6C的真实最终HEAD，以及F12.5/A/B/C全部适用必测和安全基线；任一前置缺项先续修。读取docs/CONTENT_TOOLS_USER_GUIDE.md、docs/content_tools/IMPLEMENTATION_MAP.md和docs/rpg_expansion/f12_6/F13_HANDOFF.md，追加F13-CT01至CT08。本轮使用已验收二维地面，不恢复固定Y。读取CODEX_F12_5_GROUND_MOVEMENT.md、docs/ROOM_GROUND_AUTHORING.md、docs/test_reports/F12_5.md、docs/rpg_expansion/f12_5/F13_HANDOFF.md；落实新增F13-G01至G08。
 
 在当前《下班许可证》Godot工程根目录工作。先读取AGENTS.md、CODEX_RPG_EXPANSION_F08_F13.md、docs/PROJECT_STATE.md、docs/DECISIONS.md、docs/NEXT_BRANCH.md、真实当前分支记录与最近测试报告；再完整读取docs/rpg_expansion/branches/F13.md、docs/rpg_expansion/CONTRACTS.md、docs/rpg_expansion/SAVE_MIGRATIONS.md、docs/rpg_expansion/CONTENT_CATALOG.md和docs/rpg_expansion/QA_RULES.md。按需读取现有CODEX_RPG_MASTER_PLAN.md，不重新初始化F01工程。
 
-本轮只交付一个完整功能分支。若本地已有当前分支未完成，续做它；若前置F12.5尚有必测失败/阻塞，先修复和验收，不跳过。前置通过后从其实际最新可继承HEAD创建或恢复 `feature/f13-content-validation`，不从空main开始，不重写旧分支，不自动push或merge。
+本轮只交付一个完整功能分支。若本地已有当前分支未完成，续做它；若前置F12.6C或A/B/F12.5尚有必测失败/阻塞，先修复和验收，不跳过。前置通过后从其实际最新可继承HEAD创建或恢复 `feature/f13-content-validation`，不从空main开始，不重写旧分支，不自动push或merge。
 
 核心交付：
 完成D8档案室支线、1房间1NPC、两种独立单敌遭遇、新任务物品/食品/药水/装备/技能/Buff/判定。取记录单有体魄/意志/撬棍/战斗四解且同源奖励，交回单据另结算；纸蛾可绕开。先完成必要接入并冻结核心，再证明六类内容只改数据和必要表现而不加核心特例。做实际diff/哈希审计、内容制作指南与全功能矩阵。全新游戏全有限来源XP预算102。完成后标AUTHORIZED_SCOPE_COMPLETE，不自动启动F14。
@@ -34,7 +33,7 @@
 
 ## F12.5 地面接入与新增验收
 
-唯一直接前置为F12.5已验证最终HEAD（启动时用git核对）；继承feature/f12-5-ground-depth-movement，不从旧F12/main派生。读取ROOM_GROUND_AUTHORING、F12_5实际测试报告与F13_HANDOFF。
+唯一直接前置为F12.6C已验证最终HEAD（启动时用git核对）；继承feature/f12-6c-encounter-authoring，不从旧F12/F12.5/main派生。读取ROOM_GROUND_AUTHORING、F12_5实际测试报告与F13_HANDOFF。
 新增archive沿用ground_room_template：背景/地面、实体底座、共同Y排序、外置Access、成对Marker。管理员、手册、补给、抽屉、两遭遇与门全部真实步行可达。体魄/意志/撬棍/战斗四解和可绕纸蛾保持。
 阶段A审计后追加冻结：src/player/player.gd、src/interaction/interaction_controller.gd、src/world/rooms/room_base.gd以及共同深度接入。房间节点/几何/锚点/图形/注册允许配置；机制缺口先记修复、回归后重新冻结。
 保存根6/schema5还包括真实F12.5夹具，原F12与更早兼容不删；archive按原F13规划根7/schema6，不凭F12.5编号机械加版本。换房/返回不扣Buff。
@@ -55,3 +54,6 @@
 49阶段2286/0、GPU2550/0、最终包九个原生阶段PASS。tests/fixtures/f12_5/有26份真实末版档案及PROVENANCE，迁移须覆盖三房间入口、两主线、胜败、Buff剩1，不能只使用旧F12夹具。详见docs/test_reports/F12_5.md；最终继承HEAD取本分支实际Git及artifacts/F12_5/evidence.json的handoff_commit。新增房间使用ground_room_template及ROOM_GROUND_AUTHORING，保留本卡原24项和G01–G08验收。本轮未开始F13。
 
 门口制作补充：Exit Access必须与可见门洞前方的合法脚点对齐，不能用更靠下的Entrances出生点代替；新增/调整门需逐门观察玩家站在锚点处的画面并验证E交互与往返。当前用户校准位置及步骤见docs/ROOM_GROUND_AUTHORING.md的Exit Access校准节；不得恢复旧104/94/170像素偏移。
+
+## F12.6 工具衔接（当前有效）
+仅C完成后可启动。新NPC/房间使用A模板；对白用B；敌人/舞台/遭遇用C。旧技术备注中要求F13补核心入口的部分先以C实际交付审计，不能绕过未验收工具。保留原24项、G01–G08以及CT01–CT08，102XP预算和档案室四解法不变。本轮未开发档案室。

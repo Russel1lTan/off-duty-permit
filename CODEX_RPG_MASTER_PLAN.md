@@ -793,3 +793,6 @@ Git：实际分支、是否提交、是否有用户原有改动；不虚构哈�
 
 ## 已授权扩展入口（2026-09-13）
 F08–F13 按 CODEX_RPG_EXPANSION_F08_F13.md 和 docs/rpg_expansion 详细规格执行；在对应分支内覆盖原 EXP/装备/技能/Buff 的排除，一次仍只交付一个分支，保护既有主线及用户修改。旧 F08 视觉候选已归档 SUPERSEDED。
+
+## F12.6 制作工具前置增补（2026-09-14）
+F13前依次完成F12.6A NPC/房间工具、B对白编辑、C遭遇制作，详见CODEX_F12_6_CONTENT_TOOLS.md与docs/rpg_expansion/f12_6/F13_HANDOFF.md。旧剧情/预算/地面要求不变。实际状态看PROJECT_STATE/NEXT_BRANCH；规划授权不等于验收，F13仅C完成且基线安全后READY。

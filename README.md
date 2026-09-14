@@ -20,5 +20,7 @@ WASD / 四方向键走动，斜向等速；E靠近互动，关闭后须松开再
 
 最新门口坐标小更新见docs/test_reports/F12_5_EXIT_ACCESS.md，采用用户校准的Exit Access；原F12.5包保留为历史验收版本。
 
-## F12.6A 内容工具箱（验收进行中）
+## F12.6A 内容工具箱（VERIFIED）
 Godot 4.6.1打开project.godot后，右侧“内容工具箱”提供NPC定义、地面房间、家具/出口模板、校验和隔离预览。详见[操作指南](docs/CONTENT_TOOLS_USER_GUIDE.md)。正式游戏保留原三房间与全部RPG玩法，WASD/方向键走动、E互动、Esc返回。制作样例不进正式目录和导出包。当前测试与交付门槛见[进度](docs/PROJECT_STATE.md)；F13等待F12.6C。
+
+F12.6A试玩：[Windows ZIP](builds/OffDutyPermit-F12_6A-Windows.zip) / [EXE](builds/F12_6A/OffDutyPermit.exe)。50阶段与实际编辑器、9个原生包阶段通过，详见[测试报告](docs/test_reports/F12_6A.md)。下一轮F12.6B READY未启动。

@@ -1,6 +1,6 @@
 # 内容工具箱：F12.6A 操作指南
 
-状态：实现与验收进行中；最终状态以 PROJECT_STATE 与测试报告为准。
+状态：F12.6A VERIFIED。全部必测及真实编辑器/EXE验收见test_reports/F12_6A.md。
 
 ## 打开工具
 
