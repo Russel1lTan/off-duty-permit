@@ -1,12 +1,12 @@
 # Off-Duty Permit (下班许可证)
 
-A small single-player RPG with black-and-white line art, built in **Godot 4.6** (GDScript) for Windows. The interface is in Chinese.
+A small single-player RPG with black-and-white line art, built in **Godot 4.6** (GDScript) for Windows. It is written in Chinese and can also be played in English (see [Language](#language)).
 
 You play an office worker who needs a permit to clock off. Your path runs through a tavern, a street and a bureaucratic office. Each puzzle has more than one solution, and combat is always optional.
 
 ![Gameplay demo](images/demo.gif)
 
-_The permit route from start to ending, with the optional battle, played at 2× speed. The recording was made with Godot's movie writer, while the project's own test harness pressed the keys._
+_The permit route from start to ending, with the optional battle, in the English mode at 2× speed. The recording was made with Godot's movie writer, while the project's own test harness pressed the keys. A [Chinese recording](images/demo-zh.gif) is also available._
 
 | Turn-based combat | In-editor content tools |
 |---|---|
@@ -45,6 +45,19 @@ This is a solo project, built with an AI coding agent (OpenAI Codex). My role:
 The agent wrote most of the code. Every branch had to pass its verification script before I accepted it.
 
 About 6,800 lines of game and editor-tool code, about 5,500 lines of tests, and 57 commits.
+
+## Language
+
+All text is authored in Chinese. Start the game with `--lang=en` to play in English:
+- from the editor, add `--lang=en` after `--` in the run arguments;
+- from the Windows build, use `Start-English.cmd`.
+
+`src/core/english_translation.gd` is a Godot `Translation` that converts the text as it is displayed, so game logic, saves and tests never see translated text. It uses three passes:
+1. an exact match against `content/i18n/en.json`;
+2. format templates, with placeholders translated recursively;
+3. a longest-phrase fallback.
+
+Content-validation messages meant for developers are left in Chinese.
 
 ## Run
 

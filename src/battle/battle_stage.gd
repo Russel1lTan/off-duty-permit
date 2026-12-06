@@ -42,7 +42,7 @@ func rect(r: Rect2,fill: Color = PAPER) -> void:
 	draw_rect(r,fill)
 	draw_rect(r,INK,false,2)
 func words(text: String,p: Vector2,font_size: int = 20,color: Color = INK) -> void:
-	draw_string(get_theme_default_font(),p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
+	draw_string(get_theme_default_font(),p,tr(text),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
 func _draw() -> void:
 	draw_rect(Rect2(0,0,1280,720),PAPER)
 	if is_instance_valid(arena):

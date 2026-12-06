@@ -30,7 +30,7 @@ func box(rect: Rect2,fill: Color = PAPER) -> void:
 	draw_rect(rect,fill,true)
 	draw_rect(rect,INK,false,2.5)
 func words(text: String,p: Vector2,size: int = 18) -> void:
-	draw_string(preload("res://assets/fonts/GameFont.tres"),p,text,HORIZONTAL_ALIGNMENT_CENTER, -1,size,INK)
+	draw_string(preload("res://assets/fonts/GameFont.tres"),p,tr(text),HORIZONTAL_ALIGNMENT_CENTER, -1,size,INK)
 func person(origin: Vector2,glasses: bool = false) -> void:
 	draw_circle(origin+Vector2(0,-100),18,PAPER)
 	draw_arc(origin+Vector2(0,-100),18,0,TAU,32,INK,3,true)

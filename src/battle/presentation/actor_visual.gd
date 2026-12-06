@@ -34,7 +34,7 @@ func rect(r: Rect2,fill: Color = PAPER) -> void:
 	draw_rect(r,fill)
 	draw_rect(r,INK,false,2)
 func words(text: String,p: Vector2,font_size: int = 20,color: Color = INK) -> void:
-	draw_string(get_theme_default_font(),p,text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
+	draw_string(get_theme_default_font(),p,tr(text),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
 func worker(p: Vector2,action: String,pulse: float) -> void:
 	draw_set_transform(p)
 	var defeated: bool = state != null and state.outcome == "defeat"
