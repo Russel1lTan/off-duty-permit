@@ -4,7 +4,9 @@ A small single-player RPG with black-and-white line art, built in **Godot 4.6** 
 
 You play an office worker who needs a permit to clock off. Your path runs through a tavern, a street and a bureaucratic office. Each puzzle has more than one solution, and combat is always optional.
 
-![Exploration](images/exploration.png)
+![Gameplay demo](images/demo.gif)
+
+_The permit route from start to ending, with the optional battle, played at 2× speed. The recording was made with Godot's movie writer, while the project's own test harness pressed the keys._
 
 | Turn-based combat | In-editor content tools |
 |---|---|
